@@ -223,7 +223,7 @@ export default function Landing() {
           <Lock className="h-10 w-10 text-gold" strokeWidth={1.25} />
           <h2 className="h-display text-[34px] md:text-[44px]">What&apos;s said in your corner stays in your corner.</h2>
           <ul className="space-y-3 text-[15px] text-sub">
-            <li>AI runs on your own machine. Nothing is sent to OpenAI, Anthropic, Google or any cloud AI.</li>
+            <li>AI runs on your own Mac with Apple’s open-source MLX. Nothing is sent to OpenAI, Anthropic, Google or any cloud AI.</li>
             <li>Recordings are transcribed locally and discarded.</li>
             <li>Nothing reaches Clifford or the room unless you choose to share it.</li>
           </ul>

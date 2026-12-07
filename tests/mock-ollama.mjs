@@ -1,5 +1,6 @@
 // TEST HARNESS ONLY. A stand-in for Ollama on 127.0.0.1:11434 so UI flows can be
 // exercised in CI or on machines without a model. Never used by the app itself.
+// Also serves an MLX-style (mlx_lm.server, OpenAI format) API on 127.0.0.1:8080.
 // Run: node tests/mock-ollama.mjs
 import http from "node:http";
 
@@ -36,3 +37,29 @@ http.createServer((req, res) => {
     res.end(JSON.stringify({ message: { content: JSON.stringify(hit ? hit[1] : {}) } }));
   });
 }).listen(11434, "127.0.0.1", () => console.log("mock ollama on 11434"));
+
+http.createServer((req, res) => {
+  if (req.url.startsWith("/v1/models")) {
+    res.setHeader("Content-Type", "application/json");
+    return res.end(JSON.stringify({ object: "list", data: [{ id: "mlx-community/Qwen3-8B-4bit", object: "model" }] }));
+  }
+  let body = "";
+  req.on("data", (c) => (body += c));
+  req.on("end", () => {
+    const j = JSON.parse(body || "{}");
+    const sys = j.messages?.[0]?.content ?? "";
+    if (j.stream) {
+      res.setHeader("Content-Type", "text/event-stream");
+      const words = "Look, I hear you. But the forecast was built on deals your team brought in.".split(" ");
+      let i = 0;
+      const t = setInterval(() => {
+        if (i >= words.length) { res.end("data: [DONE]\n\n"); return clearInterval(t); }
+        res.write("data: " + JSON.stringify({ choices: [{ delta: { content: (i ? " " : "") + words[i++] } }] }) + "\n\n");
+      }, 40);
+      return;
+    }
+    const hit = replies.find(([re]) => re.test(sys));
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ choices: [{ message: { role: "assistant", content: "<think>\n</think>\n" + JSON.stringify(hit ? hit[1] : {}) } }] }));
+  });
+}).listen(8080, "127.0.0.1", () => console.log("mock mlx on 8080"));

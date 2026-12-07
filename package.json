@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:ai": "node scripts/check-local-ai.mjs",
-    "setup:whisper": "bash scripts/setup-whisper.sh"
+    "setup:whisper": "bash scripts/setup-whisper.sh",
+    "ai": "mlx_lm.server --model ${MLX_MODEL:-mlx-community/Qwen3-8B-4bit} --host 127.0.0.1 --port 8080"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

@@ -10,12 +10,12 @@ import Dexie from "dexie";
 
 type Health = {
   checkedAt: string;
-  ollama: { running: boolean; models: { name: string; size: number; parameterSize?: string }[]; endpoint: string; defaultModel: string };
-  whisper: { binary: boolean; ffmpeg: boolean; model: boolean; modelPath: string };
+  ai: { running: boolean; models: { name: string; size?: number; parameterSize?: string }[]; endpoint: string; defaultModel: string; backend: "mlx" | "ollama"; label: string };
+  voice: { backend: "mlx" | "whispercpp"; label: string; binary: boolean; ffmpeg: boolean; model: boolean; modelPath: string };
   node: string;
 };
 
-const gb = (b: number) => `${(b / 1e9).toFixed(1)} GB`;
+const gb = (b?: number) => (b ? `${(b / 1e9).toFixed(1)} GB` : "");
 
 function Cmd({ children }: { children: string }) {
   const [c, setC] = useState(false);
@@ -77,7 +77,7 @@ export default function Settings() {
     } catch (e) { setTest({ busy: false, err: (e as Error).message || "Test failed." }); }
   }
 
-  const models = health?.ollama.models ?? [];
+  const models = health?.ai.models ?? [];
   const selected = settings?.model ?? "";
 
   return (
@@ -91,16 +91,16 @@ export default function Settings() {
             <Cpu className="mt-1 h-6 w-6 shrink-0 text-gold" strokeWidth={1.5} />
             <div>
               <p className="font-serif text-[22px]">Your corner runs on your machine.</p>
-              <p className="mt-1 text-[14px] text-sub">Reflections are processed by AI models installed on this computer. No external AI service is used, and there are no API keys.</p>
+              <p className="mt-1 text-[14px] text-sub">Reflections are processed on this Mac{health?.ai.backend === "mlx" ? " with Apple’s open-source MLX" : ""}. No external AI service is used, and there are no API keys.</p>
             </div>
           </div>
         </div>
         <ul className="mt-3 divide-y divide-line rounded-2xl border border-line">
-          <Status ok={!!health?.ollama.running} label="Ollama service" detail={health?.ollama.running ? health.ollama.endpoint.replace("http://", "") : "Not running"} />
-          <Status ok={models.length > 0} label="Language model installed" detail={models.length ? `${models.length} found` : "None"} />
-          <Status ok={!!health?.whisper.binary} label="Whisper.cpp (voice)" detail={health?.whisper.binary ? "Found" : "Not found"} />
-          <Status ok={!!health?.whisper.model} label="Transcription model" detail={health?.whisper.modelPath} />
-          <Status ok={!!health?.whisper.ffmpeg} label="ffmpeg (audio conversion)" />
+          <Status ok={!!health?.ai.running} label={`${health?.ai.label ?? "Local AI"} server`} detail={health?.ai.running ? health.ai.endpoint.replace("http://", "") : "Not running"} />
+          <Status ok={models.length > 0} label="Language model" detail={models.length ? (health?.ai.backend === "mlx" ? models.length === 1 ? models[0].name.split("/").pop() : `${models.length} cached` : `${models.length} found`) : "None"} />
+          <Status ok={!!health?.voice.binary} label={`${health?.voice.label ?? "Speech"} (voice)`} detail={health?.voice.binary ? "Found" : "Not found"} />
+          <Status ok={!!health?.voice.model} label="Transcription model" detail={health?.voice.modelPath.split("/").pop()} />
+          <Status ok={!!health?.voice.ffmpeg} label="ffmpeg (audio conversion)" />
         </ul>
         {health && <p className="mt-2 text-[12px] text-muted">Last checked {fmtDate(health.checkedAt, { hour: "numeric", minute: "2-digit", second: "2-digit" })} · Node {health.node}</p>}
 
@@ -109,7 +109,7 @@ export default function Settings() {
             <p className="mb-2 text-[13px] font-medium text-sub">Model</p>
             <div className="space-y-2">
               {models.map((m) => {
-                const on = selected ? selected === m.name : m.name === health?.ollama.defaultModel || (!models.some((x) => x.name === health?.ollama.defaultModel) && m === models[0]);
+                const on = selected ? selected === m.name : m.name === health?.ai.defaultModel || (!models.some((x) => x.name === health?.ai.defaultModel) && m === models[0]);
                 return (
                   <button key={m.name} onClick={() => saveSettings({ model: m.name })} aria-pressed={on}
                     className={cx("flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left", on ? "border-gold bg-gold/10" : "border-line hover:border-gold-deep")}>
@@ -127,15 +127,23 @@ export default function Settings() {
           </div>
         )}
 
-        {health && (!health.ollama.running || !models.length || !health.whisper.binary || !health.whisper.model) && (
+        {health && (!health.ai.running || !models.length || !health.voice.binary || !health.voice.model || !health.voice.ffmpeg) && (
           <div className="mt-6 space-y-4 rounded-2xl border border-line p-5">
-            <p className="font-semibold">Setup (macOS, one time)</p>
-            <p className="text-[13px] text-sub">Copy these into Terminal. Downloads need internet once; after that everything works offline. Nothing is installed without you running it.</p>
-            {!health.ollama.running && <div className="space-y-2"><p className="text-[13px] text-muted">1 · Install and start Ollama</p><Cmd>brew install ollama && brew services start ollama</Cmd></div>}
-            {!models.length && <div className="space-y-2"><p className="text-[13px] text-muted">2 · Download the recommended model (~5 GB). On 8 GB RAM, use qwen3:4b.</p><Cmd>ollama pull qwen3:8b</Cmd></div>}
-            {!health.whisper.binary && <div className="space-y-2"><p className="text-[13px] text-muted">3 · Install Whisper.cpp and ffmpeg for voice</p><Cmd>brew install whisper-cpp ffmpeg</Cmd></div>}
-            {!health.whisper.model && <div className="space-y-2"><p className="text-[13px] text-muted">4 · Download the English speech model (~140 MB) into ./models</p><Cmd>npm run setup:whisper</Cmd></div>}
-            <p className="text-[12px] text-muted">Text capture works without voice. Everything else needs Ollama running.</p>
+            <p className="font-semibold">Setup (Mac with Apple silicon, one time)</p>
+            <p className="text-[13px] text-sub">Copy these into Terminal. Model files download once; after that everything works offline. Nothing is installed unless you run it.</p>
+            {health.ai.backend === "mlx" ? (
+              <>
+                {(!health.ai.running || !health.voice.binary || !health.voice.ffmpeg) && <div className="space-y-2"><p className="text-[13px] text-muted">1 · Install Apple MLX tools and ffmpeg</p><Cmd>brew install uv ffmpeg && uv tool install mlx-lm && uv tool install mlx-whisper</Cmd></div>}
+                {!health.ai.running && <div className="space-y-2"><p className="text-[13px] text-muted">2 · Start the local model server (first run downloads ~4.7 GB). Leave it running. On 8 GB RAM, use mlx-community/Qwen3-4B-4bit.</p><Cmd>{`mlx_lm.server --model ${health.ai.defaultModel} --host 127.0.0.1 --port 8080`}</Cmd><p className="text-[12px] text-muted">Or from the project folder: npm run ai</p></div>}
+              </>
+            ) : (
+              <>
+                {!health.ai.running && <div className="space-y-2"><p className="text-[13px] text-muted">Install and start Ollama</p><Cmd>brew install ollama && brew services start ollama</Cmd></div>}
+                {!models.length && <div className="space-y-2"><p className="text-[13px] text-muted">Download the model (~5 GB)</p><Cmd>ollama pull qwen3:8b</Cmd></div>}
+                {(!health.voice.binary || !health.voice.model) && <div className="space-y-2"><p className="text-[13px] text-muted">Voice</p><Cmd>brew install whisper-cpp ffmpeg && npm run setup:whisper</Cmd></div>}
+              </>
+            )}
+            <p className="text-[12px] text-muted">Text capture works without voice. Everything else needs the model server running.</p>
           </div>
         )}
       </Section>
@@ -145,7 +153,7 @@ export default function Settings() {
         <div id="privacy" className="card p-6">
           <p className="font-serif text-[22px]">What leaves this device</p>
           <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-sub">
-            <p><span className="text-fg">Nothing goes to a cloud AI.</span> Your reflections, transcripts, situations, rehearsals, moves and Corner Card are stored in this browser on this computer. AI runs through Ollama on this machine, and transcription through Whisper.cpp on this machine.</p>
+            <p><span className="text-fg">Nothing goes to a cloud AI.</span> Your reflections, transcripts, situations, rehearsals, moves and Corner Card are stored in this browser on this computer. AI and transcription run on this machine, using Apple’s open-source MLX by default.</p>
             <p>Recordings are sent only to this app&apos;s own local server, converted and transcribed, then deleted. Raw audio is never stored.</p>
             <p>Nothing is shared with {C.coach.firstName} or the room automatically. Briefs leave only when you copy, download or share them.</p>
             <p className="text-[13px] text-muted">Honest limits: this is a prototype. Browser storage isn&apos;t an encrypted vault. Anyone with access to this unlocked computer account could read it, and clearing browser data deletes it. Export regularly if it matters to you.</p>

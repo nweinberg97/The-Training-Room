@@ -12,7 +12,7 @@ export class CrisisSignal extends Error {
 }
 
 const FRIENDLY: Record<string, string> = {
-  unavailable: "Your local AI isn't running right now. Your information is safe. Start Ollama and try again.",
+  unavailable: "Your local AI isn't running right now. Your information is safe. Start the local model server (Settings → Local AI) and try again.",
   model_missing: "That model isn't installed yet. Choose an installed model in Settings → Local AI.",
   timeout: "The local model took too long. Your input is saved. Try again.",
   memory: "Your computer ran out of memory loading the model. Pick a smaller model in Settings → Local AI.",

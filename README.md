@@ -19,21 +19,30 @@
 | **Walk-in Brief** | Two editable versions: a fuller one for Clifford, and a short, de-identified one to read to the room. It's only shared if you copy, download or share it yourself. |
 | **Privacy & data** | Lists what leaves the device (nothing to the cloud), lets you keep transcripts or summaries only, export/import JSON, and delete everything. |
 
-## Run it (macOS)
+## Web preview
+
+Visit the GitHub Pages site (`index.html` at the repo root) to see the landing page and browse the demo. Live AI isn't available there because it runs on your Mac.
+
+## Run it (Mac with Apple silicon)
+
+AI runs on **Apple's open-source [MLX](https://github.com/ml-explore/mlx)**: `mlx-lm` for the language model and `mlx-whisper` for voice.
 
 ```bash
-brew install ollama whisper-cpp ffmpeg
-brew services start ollama
-ollama pull qwen3:8b            # ~5 GB; on 8 GB RAM use qwen3:4b
+brew install uv ffmpeg
+uv tool install mlx-lm
+uv tool install mlx-whisper
+
 npm install
-npm run setup:whisper           # downloads ggml-base.en.bin into ./models
 cp .env.example .env.local
-npm run build && npm start      # http://127.0.0.1:3000
+
+npm run ai                      # terminal 1: starts mlx_lm.server on 127.0.0.1:8080
+                                # (first run downloads Qwen3-8B-4bit, ~4.7 GB; on 8 GB RAM set MLX_MODEL=mlx-community/Qwen3-4B-4bit)
+npm run build && npm start      # terminal 2: http://127.0.0.1:3000
 ```
 
-`npm run check:ai` checks the local stack from the terminal. **Settings → Local AI** does the same in the app, lets you pick an installed model, and runs a test prompt.
+`npm run check:ai` checks the local stack from the terminal. **Settings → Local AI** does the same in the app and can run a test prompt. After the models download, everything works offline. There are no API keys, no cloud database and no analytics.
 
-After the model downloads, everything runs offline. No API keys, no cloud database, no analytics.
+Prefer Ollama + Whisper.cpp? Set `AI_BACKEND=ollama` and `TRANSCRIBE_BACKEND=whispercpp` (see `.env.example`).
 
 ## Architecture
 
@@ -41,15 +50,16 @@ After the model downloads, everything runs offline. No API keys, no cloud databa
 Browser (Next.js UI) ── IndexedDB (Dexie): all member data
         │
         └── local Next.js server (127.0.0.1)
-              ├── /api/ai/[op]   → Ollama on loopback only (Zod-validated JSON, 1 repair retry)
-              ├── /api/transcribe → ffmpeg → whisper-cli → temp files deleted
+              ├── /api/ai/[op]   → Apple MLX (mlx_lm.server) on loopback only; Zod-validated JSON, 1 repair retry
+              ├── /api/transcribe → ffmpeg → mlx_whisper → temp files deleted
+              └── provider layer: lib/ai/provider.ts (mlx | ollama)
               └── /api/health
 ```
 
 - **All coach-specific content** lives in `config/coach.config.ts` (methodology, voice, banned phrases, scope, crisis copy, spar archetypes). Swapping the file gives you another coach's version.
 - **Prompts** are in `lib/ai/prompts.ts`, with one named operation each and a strict output schema (`lib/ai/schemas.ts`).
 - **Safety:** a deterministic crisis screen (`lib/safety.ts`) runs client- and server-side before every coaching operation, plus a model `scope` flag. When it triggers, the exercise stops and crisis resources are shown. Nobody is notified automatically.
-- The Ollama URL is pinned to loopback, cross-origin requests to `/api` are refused, and no prompt or transcript content is logged.
+- Model server URLs are pinned to loopback, cross-origin requests to `/api` are refused, and no prompt or transcript content is logged.
 
 ## Before using it with real clients
 
@@ -60,3 +70,14 @@ Browser (Next.js UI) ── IndexedDB (Dexie): all member data
 ## Testing
 
 `node tests/mock-ollama.mjs` starts a **test-only** stand-in for Ollama, so UI flows can be exercised without a model. The app never uses it.
+
+## Roadmap
+
+1. **Now:** web app on Apple MLX (this repo).
+2. **Next: native Apple app (SwiftUI, iPhone and Mac)**, so the AI runs on the client's own phone:
+   - Apple's **Foundation Models framework** (on-device Apple Intelligence model, guided generation for structured output) for synthesis, review questions and memory proposals.
+   - **MLX Swift** with a larger open model for Spar, where realism needs more than a ~3B model.
+   - Apple's on-device speech framework for voice, SwiftData for storage, CloudKit private database for optional sync.
+   - Carries over: `config/coach.config.ts`, the prompts and schemas, the data model and the demo seed.
+   - Ships via TestFlight to pilot clients; builds in Xcode on a Mac.
+3. **Later:** coach portal and shareable Coach Packs for other coaches.

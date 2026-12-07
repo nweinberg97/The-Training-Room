@@ -1,6 +1,6 @@
 import { zodToJsonSchema } from "zod-to-json-schema";
 import { OPS, type OpName } from "@/lib/ai/prompts";
-import { chat, chatStream, extractJson, LocalAIError, resolveModel } from "@/lib/ai/ollama";
+import { extractJson, LocalAIError, provider, resolveModel } from "@/lib/ai/provider";
 import { json, sameOrigin } from "@/lib/ai/guard";
 import { screenText } from "@/lib/safety";
 
@@ -24,27 +24,28 @@ export async function POST(req: Request, ctx: { params: Promise<{ op: string }> 
   if (screenText(def.screen(input)) === "crisis") return json({ safety: "crisis" });
 
   try {
+    const p = provider();
     const model = await resolveModel(typeof raw.model === "string" ? raw.model : undefined);
     const { system, user } = def.build(input);
     const messages = [{ role: "system" as const, content: system }, { role: "user" as const, content: user }];
 
     if ("stream" in def && def.stream) {
-      const stream = await chatStream({ model, messages, temperature: def.temperature, maxTokens: def.maxTokens });
+      const stream = await p.chatStream({ model, messages, temperature: def.temperature, maxTokens: def.maxTokens });
       return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Model": model } });
     }
 
     const schema = "schema" in def ? def.schema : undefined;
     if (!schema) {
-      const text = await chat({ model, messages, temperature: def.temperature, maxTokens: def.maxTokens });
+      const text = await p.chat({ model, messages, temperature: def.temperature, maxTokens: def.maxTokens });
       return json({ data: text, model });
     }
 
     const format = zodToJsonSchema(schema, { $refStrategy: "none" }) as object;
-    let text = await chat({ model, messages, temperature: def.temperature, maxTokens: def.maxTokens, json: format });
+    let text = await p.chat({ model, messages, temperature: def.temperature, maxTokens: def.maxTokens, json: format });
     let result = tryParse(schema, text);
     if (!result.ok) {
       // one repair attempt
-      text = await chat({
+      text = await p.chat({
         model,
         messages: [
           ...messages,

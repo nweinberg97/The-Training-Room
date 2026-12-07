@@ -36,7 +36,7 @@ export function Onboarding() {
         </div>
         <div className="mt-14 flex max-w-md gap-3 rounded-2xl border border-line p-5 text-[14px] text-sub">
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-          <p>Everything you say stays on this machine. AI runs locally through Ollama. Nothing reaches Clifford or the room unless you share it. <Link href="/app/settings#privacy" className="text-gold">Details</Link></p>
+          <p>Everything you say stays on this machine. AI runs on this Mac with Apple’s open-source MLX. Nothing reaches Clifford or the room unless you share it. <Link href="/app/settings#privacy" className="text-gold">Details</Link></p>
         </div>
       </div>
     );
