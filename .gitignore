@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.tsbuildinfo
+.tmp-audio
+.DS_Store
+models/*.bin
+tsconfig.tsbuildinfo

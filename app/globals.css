@@ -1,0 +1,76 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/newsreader/opsz-italic.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Black, bronze and gold. Taken from Clifford's own brand, tuned for long reading. */
+:root,
+[data-theme="dark"] {
+  --ink: 14 14 13;        /* #0E0E0D  page */
+  --surface: 22 21 19;    /* #161513  cards */
+  --raised: 31 29 26;     /* #1F1D1A  dialogs */
+  --line: 46 43 37;       /* #2E2B25  hairlines */
+  --fg: 244 240 230;      /* #F4F0E6  primary text */
+  --sub: 186 178 163;     /* #BAB2A3  secondary */
+  --muted: 125 119 108;   /* #7D776C  metadata */
+  --gold: 233 185 73;     /* #E9B949  accent */
+  --gold-hi: 244 204 112; /* #F4CC70  hover */
+  --gold-deep: 150 112 42;/* #96702A  borders, dim gold */
+  --ok: 129 158 122;
+  --warn: 214 164 86;
+  --bad: 204 112 98;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ink: 243 240 233;
+  --surface: 252 251 248;
+  --raised: 255 255 255;
+  --line: 224 218 205;
+  --fg: 26 25 22;
+  --sub: 88 84 76;
+  --muted: 128 122 110;
+  --gold: 160 117 32;
+  --gold-hi: 132 95 22;
+  --gold-deep: 196 160 92;
+  --ok: 70 110 66;
+  --warn: 150 104 30;
+  --bad: 166 64 52;
+  color-scheme: light;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  @apply bg-ink text-fg font-sans antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection { background: rgb(var(--gold) / 0.3); }
+
+:focus-visible { outline: 2px solid rgb(var(--gold)); outline-offset: 3px; border-radius: 6px; }
+
+@layer components {
+  .label { @apply text-[11px] font-semibold uppercase tracking-label text-gold; }
+  .h-display { @apply font-serif font-normal tracking-[-0.02em] leading-[1.02]; }
+  .card { @apply rounded-2xl border border-line bg-surface; }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-gold { @apply btn bg-gold text-[#14110A] hover:bg-gold-hi active:translate-y-px; }
+  .btn-line { @apply btn border border-line text-fg hover:border-gold-deep hover:bg-raised; }
+  .btn-ghost { @apply btn text-sub hover:bg-raised hover:text-fg; }
+  .input { @apply w-full rounded-xl border border-line bg-ink/60 px-4 py-3 text-[15px] text-fg placeholder:text-muted focus:border-gold-deep focus:outline-none; }
+  .rule-gold { background: linear-gradient(90deg, transparent, rgb(var(--gold-deep)), transparent); height: 1px; }
+}
+
+.grain::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.photo-duo { filter: grayscale(1) contrast(1.08) brightness(.92) sepia(.18); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
