@@ -1,10 +1,11 @@
 "use client";
 /**
- * Demo persona: Maya Chen (fictional). Seeds a separate IndexedDB database,
+ * Demo persona: Marcus Bell (fictional), founder & CEO of a 60-person B2B software company. Seeds a separate IndexedDB database,
  * so the member's own data is never touched. Dates are relative to today.
  */
-import { db, today, uid } from "@/lib/db";
+import { db, today, uid, weekKey } from "@/lib/db";
 import type {
+  Checkin, FrameworkRun, Goal, GoalUpdate, LogSummary,
   Brief, Capture, Commitment, CornerCardItem, MemoryProposal, Profile, ReportBack, Review, Situation, SparSession,
 } from "@/lib/types";
 
@@ -15,7 +16,7 @@ export async function seedDemo() {
   const d = db();
   const tomorrow = (new Date().getDay() + 1) % 7;
 
-  const profile: Profile = { id: "me", createdAt: daysAgo(90), updatedAt: daysAgo(1), name: "Maya", goal: "Double revenue in 18 months without missing my kids' evenings.", mattersMost: ["Family dinners", "My health", "Keeping the early team", "A company I'm proud of"], sessionDay: tomorrow, sessionTime: "07:00", onboarded: true };
+  const profile: Profile = { id: "me", createdAt: daysAgo(90), updatedAt: daysAgo(1), name: "Marcus", goal: "Double ARR to $24M in 18 months without missing my kids' evenings.", mattersMost: ["Family dinners", "My health", "Keeping the early team", "A company I'm proud of"], sessionDay: tomorrow, sessionTime: "07:00", onboarded: true };
 
   const captureTexts: [number, number, string][] = [
     [14, 21, "I keep coming back to the same conversation. I know what I need to say, but every time I think about scheduling it, I find something else to work on. That's probably not a coincidence."],
@@ -125,7 +126,7 @@ export async function seedDemo() {
       { roundNumber: 1, exchanges: [
         { speaker: "counterpart", text: "You blocked an hour with no agenda. That's never good. What's going on?" },
         { speaker: "member", text: "I've been thinking a lot about where the company is going and I sort of feel like maybe engineering needs some changes at the top." },
-        { speaker: "counterpart", text: "Some changes at the top. That's me. Just say it, Maya." },
+        { speaker: "counterpart", text: "Some changes at the top. That's me. Just say it, Marcus." },
         { speaker: "member", text: "I think we might need someone with more experience running a bigger team. I'm not saying you're doing a bad job." },
       ], notes: {
         whatLanded: "You didn't pretend this was a routine catch-up. Showing up for it at all is the hard part.",
@@ -195,7 +196,73 @@ export async function seedDemo() {
     roomVersion: "I've made a leadership decision that affects my co-founder, and I've been sitting on it for six weeks. What's at stake is the relationship and the team's ability to scale. I've written down what the role needs. What I want to train today is the first two minutes of the conversation.",
   };
 
-  await d.transaction("rw", [d.profiles, d.captures, d.situations, d.reviews, d.sparSessions, d.commitments, d.reportBacks, d.cornerCard, d.memoryProposals, d.briefs], async () => {
+
+  /* ---------- goals, check-ins, logs, frameworks ---------- */
+  const gArr: Goal = {
+    ...base(60), updatedAt: daysAgo(1), title: "Double ARR to $24M in 18 months", why: "Prove this company can be a category leader, and give the early team the outcome they bet on.",
+    measure: "$24M ARR, with gross margin above 75%", targetDate: today(480), progress: 35, pinned: true, status: "active",
+    milestones: [
+      { id: uid(), text: "Board approves one-quarter operating plan", done: true },
+      { id: uid(), text: "Close 3 enterprise deals", done: true },
+      { id: uid(), text: "Hire a VP of Engineering", done: false },
+      { id: uid(), text: "Launch the self-serve tier", done: false },
+    ],
+  };
+  const gHome: Goal = {
+    ...base(45), updatedAt: daysAgo(1), title: "Home for dinner four nights a week", why: "My kids are 9 and 12. I don't get these years back.",
+    measure: "Four dinners a week, three weeks in a row", targetDate: today(30), progress: 60, pinned: true, status: "active",
+    milestones: [{ id: uid(), text: "Block 5:30–8pm on weekdays", done: true }, { id: uid(), text: "Standard reply for evening call requests", done: false }],
+  };
+  const gTeam: Goal = {
+    ...base(40), updatedAt: daysAgo(2), title: "A leadership team that runs without me", why: "If everything routes through me, we cap out at my bandwidth.",
+    measure: "I can take a full week off without being called", targetDate: today(270), progress: 25, pinned: true, status: "active",
+    milestones: [{ id: uid(), text: "Have the CTO conversation", done: false }, { id: uid(), text: "Weekly exec meeting without me running it", done: false }],
+  };
+  sCofounder.goalId = gTeam.id; sBoard.goalId = gArr.id; sLate.goalId = gHome.id; sSales.goalId = gArr.id;
+
+  const goalUpdates: GoalUpdate[] = [
+    { ...base(30, 18), goalId: gArr.id, progress: 20, note: "Closed the second enterprise deal.", source: "checkin" },
+    { ...base(9, 17), goalId: gArr.id, progress: 30, note: "Third enterprise deal signed. Sales conversation went well.", source: "checkin" },
+    { ...base(3, 16), goalId: gArr.id, progress: 35, note: "Board agreed to the operating plan with hiring triggers.", source: "checkin" },
+    { ...base(14, 21), goalId: gHome.id, progress: 25, note: "Two dinners this week.", source: "checkin" },
+    { ...base(6, 21), goalId: gHome.id, progress: 45, note: "Blocked the evenings. Three dinners.", source: "checkin" },
+    { ...base(1, 21), goalId: gHome.id, progress: 60, note: "Three nights again. One investor call slipped through.", source: "checkin" },
+    { ...base(10, 8), goalId: gTeam.id, progress: 20, note: "Wrote down what the VP Engineering role needs.", source: "manual" },
+    { ...base(2, 20), goalId: gTeam.id, progress: 25, note: "Rehearsed the Daniel conversation.", source: "manual" },
+  ];
+
+  const ck = (n: number, h: number, kind: Checkin["kind"], prompt: string, answer: string, goalId?: string): Checkin => {
+    const b = base(n, h);
+    return { ...b, promptId: kind, kind, prompt, answer, goalId, date: new Date(b.createdAt).toLocaleDateString("en-CA") };
+  };
+  const checkins: Checkin[] = [
+    ck(6, 7, "morning", "What's the one move that would make today a win?", "Block my evenings in the calendar before anyone else books them."),
+    ck(5, 21, "evening", "How did today go? What did you learn?", "Kept preparing for the Daniel conversation instead of booking it. I know what I'm doing."),
+    ck(4, 7, "morning", "What's the one move that would make today a win?", "Tell the board I want one quarter on efficiency. With the triggers."),
+    ck(3, 21, "evening", "How did today go? What did you learn?", "Said it to the board. Richard pushed back, but I held it. Triggers made the difference."),
+    ck(2, 7, "morning", "What's the one move that would make today a win?", "Spar the Daniel conversation tonight, then book it."),
+    ck(2, 21, "evening", "How did today go? What did you learn?", "Rehearsed it. The hedging is the problem. I still haven't booked it."),
+    ck(1, 7, "morning", "What's the one move that would make today a win?", "Book 45 minutes with Daniel. Today, not tomorrow."),
+    ck(1, 21, "evening", "How did today go? What did you learn?", "Didn't book it. Took a 7:30 investor call instead. Pattern."),
+    ck(1, 21, "goal", "Where's “Home for dinner four nights a week” at?", "Three nights this week. One call slipped.", gHome.id),
+  ];
+
+  const lastWeek = (() => { const d = new Date(); d.setDate(d.getDate() - 7); return weekKey(d); })();
+  const logs: LogSummary[] = [
+    { ...base(1, 22), period: "day", key: today(-1), summary: "You set one move for the day, booking time with Daniel, and didn't make it. An evening investor call took the slot you'd protected for dinner. You named it as a pattern yourself.", wins: ["Honest about the miss in your evening check-in"], themes: ["Delaying the CTO conversation", "Saying yes to evening calls"], nextFocus: "Book the Daniel conversation before 10am, before anything else gets on the calendar." },
+    { ...base(7, 20), period: "week", key: lastWeek, summary: "A week of clearer positions. You wrote down what the VP Engineering role needs, held the line with the board on efficiency before headcount, and got home for three dinners. The CTO conversation is still the open loop.", wins: ["Board accepted the operating plan with hiring triggers", "Third enterprise deal closed", "Three family dinners"], themes: ["Clarity on paper makes hard conversations easier", "Over-preparing instead of acting"], nextFocus: "Have the Daniel conversation, in person, before the next session." },
+  ];
+
+  const runs: FrameworkRun[] = [
+    { ...base(20, 8), updatedAt: daysAgo(20, 8), frameworkId: "define-the-win", status: "completed", goalId: gArr.id,
+      answers: ["$24M ARR in 18 months, and I'm still home for dinner.", "The early team bet their careers on this. I want them to get the outcome.", "$24M ARR, margin above 75%, four dinners a week.", "My evenings with the kids. My health.", "8. A 10 would be a plan that doesn't depend on me working nights."],
+      output: { summary: "You defined the win as $24M ARR in 18 months without giving up your evenings, driven by what you owe the early team.", insight: "Your commitment is capped by a plan that depends on you working nights. Is the real constraint the team around you?", move: "List the three decisions only you can make this month, and hand off the rest by Friday." } },
+    { ...base(7, 19), updatedAt: daysAgo(7, 19), frameworkId: "weekly-film-review", status: "completed",
+      answers: ["Board accepted the plan.", "Avoided Daniel again.", "Made the board move. Avoided the CTO one.", "Book hard conversations within 24 hours of deciding.", "How to stop over-preparing."],
+      output: { summary: "Your biggest win was holding your position with the board; the point you left on the table was the Daniel conversation.", insight: "You act fast when the stakes are business, and slow when they're personal. Does that line up with what you said matters most?", move: "Book the Daniel conversation within 24 hours." } },
+  ];
+
+  await d.transaction("rw", [d.goals, d.goalUpdates, d.checkins, d.logs, d.frameworkRuns, d.profiles, d.captures, d.situations, d.reviews, d.sparSessions, d.commitments, d.reportBacks, d.cornerCard, d.memoryProposals, d.briefs], async () => {
     await d.profiles.put(profile);
     await d.captures.bulkPut(captures);
     await d.situations.bulkPut(situations);
@@ -206,5 +273,10 @@ export async function seedDemo() {
     await d.cornerCard.bulkPut(card);
     await d.memoryProposals.bulkPut(proposals);
     await d.briefs.put(brief);
+    await d.goals.bulkPut([gArr, gHome, gTeam]);
+    await d.goalUpdates.bulkPut(goalUpdates);
+    await d.checkins.bulkPut(checkins);
+    await d.logs.bulkPut(logs);
+    await d.frameworkRuns.bulkPut(runs);
   });
 }

@@ -11,6 +11,7 @@ export const SituationOut = z.object({
   possibleBlindSpot: s(400),
   lenses: z.array(z.object({ id: s(40), relevance: s(300), question: s(300) })).min(1).max(2),
   suggestedMoves: z.array(z.object({ description: s(240), rationale: s(300) })).min(1).max(2),
+  goalId: z.string().nullable().optional(),
 });
 export type SituationOut = z.infer<typeof SituationOut>;
 
@@ -58,3 +59,14 @@ export const CommitmentDraftOut = z.object({
   daysFromNow: z.number().int().min(0).max(60),
 });
 export type CommitmentDraftOut = z.infer<typeof CommitmentDraftOut>;
+
+export const LogOut = z.object({
+  summary: s(900),
+  wins: z.array(s(200)).max(4),
+  themes: z.array(s(160)).max(3),
+  nextFocus: s(300),
+});
+export type LogOut = z.infer<typeof LogOut>;
+
+export const FrameworkOut = z.object({ summary: s(700), insight: s(400), move: s(240) });
+export type FrameworkOut = z.infer<typeof FrameworkOut>;

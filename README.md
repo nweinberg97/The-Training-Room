@@ -4,20 +4,23 @@
 
 - `/`: landing page (credibility, the method, how it works)
 - `/app`: the app itself
-- `/app?demo=1`: Demo Mode with a fictional member, Maya Chen, and two weeks of history. It uses a separate database, so your real data is never touched.
+- `/app?demo=1`: Demo Mode with a fictional member, Marcus Bell, and two weeks of history. It uses a separate database, so your real data is never touched.
 
 ## What's inside
 
+The flow is deliberately simple: **speak → summary → goals → log → check-ins → frameworks.**
+
 | | |
 |---|---|
-| **Capture** | Voice (Whisper.cpp, local) or text. Quick Capture saves to an inbox. Drafts are saved *before* any AI call. |
-| **Situation** | The local model turns raw speech into what's at stake, where you're stuck, a possible blind spot, 1–2 Fighter's Formula lenses and suggested moves. You can edit it or correct it ("Not quite right?"). |
-| **Corner Review** | Adaptive guided session: one question at a time. You can pause, resume and change earlier answers. It ends in a move. |
-| **Spar** | Rehearse a hard conversation over 3 rounds with a realistic counterpart (streamed). A *separate* coaching call gives "what landed / what leaked / try this next" between rounds. Ends with a Fight Review. |
-| **Moves & report-back** | Dated commitments you approve yourself. Report-backs are honest: done / partly / didn't / changed plan. No streaks. |
-| **Corner Card** | Transparent memory. The AI *proposes* memories; you accept, edit or dismiss them. Every item links to its source. |
-| **Walk-in Brief** | Two editable versions: a fuller one for Clifford, and a short, de-identified one to read to the room. It's only shared if you copy, download or share it yourself. |
-| **Privacy & data** | Lists what leaves the device (nothing to the cloud), lets you keep transcripts or summaries only, export/import JSON, and delete everything. |
+| **Today** | A big mic button (typing is one tap away), today's check-in prompt, pinned goals with progress, moves due for report-back, and recent entries. |
+| **Voice** | Transcribed privately on your Mac with MLX Whisper. If that isn't installed, the browser's own dictation is used as a fallback, and the app says so. |
+| **Summary** | Every entry becomes: what's happening, what's at stake, where you're stuck, your corner's question, and your next move. It's auto-linked to a goal when one clearly fits. |
+| **Goals** | Pinned to Today. Progress bar, milestones, check-ins that move the bar, and a history of everything related. |
+| **Log** | Daily and weekly views of entries, check-ins and progress, with on-demand AI summaries (wins, themes, next focus). The Walk-in Brief for the live session is one tap away. |
+| **Check-ins** | Morning ("the one move that makes today a win"), evening, weekly, and per-goal prompts. Answer by voice or typing. |
+| **Frameworks** | Clifford's exercises, one question at a time: Define the Win, Build the Game Plan, One Action Forward, Pressure into Power, Extreme Responsibility Audit, Evidence File, Mind · Heart · Skill Check, Weekly Film Review, and Spar (rehearse a hard conversation over three rounds with coaching notes). |
+| **Me** | Moves and report-backs, Corner Card (transparent memory you approve), Walk-in Brief, settings, privacy, export and delete. |
+| **Demo** | `/app?demo=1`: Marcus Bell (fictional founder) with goals, check-ins, logs and a completed Spar. The banner has **Reset demo**, **Exit demo** and **Back to site**. |
 
 ## Web preview
 

@@ -1,11 +1,12 @@
 "use client";
 import Dexie, { type Table } from "dexie";
 import type {
+  Checkin, FrameworkRun, Goal, GoalUpdate, LogSummary,
   Brief, Capture, Commitment, CornerCardItem, MemoryProposal, Profile,
   ReportBack, Review, Settings, Situation, SparSession,
 } from "./types";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export class TrainingRoomDB extends Dexie {
   profiles!: Table<Profile, string>;
@@ -19,6 +20,11 @@ export class TrainingRoomDB extends Dexie {
   memoryProposals!: Table<MemoryProposal, string>;
   briefs!: Table<Brief, string>;
   settings!: Table<Settings, string>;
+  goals!: Table<Goal, string>;
+  goalUpdates!: Table<GoalUpdate, string>;
+  checkins!: Table<Checkin, string>;
+  logs!: Table<LogSummary, string>;
+  frameworkRuns!: Table<FrameworkRun, string>;
 
   constructor(name: string) {
     super(name);
@@ -34,6 +40,14 @@ export class TrainingRoomDB extends Dexie {
       memoryProposals: "id, status, createdAt",
       briefs: "id, createdAt",
       settings: "id",
+    });
+    // v2: goals, check-ins, log summaries and coach frameworks. Additive: no data is changed.
+    this.version(2).stores({
+      goals: "id, status, pinned, createdAt",
+      goalUpdates: "id, goalId, createdAt",
+      checkins: "id, date, kind, goalId, createdAt",
+      logs: "id, [period+key], period, key",
+      frameworkRuns: "id, frameworkId, status, updatedAt",
     });
   }
 }
@@ -66,6 +80,7 @@ export function db(): TrainingRoomDB {
 export const allTables = (d: TrainingRoomDB) => [
   d.profiles, d.captures, d.situations, d.reviews, d.sparSessions, d.commitments,
   d.reportBacks, d.cornerCard, d.memoryProposals, d.briefs, d.settings,
+  d.goals, d.goalUpdates, d.checkins, d.logs, d.frameworkRuns,
 ];
 
 export const uid = () => crypto.randomUUID();
@@ -99,3 +114,12 @@ export function today(offsetDays = 0) {
 export function isDue(c: { dueDate: string; status: string }) {
   return c.status === "open" && c.dueDate <= today();
 }
+
+/** Monday of the week containing `d`, as yyyy-mm-dd (local). */
+export function weekKey(d = new Date()) {
+  const x = new Date(d);
+  const day = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() - day);
+  return x.toLocaleDateString("en-CA");
+}
+export const dayKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA");

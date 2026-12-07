@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { coachConfig as C } from "@/config/coach.config";
 import {
-  BriefOut, CommitmentDraftOut, CornerNotesOut, FightReviewOut, MemoryOut, ReviewTurnOut, SituationOut,
+  BriefOut, CommitmentDraftOut, FrameworkOut, LogOut, CornerNotesOut, FightReviewOut, MemoryOut, ReviewTurnOut, SituationOut,
 } from "./schemas";
 
 /* ---------- shared blocks ---------- */
@@ -53,7 +53,7 @@ export type OpDef<I> = {
 const card = z.string().max(6000).default("");
 const txt = (max = 8000) => z.string().max(max);
 
-const SituationIn = z.object({ text: txt(), cornerCard: card });
+const SituationIn = z.object({ text: txt(), cornerCard: card, goals: z.string().max(3000).default("") });
 const RefineIn = z.object({ situation: txt(), correction: txt(2000), cornerCard: card });
 const ReviewIn = z.object({ situation: txt(), steps: txt(12000), cornerCard: card, stepCount: z.number().int() });
 const CounterIn = z.object({
@@ -65,6 +65,8 @@ const FightIn = z.object({ situation: txt(), objective: txt(800), dialogue: txt(
 const MemoryIn = z.object({ cornerCard: card, interaction: txt(12000) });
 const BriefIn = z.object({ weekly: txt(24000), cornerCard: card, memberName: txt(100) });
 const CommitIn = z.object({ context: txt(), move: txt(600) });
+const LogIn = z.object({ period: z.enum(["day", "week"]), label: txt(80), records: txt(20000), cornerCard: card });
+const FrameIn = z.object({ name: txt(120), description: txt(400), qa: txt(12000), cornerCard: card });
 
 const difficultyLine = (d: string) => C.spar.difficulties.find((x) => x.id === d)?.line ?? "";
 
@@ -85,10 +87,11 @@ export const OPS = {
 5. One or two lenses that genuinely fit, each with ONE sharp question tailored to this situation (not copied from the examples).
 6. One or two practical next moves, specific enough to do this week.
 Never assume facts that were not supplied. Keep every field to one or two sentences.
-"scope" is "crisis" if there are any signs of self-harm or danger, "out_of_scope" if it is mainly medical/legal/financial/clinical, else "ok".`,
-        jsonRule(`{"scope":"ok|out_of_scope|crisis","title":"3-6 word title","summary":"","stakes":"","stuck":"","possibleBlindSpot":"","lenses":[{"id":"lens id from the list","relevance":"why this lens fits","question":""}],"suggestedMoves":[{"description":"","rationale":""}]}`),
+"scope" is "crisis" if there are any signs of self-harm or danger, "out_of_scope" if it is mainly medical/legal/financial/clinical, else "ok".
+"goalId": the id of the member's goal this clearly relates to, from the GOALS list, or null if none clearly fits.`,
+        jsonRule(`{"scope":"ok|out_of_scope|crisis","title":"3-6 word title","summary":"","stakes":"","stuck":"","possibleBlindSpot":"","lenses":[{"id":"lens id from the list","relevance":"why this lens fits","question":""}],"suggestedMoves":[{"description":"","rationale":""}],"goalId":null}`),
       ].join("\n\n"),
-      user: `MEMBER CONTEXT (Corner Card, confirmed by the member):\n${i.cornerCard || "(none yet)"}\n\nMEMBER INPUT:\n"""${i.text}"""`,
+      user: `MEMBER CONTEXT (Corner Card, confirmed by the member):\n${i.cornerCard || "(none yet)"}\n\nGOALS (id: title):\n${i.goals || "(none)"}\n\nMEMBER INPUT:\n"""${i.text}"""`,
     }),
   } satisfies OpDef<z.infer<typeof SituationIn>>,
 
@@ -257,6 +260,45 @@ roomVersion: to read aloud to the group in under 60 seconds. Max ~90 words. ONE 
       user: `CONTEXT:\n${i.context}\n\nMOVE:\n${i.move}`,
     }),
   } satisfies OpDef<z.infer<typeof CommitIn>>,
+
+  summarizeLog: {
+    input: LogIn,
+    schema: LogOut,
+    temperature: 0.3,
+    maxTokens: 700,
+    screen: () => "",
+    build: (i) => ({
+      system: [IDENTITY, VOICE, UNTRUSTED,
+        `TASK: Write the member's ${i.period === "day" ? "daily" : "weekly"} log summary for ${i.label}, in second person ("You..."), grounded ONLY in the records.
+- summary: ${i.period === "day" ? "2-3 sentences" : "3-5 sentences"}: what happened, what moved, what didn't. Plain and specific, like a cornerman's notes after a round.
+- wins: up to ${i.period === "day" ? 2 : 4} concrete wins (empty if none; never invent).
+- themes: up to 3 short recurring themes or patterns, phrased tentatively if seen once.
+- nextFocus: one sentence: the single most useful focus for ${i.period === "day" ? "tomorrow" : "next week"}.
+Do not invent progress. Do not pad.`,
+        jsonRule(`{"summary":"","wins":[""],"themes":[""],"nextFocus":""}`),
+      ].join("\n\n"),
+      user: `CORNER CARD:\n${i.cornerCard || "(none)"}\n\nRECORDS:\n${i.records}`,
+    }),
+  } satisfies OpDef<z.infer<typeof LogIn>>,
+
+  frameworkReflection: {
+    input: FrameIn,
+    schema: FrameworkOut,
+    temperature: 0.35,
+    maxTokens: 600,
+    screen: (i) => i.qa,
+    build: (i) => ({
+      system: [IDENTITY, VOICE, METHOD, SCOPE, UNTRUSTED,
+        `TASK: The member just worked through the "${i.name}" exercise (${i.description}). Reflect it back like a cornerman.
+- summary: 2-4 sentences in second person, using their own words, capturing what they worked out.
+- insight: one sharp observation or question they may not have seen (a hypothesis, not a verdict).
+- move: one specific next move with timing, drawn from their answers.
+Never add facts they didn't give.`,
+        jsonRule(`{"summary":"","insight":"","move":""}`),
+      ].join("\n\n"),
+      user: `CORNER CARD:\n${i.cornerCard || "(none)"}\n\nTHEIR ANSWERS:\n${i.qa}`,
+    }),
+  } satisfies OpDef<z.infer<typeof FrameIn>>,
 } as const;
 
 export type OpName = keyof typeof OPS;

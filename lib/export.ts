@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { allTables, db, SCHEMA_VERSION } from "./db";
 
-const TABLES = ["profiles", "captures", "situations", "reviews", "sparSessions", "commitments", "reportBacks", "cornerCard", "memoryProposals", "briefs", "settings"] as const;
+const TABLES = ["profiles", "captures", "situations", "reviews", "sparSessions", "commitments", "reportBacks", "cornerCard", "memoryProposals", "briefs", "settings", "goals", "goalUpdates", "checkins", "logs", "frameworkRuns"] as const;
 
 export async function exportAll() {
   const d = db();

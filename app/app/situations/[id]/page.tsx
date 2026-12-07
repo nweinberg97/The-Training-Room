@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, ArrowRight, Compass, Pencil, Swords, Target, MessageSquareWarning, ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, Flag, Pencil, Swords, Target, MessageSquareWarning, ChevronDown, Dumbbell } from "lucide-react";
+import { frameworks } from "@/config/coach.config";
 import { db, now } from "@/lib/db";
 import { refineSituation } from "@/lib/actions";
 import { AIError, CrisisSignal, situationText } from "@/lib/client";
@@ -30,17 +31,19 @@ export default function SituationPage() {
     const d = db();
     const s = await d.situations.get(id);
     if (!s) return { s: null };
-    const [commitments, reviews, spars] = await Promise.all([
+    const [commitments, reviews, spars, goals] = await Promise.all([
       d.commitments.where("situationId").equals(id).toArray(),
       d.reviews.where("situationId").equals(id).toArray(),
       d.sparSessions.where("situationId").equals(id).toArray(),
+      d.goals.where("status").equals("active").toArray(),
     ]);
-    return { s, commitments, reviews, spars };
+    return { s, commitments, reviews, spars, goals };
   }, [id]);
   if (!data) return null;
   if (!data.s) return <p className="py-20 text-center text-sub">This situation doesn&apos;t exist on this device. <Link className="text-gold" href="/app/situations">Back to situations</Link></p>;
-  const { s, commitments = [], reviews = [], spars = [] } = data;
-  const openReview = reviews.find((r) => r.status === "in_progress");
+  const { s, commitments = [], reviews = [], spars = [], goals = [] } = data;
+  const linked = goals.find((g) => g.id === s.goalId);
+  const suggested = frameworks.filter((f) => f.kind !== "spar" && s.lenses.some((l) => l.id === f.lens)).slice(0, 2);
   const openSpar = spars.find((x) => x.status === "in_progress");
 
   async function saveEdits() {
@@ -72,12 +75,12 @@ export default function SituationPage() {
 
   return (
     <div className="animate-rise">
-      <Link href="/app/situations" className="inline-flex items-center gap-2 text-[14px] text-sub hover:text-fg"><ArrowLeft className="h-4 w-4" /> Situations</Link>
+      <Link href="/app/log" className="inline-flex items-center gap-2 text-[14px] text-sub hover:text-fg"><ArrowLeft className="h-4 w-4" /> Log</Link>
 
       <div className="mt-6 flex flex-wrap items-center gap-2 text-[12px] text-muted">
         <span>{fmtDate(s.createdAt, { weekday: "long", month: "long", day: "numeric" })}</span>
         {s.status !== "active" && <Pill>{s.status}</Pill>}
-        {isNew && <Pill tone="gold">Your corner&apos;s read</Pill>}
+        {isNew && <Pill tone="gold">Your summary</Pill>}
       </div>
       {editing ? (
         <input value={draft.title ?? s.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className="input mt-3 font-serif text-3xl" />
@@ -111,7 +114,7 @@ export default function SituationPage() {
       </div>
 
       {s.lenses.length > 0 && (
-        <Section title="Through Clifford's lenses">
+        <Section title="Your corner's questions">
           <div className="grid gap-3 sm:grid-cols-2">
             {s.lenses.map((l) => (
               <div key={l.id} className="card p-5">
@@ -124,7 +127,7 @@ export default function SituationPage() {
         </Section>
       )}
 
-      <Section title="Possible moves">
+      <Section title="Your next move">
         <div className="space-y-3">
           {s.suggestedMoves.map((m) => (
             <div key={m.id} className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
@@ -139,20 +142,41 @@ export default function SituationPage() {
         </div>
       </Section>
 
-      <Section title="Train it">
+      <Section title="Goal">
+        <label className="flex items-center gap-3 rounded-2xl border border-line px-4 py-2">
+          <Flag className="h-4 w-4 shrink-0 text-gold-deep" />
+          <select value={s.goalId ?? ""} onChange={(e) => db().situations.update(id, { goalId: e.target.value || undefined, updatedAt: now() })}
+            className="min-h-[44px] flex-1 bg-transparent text-[15px] focus:outline-none" aria-label="Linked goal">
+            <option value="">Not linked to a goal</option>
+            {goals.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
+          </select>
+          {linked && <Link href={`/app/goals/${linked.id}`} className="text-[13px] text-gold">Open</Link>}
+        </label>
+      </Section>
+
+      <Section title="Go deeper">
         <div className="grid gap-3 sm:grid-cols-2">
-          <Link href={`/app/situations/${id}/review${openReview ? `?r=${openReview.id}` : ""}`} className="card group p-6 transition hover:border-gold-deep">
-            <Compass className="h-6 w-6 text-gold" strokeWidth={1.5} />
-            <p className="mt-5 font-serif text-[24px]">Corner Review</p>
-            <p className="mt-2 text-[14px] text-sub">Work it through one question at a time and land on a move.</p>
-            <p className="mt-5 flex items-center gap-2 text-[14px] font-semibold text-gold">{openReview ? "Resume review" : "Start"} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></p>
-          </Link>
           <Link href={`/app/situations/${id}/spar${openSpar ? `?s=${openSpar.id}` : ""}`} className="group relative overflow-hidden rounded-2xl border border-gold-deep bg-gradient-to-br from-gold/[0.10] to-transparent p-6 transition hover:border-gold">
             <Swords className="h-6 w-6 text-gold" strokeWidth={1.5} />
-            <p className="mt-5 font-serif text-[24px]">Spar</p>
+            <p className="mt-5 font-serif text-[24px]">Spar it</p>
             <p className="mt-2 text-[14px] text-sub">Rehearse the conversation. Three rounds, notes from your corner between each.</p>
             <p className="mt-5 flex items-center gap-2 text-[14px] font-semibold text-gold">{openSpar ? "Back to the ring" : "Step in"} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></p>
           </Link>
+          {suggested.map((f) => (
+            <Link key={f.id} href={`/app/frameworks/${f.id}${s.goalId ? `?goal=${s.goalId}` : ""}`} className="card group p-6 transition hover:border-gold-deep">
+              <Dumbbell className="h-6 w-6 text-gold" strokeWidth={1.5} />
+              <p className="mt-5 font-serif text-[24px]">{f.name}</p>
+              <p className="mt-2 text-[14px] text-sub">{f.description}</p>
+              <p className="mt-5 flex items-center gap-2 text-[14px] font-semibold text-gold">{f.minutes} min <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></p>
+            </Link>
+          ))}
+          {suggested.length === 0 && (
+            <Link href="/app/frameworks" className="card group p-6 transition hover:border-gold-deep">
+              <Dumbbell className="h-6 w-6 text-gold" strokeWidth={1.5} />
+              <p className="mt-5 font-serif text-[24px]">Frameworks</p>
+              <p className="mt-2 text-[14px] text-sub">Work it through one of Clifford&apos;s exercises.</p>
+            </Link>
+          )}
         </div>
       </Section>
 
@@ -165,8 +189,8 @@ export default function SituationPage() {
                 <span className="shrink-0 text-muted">{c.status === "open" ? relDue(c.dueDate) : c.status.replace("_", " ")}</span>
               </li>
             ))}
-            {reviews.map((r) => (
-              <li key={r.id}><Link href={`/app/situations/${id}/review?r=${r.id}`} className="flex justify-between px-5 py-3.5 hover:bg-surface"><span><Compass className="mr-2 inline h-4 w-4 text-gold-deep" />Corner Review · {r.steps.length} steps</span><span className="text-muted">{r.status === "completed" ? "Completed" : "In progress"}</span></Link></li>
+            {reviews.filter((r) => r.status === "completed").map((r) => (
+              <li key={r.id}><Link href={`/app/situations/${id}/review?r=${r.id}`} className="flex justify-between px-5 py-3.5 hover:bg-surface"><span><Dumbbell className="mr-2 inline h-4 w-4 text-gold-deep" />Corner Review</span><span className="text-muted">Completed</span></Link></li>
             ))}
             {spars.map((x) => (
               <li key={x.id}><Link href={`/app/situations/${id}/spar?s=${x.id}`} className="flex justify-between px-5 py-3.5 hover:bg-surface"><span><Swords className="mr-2 inline h-4 w-4 text-gold-deep" />Spar with {x.counterpartName}</span><span className="text-muted">{x.status === "completed" ? "Fight Review ready" : `Round ${Math.max(1, x.rounds.length)} of ${x.totalRounds}`}</span></Link></li>

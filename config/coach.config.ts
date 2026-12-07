@@ -193,6 +193,124 @@ export const coachConfig = {
   },
 } as const;
 
+
+export type FrameworkStep = { q: string; hint?: string };
+export type Framework = {
+  id: string; name: string; lens: string; minutes: number; when: string; description: string;
+  steps: FrameworkStep[]; status: typeof DRAFT | "confirmed"; kind?: "questions" | "spar";
+};
+
+/**
+ * Guided deep-work exercises. Questions are the coach's; AI only reflects at the end. DRAFT until Clifford confirms.
+ * Sources (public): the six phases from The Fighter's Formula course/book descriptions (Clarity, Game Plan, Passionate
+ * Action, Unshakable Faith, Extreme Responsibility, Self-Mastery); "aligning mind, heart and skillset" and
+ * "what's the one action that will move me forward?" from his podcast interviews (2025).
+ */
+export const frameworks: Framework[] = [
+  {
+    id: "define-the-win", name: "Define the Win", lens: "clarity", minutes: 8,
+    when: "A goal or decision feels fuzzy.", description: "Get crystal clear on what winning actually looks like, before you plan anything.",
+    steps: [
+      { q: "What do you want? Say it in one sentence, as if it's already done.", hint: "Specific beats inspiring." },
+      { q: "Why does it matter to you, personally? Go one level deeper than the business reason." },
+      { q: "How will you know you've won? What can you see, count or point to?" },
+      { q: "What are you not willing to sacrifice to get there?", hint: "Family, health, integrity, your people." },
+      { q: "On a scale of 1–10, how committed are you? What would make it a 10?" },
+    ], status: DRAFT,
+  },
+  {
+    id: "game-plan", name: "Build the Game Plan", lens: "game-plan", minutes: 10,
+    when: "You know the goal but not the sequence.", description: "Turn the goal into rounds: the first move, the likely obstacles, and your counters.",
+    steps: [
+      { q: "Which goal are we planning for, and by when?" },
+      { q: "What are the three biggest moves that get you there?" },
+      { q: "What's most likely to knock you off course?" },
+      { q: "What's your counter when that happens?" },
+      { q: "What's the first move you'll make in the next 48 hours?" },
+    ], status: DRAFT,
+  },
+  {
+    id: "pressure-into-power", name: "Pressure into Power", lens: "self-mastery", minutes: 5,
+    when: "You're stressed, triggered or about to react.", description: "A short reset between rounds: name the pressure, find your footing, choose your response.",
+    steps: [
+      { q: "What's the pressure right now? Name it plainly." },
+      { q: "What's in your control here, and what isn't?" },
+      { q: "How do you want to show up in the next hour?" },
+      { q: "What's one move that turns this pressure into fuel?" },
+    ], status: DRAFT,
+  },
+  {
+    id: "extreme-responsibility", name: "Extreme Responsibility Audit", lens: "extreme-responsibility", minutes: 8,
+    when: "Something went wrong, or you're waiting on someone else.", description: "Own your part fully, without blame, and find the move that's yours to make.",
+    steps: [
+      { q: "What happened? Just the facts." },
+      { q: "What story are you telling yourself about it?" },
+      { q: "What part of this is yours to own, even if it's small?" },
+      { q: "If nothing about the other person changed, what would you do differently?" },
+      { q: "What will you do, and by when?" },
+    ], status: DRAFT,
+  },
+  {
+    id: "evidence-file", name: "Unshakable Faith: Evidence File", lens: "unshakable-faith", minutes: 6,
+    when: "Doubt is creeping in.", description: "Build the case for yourself from what you've already done.",
+    steps: [
+      { q: "What's the doubt? Write it the way it sounds in your head." },
+      { q: "What hard thing have you already done that proves you can handle this?" },
+      { q: "Who believes in you, and what would they say right now?" },
+      { q: "What's the next small action that would prove the doubt wrong?" },
+    ], status: DRAFT,
+  },
+  {
+    id: "one-action-forward", name: "One Action Forward", lens: "passionate-action", minutes: 4,
+    when: "The goal feels too big and you're frozen.", description: "Skip the big scary move. Find the one action that actually gets you moving today.",
+    steps: [
+      { q: "What's the big move that's freaking you out right now?" },
+      { q: "What's the smallest version of it you could do today?" },
+      { q: "What's the one action that will actually move you forward? When will you do it?" },
+    ], status: DRAFT,
+  },
+  {
+    id: "mind-heart-skill", name: "Mind · Heart · Skill Check", lens: "self-mastery", minutes: 6,
+    when: "You're working hard but something feels out of sync.", description: "Performance comes from alignment. Check each one and find where you're out of line.",
+    steps: [
+      { q: "Mind: what story are you telling yourself about this right now?" },
+      { q: "Heart: what do you actually care about here? Is it driving you or pulling against you?" },
+      { q: "Skill: what skill or capability is this situation asking of you?" },
+      { q: "Which of the three is out of line, and what would bring it back?" },
+    ], status: DRAFT,
+  },
+  {
+    id: "weekly-film-review", name: "Weekly Film Review", lens: "self-mastery", minutes: 10,
+    when: "End of the week, before the live session.", description: "Like reviewing fight tape: what worked, what didn't, and what you'll change next round.",
+    steps: [
+      { q: "What was your biggest win this week?" },
+      { q: "Where did you leave points on the table?" },
+      { q: "Which moves did you make, and which did you avoid?" },
+      { q: "What will you change next week?" },
+      { q: "What do you want to bring to the live session?" },
+    ], status: DRAFT,
+  },
+  {
+    id: "spar", name: "Spar a Hard Conversation", lens: "game-plan", minutes: 12, kind: "spar",
+    when: "There's a conversation you keep putting off.", description: "Rehearse it in three rounds with a realistic counterpart. Notes from your corner between rounds.",
+    steps: [], status: DRAFT,
+  },
+];
+
+export type CheckinPrompt = { id: string; kind: "morning" | "evening" | "goal" | "weekly"; q: string; placeholder: string };
+export const checkins: CheckinPrompt[] = [
+  { id: "morning", kind: "morning", q: "What's the one move that would make today a win?", placeholder: "Today, I'll…" },
+  { id: "evening", kind: "evening", q: "How did today go? What did you learn?", placeholder: "Today…" },
+  { id: "weekly", kind: "weekly", q: "Looking back at this week, what are you proud of, and what will you change?", placeholder: "This week…" },
+  { id: "goal", kind: "goal", q: "Where's this goal at? What moved it, or what's in the way?", placeholder: "Progress…" },
+];
+
+export function checkinFor(date = new Date()): CheckinPrompt {
+  const h = date.getHours();
+  if (date.getDay() === 0 && h >= 12) return checkins[2];
+  return h < 14 ? checkins[0] : checkins[1];
+}
+
 export type CoachConfig = typeof coachConfig;
 
 export function lensById(id: string) {

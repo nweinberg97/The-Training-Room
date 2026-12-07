@@ -36,6 +36,7 @@ export type Situation = RecordBase & {
   status: "active" | "resolved" | "archived";
   captureId?: ID;
   userEdited?: boolean;
+  goalId?: ID;
 };
 
 export type ReviewStep = { reflection: string; question: string; purpose: string; lensId: string | null; answer?: string };
@@ -79,6 +80,7 @@ export type Commitment = RecordBase & {
   source: "capture" | "review" | "spar" | "manual";
   description: string;
   dueDate: string; // yyyy-mm-dd
+  goalId?: ID;
   doneDefinition: string;
   status: CommitmentStatus;
   completedAt?: string;
@@ -123,4 +125,37 @@ export type Settings = {
   keepTranscripts: boolean;
   model?: string;
   maxRecordingSeconds: number;
+};
+
+export type Milestone = { id: string; text: string; done: boolean };
+export type Goal = RecordBase & {
+  title: string;
+  why: string;
+  measure: string; // how you'll know
+  targetDate?: string; // yyyy-mm-dd
+  progress: number; // 0-100
+  pinned: boolean;
+  status: "active" | "achieved" | "paused";
+  milestones: Milestone[];
+};
+export type GoalUpdate = RecordBase & { goalId: ID; progress: number; note: string; source: "checkin" | "manual" | "entry" | "framework" };
+
+export type Checkin = RecordBase & { promptId: string; kind: "morning" | "evening" | "goal" | "weekly"; prompt: string; answer: string; goalId?: ID; date: string };
+
+export type LogSummary = RecordBase & {
+  period: "day" | "week";
+  key: string; // yyyy-mm-dd (day) or yyyy-mm-dd of the week's Monday
+  summary: string;
+  wins: string[];
+  themes: string[];
+  nextFocus: string;
+};
+
+export type FrameworkRun = RecordBase & {
+  frameworkId: string;
+  answers: string[];
+  status: "in_progress" | "completed";
+  goalId?: ID;
+  situationId?: ID;
+  output?: { summary: string; insight: string; move: string };
 };

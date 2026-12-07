@@ -197,7 +197,7 @@ export default function Settings() {
       {/* Demo */}
       <Section title="Demo mode">
         <div className="rounded-2xl border border-line p-5">
-          <p className="text-[15px]">{demo ? "You're exploring Maya Chen's fictional history." : "Explore a fully populated corner with two weeks of fictional history."}</p>
+          <p className="text-[15px]">{demo ? "You're exploring Marcus Bell's fictional history." : "Explore a fully populated corner with two weeks of fictional history."}</p>
           <p className="mt-1 text-[13px] text-muted">Demo data lives in a separate database. Your own data is never touched. New AI responses in demo mode are still generated live by your local model.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="btn-gold" onClick={() => { setDemo(!demo); window.location.href = "/app"; }}>{demo ? "Exit demo, back to my data" : "Open the demo"}</button>

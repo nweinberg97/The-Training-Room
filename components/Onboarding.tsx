@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Lock } from "lucide-react";
-import { db, now, setDemo, stamp } from "@/lib/db";
+import { db, now, setDemo, stamp, uid } from "@/lib/db";
 import { coachConfig as C } from "@/config/coach.config";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -17,9 +17,12 @@ export function Onboarding() {
   async function finish() {
     const t = now();
     const mattersMost = matters.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
-    await db().transaction("rw", db().profiles, db().cornerCard, async () => {
+    await db().transaction("rw", db().profiles, db().cornerCard, db().goals, async () => {
       await db().profiles.put({ id: "me", createdAt: t, updatedAt: t, name: name.trim(), goal: goal.trim(), mattersMost, sessionDay: day === "" ? undefined : day, onboarded: true });
-      if (goal.trim()) await db().cornerCard.add(stamp({ category: "goal" as const, content: goal.trim(), sourceType: "onboarding" as const, confirmed: true }));
+      if (goal.trim()) {
+        await db().cornerCard.add(stamp({ category: "goal" as const, content: goal.trim(), sourceType: "onboarding" as const, confirmed: true }));
+        await db().goals.add({ ...stamp({}), id: uid(), title: goal.trim(), why: "", measure: "", progress: 0, pinned: true, status: "active", milestones: [] });
+      }
       for (const m of mattersMost) await db().cornerCard.add(stamp({ category: "values" as const, content: m, sourceType: "onboarding" as const, confirmed: true }));
     });
   }
@@ -44,7 +47,7 @@ export function Onboarding() {
 
   const steps = [
     { q: "What should we call you?", v: name, set: setName, ph: "First name", multi: false },
-    { q: "What's the audacious goal you're moving toward?", v: goal, set: setGoal, ph: "e.g. Double revenue in 18 months", multi: true },
+    { q: "What's the audacious goal you're moving toward?", v: goal, set: setGoal, ph: "e.g. Double revenue in 18 months", multi: true, hint: "It gets pinned to your Today screen so you can track progress." },
     { q: "What matters most along the way?", v: matters, set: setMatters, ph: "e.g. Family dinners, my health, my early team", multi: true, hint: "Separate with commas. Your corner will flag moves that trade these away." },
   ];
   const s = steps[step - 1];
