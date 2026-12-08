@@ -79,9 +79,9 @@ export default function Landing() {
             <p className="label">The journey</p>
             <div className="relative mt-5 grid grid-cols-3 gap-3 sm:max-w-[420px]">
               {[
-                ["/images/clifford-cage.jpg", "Clifford Starks in the cage before a professional fight", "01", "Wrestler to fighter", "D1 wrestler at Arizona State. In the UFC within a year of setting the goal."],
-                ["/images/clifford-strike.jpg", "Clifford Starks throwing a punch during a fight", "02", "The pro years", "UFC and Bellator, 2009 to 2017."],
-                ["/images/clifford-portrait.jpg", "Portrait of Clifford Starks", "03", "The coach", "Now in the corner of founders and CEOs."],
+                ["/images/clifford-cage.jpg", "Clifford Starks in the cage before a professional fight", "01", "Wrestler to fighter", "D1 at Arizona State. In the UFC within a year."],
+                ["/images/clifford-strike.jpg", "Clifford Starks throwing a punch during a fight", "02", "The pro years", "UFC and Bellator, from 2009 to 2017."],
+                ["/images/clifford-portrait.jpg", "Portrait of Clifford Starks", "03", "The coach", "Now in the corner for founders and CEOs."],
               ].map(([src, alt, n, title, line]) => (
                 <figure key={src} className="m-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
