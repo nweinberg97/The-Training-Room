@@ -212,11 +212,6 @@ export const coachConfig = {
       detail: "Kindle and paperback", cta: "Get the book",
       url: "https://www.amazon.ca/Fighters-Formula-Winning-Life-Elite-ebook/dp/B0FF8FFBN6",
     },
-    {
-      id: "podcast", kind: "podcast", name: "A Fighter's Journey to Success",
-      line: "Clifford's podcast. Free.", detail: "Spotify", cta: "Listen",
-      url: "https://open.spotify.com/show/0T1DZxgfYEy5maMntUd6jS",
-    },
   ],
 } as const;
 
