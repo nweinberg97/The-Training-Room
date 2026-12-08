@@ -164,6 +164,15 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
 .col{max-width:740px;margin:0 auto}
 .bot{display:none}
 .capture{position:relative;overflow:hidden;padding:46px 32px;text-align:center}
+.ring{position:relative;width:200px;height:200px;margin:26px auto 18px}
+.ring .d{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:rgba(233,185,73,.18);transition:background .4s,transform .4s,box-shadow .4s}
+.ring .d.on{background:var(--gold);box-shadow:0 0 10px rgba(233,185,73,.7)}
+.ring.wait .d:not(.on){animation:dotwave 1.8s ease-in-out infinite}
+@keyframes dotwave{0%,100%{background:rgba(233,185,73,.14)}50%{background:rgba(233,185,73,.55)}}
+.ring .core{position:absolute;inset:40px;border-radius:50%;display:grid;place-items:center;background:rgba(233,185,73,.08);border:1px solid rgba(233,185,73,.25);color:var(--gold);transition:background .5s}
+.ring.done .core{background:var(--gold);color:#14110a;border-color:var(--gold);cursor:pointer;box-shadow:0 20px 60px -10px rgba(233,185,73,.45)}
+.ring .pct{font:500 30px/1 Newsreader,Georgia,serif}
+.prep li{display:flex;gap:10px;margin-top:8px;text-align:left}.prep li::before{content:"✓";color:var(--gold);flex:none}
 .mic{position:relative;width:120px;height:120px;border-radius:50%;background:var(--gold);color:#14110a;display:grid;place-items:center;margin:34px auto 26px;box-shadow:0 20px 60px -10px rgba(233,185,73,.35)}
 .mic::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--gold);animation:breathe 2.4s ease-in-out infinite}
 .sh{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sub);margin:48px 0 14px;display:flex;justify-content:space-between;align-items:center}
@@ -410,7 +419,7 @@ const NOAI="Live AI isn't available in this web preview. In the real app it runs
 /* Private AI in the browser: Google's Gemma 4 E2B (Apache 2.0) on the device's GPU via Transformers.js.
    Runs only where the page may download the model (e.g. GitHub Pages); nothing you say leaves the device. */
 const PAGES_URL="https://nweinberg97.github.io/The-Training-Room/",CLAUDE_URL="https://claude.ai/artifact/3CBEJR3wVWR3nEUbNK3dfa";
-const LOCAL={state:"off",pct:0,err:"",gen:null};
+const LOCAL={state:"off",pct:0,err:"",gen:null,eta:null,mb:null};
 const hostOK=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 const canLocalAI=()=>!!navigator.gpu&&hostOK&&!samp;
 async function loadLocalAI(){
@@ -419,7 +428,9 @@ async function loadLocalAI(){
  try{
   const T=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4/dist/transformers.min.js");
   const ID="onnx-community/gemma-4-E2B-it-ONNX",files={};
-  const cb=p=>{if(p.status==="progress"&&p.total){files[p.file]=[p.loaded,p.total];let l=0,t=0;for(const[a,b]of Object.values(files)){l+=a;t+=b}LOCAL.pct=Math.round(l/t*100);const x=document.getElementById("aipct");if(x)x.textContent=LOCAL.pct+"%"}};
+  const t0=Date.now();
+  const cb=p=>{if(p.status==="progress"&&p.total){files[p.file]=[p.loaded,p.total];let l=0,t=0;for(const[a,b]of Object.values(files)){l+=a;t+=b}
+   LOCAL.pct=Math.min(99,Math.round(l/t*100));const el=(Date.now()-t0)/1000;LOCAL.eta=el>3&&l>0?Math.max(0,(t-l)/(l/el)):null;LOCAL.mb=[l/1048576,t/1048576];paintPrep()}};
   const proc=await T.AutoProcessor.from_pretrained(ID,{progress_callback:cb});
   const model=await T.Gemma4ForConditionalGeneration.from_pretrained(ID,{dtype:"q4f16",device:"webgpu",progress_callback:cb});
   LOCAL.gen=async prompt=>{
@@ -428,7 +439,7 @@ async function loadLocalAI(){
    const out=await model.generate({...inputs,max_new_tokens:700,do_sample:false});
    const n=inputs.input_ids.dims.at(-1);
    return proc.batch_decode(out.slice(null,[n,null]),{skip_special_tokens:true})[0]};
-  LOCAL.state="ready";try{localStorage.setItem("tr.localai","1")}catch(_){}
+  LOCAL.pct=100;LOCAL.state="ready";try{localStorage.setItem("tr.localai","1")}catch(_){}
   render();return true;
  }catch(er){LOCAL.state="error";LOCAL.err=String(er?.message||er).slice(0,160);render();return false}
 }
@@ -482,6 +493,7 @@ const offerNudge=(id,text)=>{const o=OFFERS.find(x=>x.id===id);return `<div clas
 const goalCard=g=>`<button class="card item" data-act="goal" data-id="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span class="serif" style="font-size:20px">${e(g.title)}</span><b style="color:var(--gold)">${prog(g)}%</b></span>${barH(prog(g))}<span class="sub" style="font-size:13px;display:block;margin-top:8px">${e(stat(g))}</span></button>`;
 function capture(){
  if(V.busy==="synth")return think("Summarizing what you said…")+(V.draft?`<p class="serif muted" style="font-style:italic;text-align:left;border-left:2px solid var(--ln);padding-left:14px;margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${e(V.draft)}</p>`:"");
+ if(V.stage==="aiprep")return prepStage();
  if(V.stage==="listening")return `<p class="lbl"><span class="dot"></span>Recording · <span id="tmr">0:00</span></p>
   <button class="rec" data-act="capStop" aria-label="Stop recording"><i></i></button>
   <div class="live" id="cap" aria-live="polite">${V.draft?e(V.draft):'<span class="muted">Listening… start talking.</span>'}</div>${errBox()}
@@ -519,6 +531,23 @@ function today(){
  ${offerNudge("training-room","Want Clifford in your corner live, every week? The Training Room is 60 minutes one-on-one with him.")}</div>`;
 }
 
+const NDOTS=40;
+function ringHTML(cls,core){return `<div class="ring ${cls}" id="ring" aria-hidden="true">${Array.from({length:NDOTS},(_,i)=>{const a=i/NDOTS*2*Math.PI-Math.PI/2;return `<i class="d${i<Math.round(LOCAL.pct/100*NDOTS)?" on":""}" style="transform:translate(${Math.cos(a)*92}px,${Math.sin(a)*92}px);animation-delay:${(i/NDOTS*1.8).toFixed(2)}s"></i>`}).join("")}<div class="core">${core}</div></div>`}
+const fmtEta=s=>s==null?"Working out the time left…":s<45?"Less than a minute left":`About ${Math.round(s/60)} min left`;
+function paintPrep(){const r=document.getElementById("ring");if(!r)return;const n=Math.round(LOCAL.pct/100*NDOTS);r.querySelectorAll(".d").forEach((d,i)=>d.classList.toggle("on",i<n));
+ const p=document.getElementById("aipct");if(p)p.textContent=LOCAL.pct+"%";const t=document.getElementById("aieta");
+ if(t)t.textContent=LOCAL.pct>=99?"Getting it ready on your device…":LOCAL.mb&&LOCAL.mb[1]>5?`${Math.round(LOCAL.mb[0])} of ${Math.round(LOCAL.mb[1])} MB · ${fmtEta(LOCAL.eta)}`:LOCAL.pct?fmtEta(LOCAL.eta):"Starting…"}
+function prepStage(){
+ if(LOCAL.state==="error")return `<h2 style="font-size:32px">Private AI couldn't start</h2><p class="sub" style="font-size:14px">${e(LOCAL.err)}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn ghost" data-act="skipai">Use quick summaries</button><button class="btn gold" data-act="talk">Try again</button></div>`;
+ if(LOCAL.state==="ready")return `<h2 style="font-size:clamp(30px,4vw,38px)">Your AI is ready.</h2><p class="sub" style="margin:8px 0 0">Tap and talk.</p>${ringHTML("done",'<button data-act="talk" aria-label="Start recording" style="width:100%;height:100%;display:grid;place-items:center;color:inherit"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>')}`;
+ const cached=(()=>{try{return localStorage.getItem("tr.localai")==="1"}catch(_){return false}})();
+ return `<h2 style="font-size:clamp(28px,4vw,36px)">${cached?"Waking up your AI":"Setting up your private AI"}</h2>
+ <p class="sub" style="margin:8px auto 0;max-width:420px;font-size:15px">${cached?"It's already on this device. This takes a few seconds.":"One time only. After this, it starts in seconds."}</p>
+ ${ringHTML("wait",'<span class="pct" id="aipct">'+LOCAL.pct+'%</span>')}
+ <p class="muted" id="aieta" style="font-size:13px;margin:0">Starting…</p>
+ ${cached?"":`<ul class="prep sub" style="list-style:none;padding:0;margin:20px auto 0;max-width:380px;font-size:14px"><li>Google's open Gemma 4 model, about 1.5 GB, downloads once and stays on this device.</li><li>It runs on your own computer, so nothing you say ever leaves it.</li><li>It turns rambling thoughts into clear points, a question to think about and your next step.</li></ul>`}
+ <button class="muted" data-act="skipai" style="font-size:13px;margin-top:20px;text-decoration:underline">Skip for now and use quick summaries</button>`;
+}
 function aiMode(){if(samp)return "claude";if(LOCAL.state==="ready")return "local";if(LOCAL.state==="loading")return "loading";return "none"}
 function aiPanel(){
  const m=aiMode();
@@ -771,7 +800,9 @@ async function endRound(sp){const cur=sp.rounds.at(-1);V.busy="notes";render();
 const H={
  tab:b=>go(b.dataset.t),
  reset:()=>{S=seed();save();V.typing=false;V.draft="";if(location.hash==="#app")go("today");else render()},
- talk:()=>{V.err=null;V.draft="";V.editing=false;V.sure=false;if(voiceOK()){V.stage="listening";render();startVoice("cap")}else{V.stage="typing";V.err="Voice needs Chrome or the Claude desktop app in this preview. Type instead.";render();document.getElementById("capT")?.focus()}},
+ talk:()=>{V.err=null;V.draft="";V.editing=false;V.sure=false;
+  if(canLocalAI()&&!V.skipAI&&LOCAL.state!=="ready"){V.stage="aiprep";render();paintPrep();if(LOCAL.state!=="loading")loadLocalAI().then(()=>{if(V.stage==="aiprep"){render();paintPrep()}});return}
+  if(voiceOK()){V.stage="listening";render();startVoice("cap")}else{V.stage="typing";V.err="Voice needs Chrome or the Claude desktop app in this preview. Type instead.";render();document.getElementById("capT")?.focus()}},
  type:()=>{V.stage="typing";render();document.getElementById("capT")?.focus()},
  cancelCap:()=>{if(V2.on)stopVoice();V.stage=null;V.draft="";V.err=null;render()},
  capStop:async()=>{if(V.stopping)return;V.stopping=true;render();await stopVoice();V.stopping=false;V.sure=false;V.editing=false;V.stage="review";render()},
@@ -781,6 +812,7 @@ const H={
  capDel:()=>{V.sure=false;V.editing=false;V.stage=null;V.draft="";render()},
  localai:async()=>{const ok=await loadLocalAI();if(ok&&V.tab==="entry")resummarize(V.id)},
  resum:()=>resummarize(V.id),
+ skipai:()=>{V.skipAI=true;V.stage=null;render()},
  localoff:()=>{try{localStorage.removeItem("tr.localai")}catch(_){}LOCAL.state="off";LOCAL.gen=null;render()},
  capSum:async()=>{if(V.editing)V.draft=val("capE");V.editing=false;const t=V.draft.trim();if(t)await synthText(t)},
  voice:b=>{if(V2.on){stopVoice();return}syncDraft(b.dataset.t);startVoice(b.dataset.t)},
