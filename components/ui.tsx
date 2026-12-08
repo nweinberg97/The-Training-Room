@@ -41,7 +41,7 @@ export function Empty({ title, body, action }: { title: string; body?: string; a
   );
 }
 
-export function Thinking({ lines = ["Your corner is reviewing…"] }: { lines?: string[] }) {
+export function Thinking({ lines = ["Summarizing…"] }: { lines?: string[] }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (lines.length < 2) return;

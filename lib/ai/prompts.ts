@@ -80,6 +80,7 @@ export const OPS = {
     build: (i) => ({
       system: [IDENTITY, VOICE, METHOD, SCOPE, UNTRUSTED,
         `TASK: Turn the member's raw, spoken-style input into a Situation.
+0. "points": what they said, as 2 to 6 short bullet points in their own words (one idea each, no advice, no interpretation). Leave out filler and repetition: this is a brain dump turned into notes.
 1. Reflect what is actually happening, in their words where possible.
 2. What is at stake (for the business, for people, for what matters most to them).
 3. Where they appear stuck.
@@ -89,7 +90,7 @@ export const OPS = {
 Never assume facts that were not supplied. Keep every field to one or two sentences.
 "scope" is "crisis" if there are any signs of self-harm or danger, "out_of_scope" if it is mainly medical/legal/financial/clinical, else "ok".
 "goalId": the id of the member's goal this clearly relates to, from the GOALS list, or null if none clearly fits.`,
-        jsonRule(`{"scope":"ok|out_of_scope|crisis","title":"3-6 word title","summary":"","stakes":"","stuck":"","possibleBlindSpot":"","lenses":[{"id":"lens id from the list","relevance":"why this lens fits","question":""}],"suggestedMoves":[{"description":"","rationale":""}],"goalId":null}`),
+        jsonRule(`{"scope":"ok|out_of_scope|crisis","title":"3-6 word title","points":["",""],"summary":"","stakes":"","stuck":"","possibleBlindSpot":"","lenses":[{"id":"lens id from the list","relevance":"why this lens fits","question":""}],"suggestedMoves":[{"description":"","rationale":""}],"goalId":null}`),
       ].join("\n\n"),
       user: `MEMBER CONTEXT (Corner Card, confirmed by the member):\n${i.cornerCard || "(none yet)"}\n\nGOALS (id: title):\n${i.goals || "(none)"}\n\nMEMBER INPUT:\n"""${i.text}"""`,
     }),
@@ -105,7 +106,7 @@ Never assume facts that were not supplied. Keep every field to one or two senten
       system: [IDENTITY, VOICE, METHOD, SCOPE, UNTRUSTED,
         `TASK: The member corrected your reading of their situation. Update it.
 Do not defend the previous interpretation. Treat the correction as true. Keep what is still accurate. Never add unsupported facts.`,
-        jsonRule(`{"scope":"ok|out_of_scope|crisis","title":"","summary":"","stakes":"","stuck":"","possibleBlindSpot":"","lenses":[{"id":"","relevance":"","question":""}],"suggestedMoves":[{"description":"","rationale":""}]}`),
+        jsonRule(`{"scope":"ok|out_of_scope|crisis","title":"","points":["what they said, 2-6 short bullets in their words"],"summary":"","stakes":"","stuck":"","possibleBlindSpot":"","lenses":[{"id":"","relevance":"","question":""}],"suggestedMoves":[{"description":"","rationale":""}]}`),
       ].join("\n\n"),
       user: `CORNER CARD:\n${i.cornerCard || "(none)"}\n\nCURRENT SITUATION:\n${i.situation}\n\nMEMBER CORRECTION:\n"""${i.correction}"""`,
     }),

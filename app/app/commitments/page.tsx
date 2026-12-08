@@ -43,11 +43,11 @@ export default function Commitments() {
 
   return (
     <div className="animate-rise">
-      <PageHeader label="Follow-through" title="Your moves"><button className="btn-line" onClick={() => setNewOpen(true)}><Plus className="h-4 w-4" /> New move</button></PageHeader>
-      <p className="-mt-6 mb-10 max-w-xl text-sub">A move is one specific thing you committed to doing, with a date. Tick it off when it&apos;s done. Your log and your brief for Clifford pick it up from there.</p>
+      <PageHeader label="Follow-through" title="Next steps"><button className="btn-line" onClick={() => setNewOpen(true)}><Plus className="h-4 w-4" /> New step</button></PageHeader>
+      <p className="-mt-6 mb-10 max-w-xl text-sub">One specific thing you said you&apos;d do, with a date. Tick it off when it&apos;s done. Your log and your session prep pick it up from there.</p>
 
       {open.length === 0 && history.length === 0 && (
-        <Empty title="No moves yet." body="Every situation can end in one specific move with a date. Lock one in from a situation, a review or a spar." />
+        <Empty title="No next steps yet." body="After you talk something through, add the next step from your summary." />
       )}
 
       {open.length > 0 && (
@@ -123,7 +123,7 @@ function ReportDialog({ c, onClose }: { c: Commitment; onClose: () => void }) {
         <div className="space-y-5">
           <p className="font-serif text-[19px] leading-snug">{c.description}</p>
           <div>
-            <p className="mb-2 text-[13px] font-medium text-sub">Did you make the move?</p>
+            <p className="mb-2 text-[13px] font-medium text-sub">Did you do it?</p>
             <div className="grid grid-cols-2 gap-2">
               {OUTCOMES.map((o) => (
                 <button key={o.id} onClick={() => setOutcome(o.id)} aria-pressed={outcome === o.id}
@@ -150,9 +150,9 @@ function EditDialog({ c, onClose }: { c: Commitment; onClose: () => void }) {
   const [done, setDone] = useState(c.doneDefinition);
   const [due, setDue] = useState(c.dueDate);
   return (
-    <Dialog open onClose={onClose} title="Adjust the move">
+    <Dialog open onClose={onClose} title="Change the step">
       <div className="space-y-5">
-        <Field label="The move"><textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={2} className="input" /></Field>
+        <Field label="The step"><textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={2} className="input" /></Field>
         <Field label="Done looks like"><input value={done} onChange={(e) => setDone(e.target.value)} className="input" /></Field>
         <Field label="By"><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="input" /></Field>
         <div className="flex justify-between gap-2">

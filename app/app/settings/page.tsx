@@ -82,7 +82,7 @@ export default function Settings() {
 
   return (
     <div className="animate-rise">
-      <PageHeader label="Settings" title="Your corner, your rules" />
+      <PageHeader label="Settings" title="Settings" />
 
       {/* Local AI */}
       <Section title="Local AI" className="mt-0" action={<button onClick={check} className="text-[13px] text-gold">{checking ? "Checking…" : "Check again"}</button>}>
@@ -90,7 +90,7 @@ export default function Settings() {
           <div className="flex items-start gap-4">
             <Cpu className="mt-1 h-6 w-6 shrink-0 text-gold" strokeWidth={1.5} />
             <div>
-              <p className="font-serif text-[22px]">Your corner runs on your machine.</p>
+              <p className="font-serif text-[22px]">The AI runs on your machine.</p>
               <p className="mt-1 text-[14px] text-sub">Reflections are processed on this Mac{health?.ai.backend === "mlx" ? " with Apple’s open-source MLX" : ""}. No external AI service is used, and there are no API keys.</p>
             </div>
           </div>
@@ -153,7 +153,7 @@ export default function Settings() {
         <div id="privacy" className="card p-6">
           <p className="font-serif text-[22px]">What leaves this device</p>
           <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-sub">
-            <p><span className="text-fg">Nothing goes to a cloud AI.</span> Your reflections, transcripts, situations, rehearsals, moves and Corner Card are stored in this browser on this computer. AI and transcription run on this machine, using Apple’s open-source MLX by default.</p>
+            <p><span className="text-fg">Nothing goes to a cloud AI.</span> Your reflections, transcripts, situations, rehearsals, moves and About you are stored in this browser on this computer. AI and transcription run on this machine, using Apple’s open-source MLX by default.</p>
             <p>Recordings are sent only to this app&apos;s own local server, converted and transcribed, then deleted. Raw audio is never stored.</p>
             <p>Nothing is shared with {C.coach.firstName} or the room automatically. Briefs leave only when you copy, download or share them.</p>
             <p className="text-[13px] text-muted">Honest limits: this is a prototype. Browser storage isn&apos;t an encrypted vault. Anyone with access to this unlocked computer account could read it, and clearing browser data deletes it. Export regularly if it matters to you.</p>
@@ -163,7 +163,7 @@ export default function Settings() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-[15px]">Keep full transcripts</p>
-              <p className="text-[13px] text-muted">{settings?.keepTranscripts ? "Your exact words are kept with each situation." : "Only your corner's summary is kept for new captures. Original wording can't be recovered."}</p>
+              <p className="text-[13px] text-muted">{settings?.keepTranscripts ? "Your exact words are kept with each situation." : "Only the app's summary is kept for new captures. Original wording can't be recovered."}</p>
             </div>
             <button role="switch" aria-checked={!!settings?.keepTranscripts} aria-label="Keep full transcripts" onClick={() => saveSettings({ keepTranscripts: !settings?.keepTranscripts })}
               className={cx("relative h-7 w-12 shrink-0 rounded-full transition", settings?.keepTranscripts ? "bg-gold" : "bg-line")}>
@@ -237,7 +237,7 @@ export default function Settings() {
 
       <Dialog open={del} onClose={() => { setDel(false); setConfirmText(""); }} title="Delete everything?">
         <div className="space-y-4">
-          <p className="text-sub">This permanently deletes {demo ? "the demo data" : "all your data in this app on this device"}: situations, rehearsals, moves, report-backs, briefs and your Corner Card. It does not delete exports you&apos;ve saved elsewhere.</p>
+          <p className="text-sub">This permanently deletes {demo ? "the demo data" : "all your data in this app on this device"}: situations, rehearsals, moves, report-backs, briefs and About you. It does not delete exports you&apos;ve saved elsewhere.</p>
           <label className="block text-[13px] text-sub">Type <span className="font-mono text-fg">DELETE</span> to confirm
             <input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} className="input mt-2 font-mono" autoComplete="off" />
           </label>

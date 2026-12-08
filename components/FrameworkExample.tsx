@@ -35,8 +35,8 @@ export function FrameworkExample({ fw, open, onClose }: { fw: Framework; open: b
 
 function SparExample({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Dialog open={open} onClose={onClose} title="Example: Spar a Hard Conversation" wide>
-      <p className="text-sub">Pick a conversation you keep putting off. Say who it&apos;s with, what they&apos;re likely to feel, and what you want. Your corner plays them for three short rounds, and gives you notes between each.</p>
+    <Dialog open={open} onClose={onClose} title="Example: Practice a Hard Conversation" wide>
+      <p className="text-sub">Pick a conversation you keep putting off. Say who it&apos;s with, what they&apos;re likely to feel, and what you want. The AI plays them for three short rounds, and gives you notes between each.</p>
       <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line text-[13px]">
         <div className="bg-surface p-3"><p className="text-muted">Across from you</p><p className="mt-0.5 font-serif text-[17px]">Daniel · Co-founder</p></div>
         <div className="bg-surface p-3"><p className="text-gold">Your objective</p><p className="mt-0.5 text-sub">He understands the VP Engineering decision is made.</p></div>
@@ -46,7 +46,7 @@ function SparExample({ open, onClose }: { open: boolean; onClose: () => void }) 
         <div className="ml-auto max-w-[90%] border-r-2 border-gold-deep pr-4 text-right"><p className="text-[11px] uppercase tracking-label text-muted">You</p><p className="mt-1 text-sub">I sort of feel like maybe we need someone with more experience at the top.</p></div>
       </div>
       <div className="mt-6 rounded-2xl border border-gold-deep bg-ink p-5 text-[14px]">
-        <p className="label">Your corner · after round 1</p>
+        <p className="label">Notes · after round 1</p>
         <p className="mt-3"><span className="font-semibold text-ok">Landed: </span>You didn&apos;t pretend it was a routine catch-up.</p>
         <p className="mt-1.5"><span className="font-semibold text-bad">Leaked: </span>&ldquo;I sort of feel like maybe&rdquo; makes a decision sound like a suggestion.</p>
         <p className="mt-1.5"><span className="font-semibold text-gold">Try next: </span>&ldquo;I&apos;ve decided we&apos;re hiring a VP of Engineering, and I want to talk about what that means for you.&rdquo;</p>

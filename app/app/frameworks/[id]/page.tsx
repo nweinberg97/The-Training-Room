@@ -44,10 +44,10 @@ function SparStart({ fw }: { fw: Framework }) {
   return (
     <div className="animate-rise">
       <Link href="/app/frameworks" className="inline-flex items-center gap-2 text-[14px] text-sub hover:text-fg"><ArrowLeft className="h-4 w-4" /> Frameworks</Link>
-      <p className="label mt-10">Spar</p>
+      <p className="label mt-10">Practice a conversation</p>
       <h1 className="h-display mt-3 text-[38px] md:text-[48px]">Which conversation are you putting off?</h1>
       <div className="mt-6 grid gap-3 text-[14px] text-sub sm:grid-cols-3">
-        {[["1", "Tell your corner who it's with and what you want."], ["2", "They play the other person for three short rounds. Notes between each."], ["3", "You leave with your opening line, the pushback to expect, and a date."]].map(([n, t]) => (
+        {[["1", "Say who it's with and what you want."], ["2", "They play the other person for three short rounds. Notes between each."], ["3", "You leave with your opening line, the pushback to expect, and a date."]].map(([n, t]) => (
           <div key={n} className="rounded-xl border border-line p-4"><span className="font-serif text-gold">{n}</span><p className="mt-1">{t}</p></div>
         ))}
       </div>
@@ -125,7 +125,7 @@ function Runner({ fw }: { fw: Framework }) {
     if (!run) return;
     setBusy(true); setErr(null);
     try { await reflectFramework(run.id); }
-    catch (e) { if (e instanceof CrisisSignal) crisis.show(); else setErr(e instanceof AIError ? e.message : "Your corner couldn't reflect on that. Your answers are saved."); }
+    catch (e) { if (e instanceof CrisisSignal) crisis.show(); else setErr(e instanceof AIError ? e.message : "The AI couldn't reflect on that. Your answers are saved."); }
     finally { setBusy(false); }
   }
 
@@ -179,16 +179,16 @@ function Runner({ fw }: { fw: Framework }) {
         </div>
       )}
 
-      {busy && <div className="mt-8"><Thinking lines={["Your corner is reading your answers…", "Building what you walk away with…"]} /></div>}
+      {busy && <div className="mt-8"><Thinking lines={["Reading your answers…", "Building what you walk away with…"]} /></div>}
       {err && <div className="mt-6"><ErrorNote message={err} onRetry={reflect} /></div>}
-      {!current && !run.output && !busy && !err && run.status === "in_progress" && <button className="btn-gold mt-8" onClick={reflect}>Get your corner&apos;s reflection</button>}
+      {!current && !run.output && !busy && !err && run.status === "in_progress" && <button className="btn-gold mt-8" onClick={reflect}>See what it adds up to</button>}
 
       {run.output && (
         <div className="animate-rise mt-12 space-y-4">
           <div className="rounded-2xl border border-gold-deep bg-gold/[0.05] p-6">
             <p className="label">What you worked out</p>
             <p className="mt-3 font-serif text-[20px] leading-snug">{run.output.summary}</p>
-            <p className="mt-5 text-[12px] font-semibold uppercase tracking-label text-muted">Your corner noticed</p>
+            <p className="mt-5 text-[12px] font-semibold uppercase tracking-label text-muted">Worth noticing</p>
             <p className="mt-1.5 italic text-sub">{run.output.insight}</p>
           </div>
           <Takeaway fw={fw} run={run} goals={goals} onApplied={markApplied} onGoal={() => setGoalOpen(true)} onMove={() => setComposer(true)} />
@@ -264,7 +264,7 @@ function Takeaway({ fw, run, goals, onApplied, onGoal, onMove }: {
     case "evidence":
       return box("Your Evidence File", <>
         {list(items)}
-        {done ? doneLine("Saved to your Evidence File.", "/app/card", "Open Corner Card") :
+        {done ? doneLine("Saved to your Evidence File.", "/app/card", "See it in About you") :
           <button className="btn-gold mt-5" disabled={!items.length} onClick={async () => {
             for (const content of items) await db().cornerCard.add(stamp({ category: "evidence" as const, content, sourceId: run.id, sourceType: "manual" as const, confirmed: true }));
             onApplied();
@@ -280,12 +280,12 @@ function Takeaway({ fw, run, goals, onApplied, onGoal, onMove }: {
     case "review":
       return box("Your week on tape", <>
         {moveLine}
-        <div className="mt-5 flex flex-wrap gap-2"><Link href="/app/brief" className="btn-gold">Open your Walk-in Brief</Link><Link href="/app/log" className="btn-line">See your log</Link><button className="btn-ghost" onClick={onMove}>Lock in the move</button></div>
+        <div className="mt-5 flex flex-wrap gap-2"><Link href="/app/brief" className="btn-gold">Open your session prep</Link><Link href="/app/log" className="btn-line">See your log</Link><button className="btn-ghost" onClick={onMove}>Lock in the move</button></div>
       </>);
     default:
       return box(fw.output === "ownership" ? "What you own, and your move" : "Your reset", <>
         <p className="mt-3 font-serif text-[22px]">{out.move}</p>
-        <button className="btn-gold mt-5" onClick={onMove}><Target className="h-4 w-4" /> Lock it in</button>
+        <button className="btn-gold mt-5" onClick={onMove}><Target className="h-4 w-4" /> Add it</button>
       </>);
   }
 }

@@ -31,10 +31,10 @@ export function Onboarding() {
     return (
       <div className="animate-rise py-10 md:py-16">
         <p className="label">{C.coach.title}</p>
-        <h1 className="h-display mt-6 text-[48px] md:text-[64px]">Your corner<br /><em className="text-gold">between rounds.</em></h1>
+        <h1 className="h-display mt-6 text-[48px] md:text-[64px]">Your place<br /><em className="text-gold">between sessions.</em></h1>
         <p className="mt-6 max-w-md text-lg text-sub">{C.product.promise}</p>
         <div className="mt-10 flex flex-wrap gap-3">
-          <button className="btn-gold" onClick={() => setStep(1)}>Step into your corner <ArrowRight className="h-4 w-4" /></button>
+          <button className="btn-gold" onClick={() => setStep(1)}>Get started <ArrowRight className="h-4 w-4" /></button>
           <button className="btn-line" onClick={() => { setDemo(true); window.location.reload(); }}>Explore the demo first</button>
         </div>
         <div className="mt-14 flex max-w-md gap-3 rounded-2xl border border-line p-5 text-[14px] text-sub">
@@ -48,7 +48,7 @@ export function Onboarding() {
   const steps = [
     { q: "What should we call you?", v: name, set: setName, ph: "First name", multi: false },
     { q: "What's the audacious goal you're moving toward?", v: goal, set: setGoal, ph: "e.g. Double revenue in 18 months", multi: true, hint: "It gets pinned to your Today screen so you can track progress." },
-    { q: "What matters most along the way?", v: matters, set: setMatters, ph: "e.g. Family dinners, my health, my early team", multi: true, hint: "Separate with commas. Your corner will flag moves that trade these away." },
+    { q: "What matters most along the way?", v: matters, set: setMatters, ph: "e.g. Family dinners, my health, my early team", multi: true, hint: "Separate with commas. The AI will flag moves that trade these away." },
   ];
   const s = steps[step - 1];
 
@@ -76,7 +76,7 @@ export function Onboarding() {
         </>
       )}
       <div className="mt-10 flex items-center gap-3">
-        {step < 4 ? <button className="btn-gold" onClick={() => setStep(step + 1)}>Continue</button> : <button className="btn-gold" onClick={finish}>Enter your corner</button>}
+        {step < 4 ? <button className="btn-gold" onClick={() => setStep(step + 1)}>Continue</button> : <button className="btn-gold" onClick={finish}>Get started</button>}
         <button className="btn-ghost" onClick={() => (step < 4 ? setStep(step + 1) : finish())}>Skip</button>
       </div>
     </div>

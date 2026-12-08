@@ -11,7 +11,7 @@ export default function WorkWithClifford() {
       <div className="-mt-4 flex items-center gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/clifford-avatar.jpg" alt="Clifford Starks" className="h-16 w-16 rounded-full border border-line object-cover grayscale" />
-        <p className="max-w-lg text-sub">This app is your corner between sessions. Clifford is the corner in the room. Here&apos;s how to train with him directly.</p>
+        <p className="max-w-lg text-sub">This is your place between sessions with Clifford: say what's on your mind, see it organized, and keep doing the work on the goals that matter. Clifford is the coach in the room. Here&apos;s how to train with him directly.</p>
       </div>
       <div className="mt-10"><OfferCard o={membership} featured /></div>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">{rest.map((o) => <OfferCard key={o.id} o={o} />)}</div>

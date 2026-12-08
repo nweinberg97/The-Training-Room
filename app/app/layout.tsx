@@ -21,9 +21,9 @@ const NAV = [
   { href: "/app/me", label: "Me", icon: UserRound, mobileOnly: true },
 ];
 const SECONDARY = [
-  { href: "/app/commitments", label: "Moves", icon: Target },
-  { href: "/app/card", label: "Corner Card", icon: IdCard },
-  { href: "/app/brief", label: "Walk-in Brief", icon: FileText },
+  { href: "/app/commitments", label: "Next steps", icon: Target },
+  { href: "/app/card", label: "About you", icon: IdCard },
+  { href: "/app/brief", label: "Session prep", icon: FileText },
   { href: "/app/settings", label: "Settings", icon: Settings2 },
 ];
 

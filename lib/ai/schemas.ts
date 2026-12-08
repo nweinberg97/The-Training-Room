@@ -5,6 +5,7 @@ const s = (max = 600) => z.string().trim().min(1).max(max);
 export const SituationOut = z.object({
   scope: z.enum(["ok", "out_of_scope", "crisis"]),
   title: s(80),
+  points: z.array(s(200)).min(1).max(6).optional(),
   summary: s(400),
   stakes: s(400),
   stuck: s(400),

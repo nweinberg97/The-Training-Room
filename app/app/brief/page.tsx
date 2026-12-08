@@ -63,7 +63,7 @@ export default function BriefPage() {
 
   async function copy() { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600); }
   function download(ext: "md" | "txt") {
-    const body = ext === "md" ? `# Walk-in Brief — ${tab === "coach" ? `for ${C.coach.firstName}` : "for the room"}\n\n${text}\n` : text;
+    const body = ext === "md" ? `# Session prep — ${tab === "coach" ? `for ${C.coach.firstName}` : "for the room"}\n\n${text}\n` : text;
     const url = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `${fileName}.${ext}` });
     a.click(); URL.revokeObjectURL(url);
@@ -74,7 +74,7 @@ export default function BriefPage() {
 
   return (
     <div className="animate-rise">
-      <PageHeader label="Report" title="Walk-in Brief">
+      <PageHeader label="Report" title="Session prep">
         {(brief || busy) && <button className="btn-line" onClick={generate} disabled={busy}><RefreshCw className={cx("h-4 w-4", busy && "animate-spin")} /> {brief ? "Rebuild" : "Build"}</button>}
       </PageHeader>
       <p className="-mt-6 max-w-xl text-sub">Walk into the room ready. Built only from what you&apos;ve recorded. Edit both versions. Nothing is sent anywhere until you copy or share it yourself.</p>
@@ -84,8 +84,8 @@ export default function BriefPage() {
       {!brief && !busy && (
         <div className="card mt-10 p-8 text-center">
           <p className="font-serif text-2xl">Ready for the next session?</p>
-          <p className="mx-auto mt-2 max-w-sm text-sub">Your corner will pull together your situations, moves and report-backs from the last two weeks.</p>
-          <button className="btn-gold mt-6" onClick={generate}>Build my Walk-in Brief</button>
+          <p className="mx-auto mt-2 max-w-sm text-sub">The AI will pull together your situations, moves and report-backs from the last two weeks.</p>
+          <button className="btn-gold mt-6" onClick={generate}>Build my session prep</button>
         </div>
       )}
       {busy && <Thinking lines={["Pulling your week together…", "Writing the version for Clifford…", "Trimming the version for the room…"]} />}
@@ -105,7 +105,7 @@ export default function BriefPage() {
             className="input mt-4 resize-y font-serif text-[17px] leading-relaxed" aria-label={tab === "coach" ? "Brief for Clifford" : "Brief for the room"} />
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="btn-gold" onClick={copy}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Copied" : "Copy"}</button>
-            {canShare && <button className="btn-line" onClick={() => navigator.share({ title: "Walk-in Brief", text }).catch(() => {})}><Share2 className="h-4 w-4" /> Share</button>}
+            {canShare && <button className="btn-line" onClick={() => navigator.share({ title: "Session prep", text }).catch(() => {})}><Share2 className="h-4 w-4" /> Share</button>}
             <button className="btn-line" onClick={() => download("md")}><Download className="h-4 w-4" /> .md</button>
             <button className="btn-ghost" onClick={() => download("txt")}>.txt</button>
           </div>

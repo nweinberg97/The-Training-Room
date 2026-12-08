@@ -15,6 +15,7 @@ export async function saveCapture(text: string, type: "voice" | "text", quick: b
 function toSituationFields(o: SituationOut) {
   return {
     title: o.title,
+    points: o.points,
     summary: o.summary,
     stakes: o.stakes,
     stuck: o.stuck,

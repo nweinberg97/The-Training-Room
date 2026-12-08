@@ -340,8 +340,8 @@ export const frameworks: Framework[] = [
     status: DRAFT,
   },
   {
-    id: "spar", name: "Spar a Hard Conversation", lens: "game-plan", minutes: 12, kind: "spar",
-    when: "There's a conversation you keep putting off.", description: "Rehearse it in three rounds with a realistic counterpart. Notes from your corner between rounds.",
+    id: "spar", name: "Practice a Hard Conversation", lens: "game-plan", minutes: 12, kind: "spar",
+    when: "There's a conversation you keep putting off.", description: "Rehearse it in three rounds with a realistic counterpart. Notes between rounds on what landed and what to try next.",
     steps: [], output: "rehearsal", outputLabel: "Your opening line, the pushback to expect, and a move",
     status: DRAFT,
   },

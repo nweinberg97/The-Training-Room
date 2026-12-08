@@ -11,9 +11,9 @@ export default function Me() {
   const pending = useLiveQuery(() => db().memoryProposals.where("status").equals("pending").count(), []);
   const due = useLiveQuery(() => db().commitments.where("status").equals("open").filter((c) => c.dueDate <= new Date().toLocaleDateString("en-CA")).count(), []);
   const links = [
-    { href: "/app/commitments", icon: Target, title: "Moves", body: due ? `${due} waiting for a report-back` : "Commitments and report-backs" },
-    { href: "/app/card", icon: IdCard, title: "Your Corner Card", body: pending ? `${pending} suggestion${pending > 1 ? "s" : ""} to review` : "What your corner knows about you" },
-    { href: "/app/brief", icon: FileText, title: "Walk-in Brief", body: "Prepare for the next session" },
+    { href: "/app/commitments", icon: Target, title: "Next steps", body: due ? `${due} past due` : "The things you said you'd do" },
+    { href: "/app/card", icon: IdCard, title: "About you", body: pending ? `${pending} suggestion${pending > 1 ? "s" : ""} to review` : "What the app knows about you" },
+    { href: "/app/brief", icon: FileText, title: "Session prep", body: "Prepare for the next session" },
     { href: "/app/clifford", icon: Handshake, title: "Work with Clifford", body: "The Training Room, the course, the book" },
     { href: "/app/settings", icon: Settings2, title: "Settings", body: "Local AI, privacy, demo" },
   ];

@@ -45,7 +45,7 @@ export function Capture() {
       router.push(`/app/situations/${situationId}?new=1`);
     } catch (e) {
       if (e instanceof CrisisSignal) { crisis.show(); reset(); return; }
-      setErr(e instanceof AIError ? e.message : "Your corner couldn't summarize that. Your words are saved in your Log.");
+      setErr(e instanceof AIError ? e.message : "The AI couldn't summarize that. Your words are saved in your Log.");
       setStage("error");
     }
   }
@@ -71,7 +71,7 @@ export function Capture() {
       {stage === "idle" && (
         <div className="animate-rise flex flex-col items-center text-center">
           <h2 className="h-display text-[40px] md:text-[52px]">What&apos;s happening?</h2>
-          <p className="mt-3 text-sub">Tap and talk. Stop when you&apos;re done and your corner will summarize it.</p>
+          <p className="mt-3 text-sub">Tap and talk. When you stop, you&apos;ll see everything you said before anything happens.</p>
           <button onClick={talk} aria-label="Start talking" disabled={v.mode === "checking"}
             className="group relative mt-10 grid h-28 w-28 place-items-center rounded-full bg-gold text-[#14110A] shadow-[0_20px_60px_-10px_rgba(233,185,73,.35)] transition hover:bg-gold-hi active:scale-[.98] md:h-32 md:w-32">
             <span className="absolute inset-0 animate-breathe rounded-full border border-gold" aria-hidden />
@@ -137,7 +137,7 @@ export function Capture() {
 
       {stage === "synth" && (
         <div className="flex flex-col items-center py-6 text-center">
-          <Thinking lines={["Your corner is reviewing…", "Finding what's at stake…", "Looking for what you might be missing…"]} />
+          <Thinking lines={["Summarizing…", "Finding what's at stake…", "Looking for what you might be missing…"]} />
           <p className="text-[13px] text-muted">Running on your Mac. Your words are already saved.</p>
           {lastSynth && <p className="mt-6 line-clamp-4 max-w-xl border-l-2 border-line pl-4 text-left font-serif italic text-muted">{lastSynth}</p>}
         </div>

@@ -41,7 +41,7 @@ export function CommitmentComposer({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title="Make your move.">
+    <Dialog open={open} onClose={onClose} title="Add a next step">
       {locked ? (
         <div className="animate-rise flex flex-col items-center py-8 text-center">
           <span className="grid h-14 w-14 place-items-center rounded-full border border-gold bg-gold/10"><Check className="h-6 w-6 text-gold" /></span>
@@ -50,8 +50,8 @@ export function CommitmentComposer({
         </div>
       ) : (
         <div className="space-y-5">
-          <p className="text-sub">What specifically will you do, and by when?{drafting && <span className="ml-2 text-[13px] italic text-muted">Your corner is tightening the wording…</span>}</p>
-          <Field label="The move">
+          <p className="text-sub">What specifically will you do, and by when?{drafting && <span className="ml-2 text-[13px] italic text-muted">Tightening the wording…</span>}</p>
+          <Field label="The step">
             <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={2} className="input font-serif text-lg" placeholder="e.g. Book 45 minutes with Daniel and open with the decision" />
           </Field>
           <Field label="Done looks like" hint="How will you know you did it?">
@@ -62,7 +62,7 @@ export function CommitmentComposer({
           </Field>
           <div className="flex justify-end gap-2 pt-2">
             <button className="btn-ghost" onClick={onClose}>Not yet</button>
-            <button className="btn-gold" disabled={!desc.trim() || !due} onClick={save}>Lock it in</button>
+            <button className="btn-gold" disabled={!desc.trim() || !due} onClick={save}>Add it</button>
           </div>
         </div>
       )}

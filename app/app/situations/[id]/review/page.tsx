@@ -42,13 +42,13 @@ export default function ReviewPage() {
         r.steps.at(-1)?.answer ?? "");
       if (out.isComplete || !out.question) {
         const done = await persist({ ...r, status: "completed", conclusion: out.conclusion ?? out.reflection, suggestedMove: out.suggestedMove ?? undefined });
-        void proposeMemory(`Corner Review completed on "${sit.title}".\n${steps}\nConclusion: ${done.conclusion}`, done.id, "review");
+        void proposeMemory(`Guided review completed on "${sit.title}".\n${steps}\nConclusion: ${done.conclusion}`, done.id, "review");
       } else {
         await persist({ ...r, steps: [...r.steps, { reflection: out.reflection, question: out.question, purpose: out.purpose, lensId: out.lensId }] });
       }
     } catch (e) {
       if (e instanceof CrisisSignal) crisis.show();
-      else setErr(e instanceof AIError ? e.message : "Your corner couldn't respond. Your answers are saved.");
+      else setErr(e instanceof AIError ? e.message : "The AI couldn't respond. Your answers are saved.");
     } finally { setThinking(false); }
   }, [crisis, persist]);
 
@@ -100,7 +100,7 @@ export default function ReviewPage() {
         {review.status === "in_progress" && <Link href={`/app/situations/${id}`} className="btn-ghost text-[13px]"><Pause className="h-4 w-4" /> Pause</Link>}
       </div>
 
-      <p className="label mt-10">Corner Review</p>
+      <p className="label mt-10">Guided review</p>
       {/* progress */}
       <div className="mt-4 flex gap-1.5" aria-label={`Step ${Math.min(answered.length + 1, TARGET)} of about ${TARGET}`}>
         {Array.from({ length: Math.max(TARGET, review.steps.length) }).map((_, i) => (
@@ -121,7 +121,7 @@ export default function ReviewPage() {
         </ol>
       )}
 
-      {thinking && <div className="mt-8"><Thinking lines={["Your corner is thinking…", "Choosing the next question…"]} /></div>}
+      {thinking && <div className="mt-8"><Thinking lines={["The AI is thinking…", "Choosing the next question…"]} /></div>}
       {err && <div className="mt-8"><ErrorNote message={err} onRetry={() => nextTurn(review, s)} /></div>}
 
       {awaiting && !thinking && (
@@ -140,11 +140,11 @@ export default function ReviewPage() {
         <div className="animate-rise mt-12 rounded-2xl border border-gold-deep bg-gold/[0.05] p-6 md:p-8">
           <p className="label">Where you landed</p>
           <p className="mt-4 font-serif text-[22px] leading-snug">{review.conclusion}</p>
-          <h2 className="h-display mt-10 text-[34px]">Make your move.</h2>
+          <h2 className="h-display mt-10 text-[34px]">Add a next step</h2>
           {review.suggestedMove && <p className="mt-3 text-sub">&ldquo;{review.suggestedMove}&rdquo;</p>}
           <div className="mt-6 flex flex-wrap gap-2">
             <button className="btn-gold" onClick={() => setComposer(true)}><Target className="h-4 w-4" /> Lock in the move</button>
-            <Link href={`/app/situations/${id}/spar`} className="btn-line">Rehearse it in Spar</Link>
+            <Link href={`/app/situations/${id}/spar`} className="btn-line">Practice it</Link>
           </div>
         </div>
       )}

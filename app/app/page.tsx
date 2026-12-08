@@ -55,7 +55,7 @@ export default function Today() {
         </Section>
       )}
 
-      <Section title="Your goals" action={pinned.length ? <Link href="/app/goals" className="text-[13px] text-gold hover:text-gold-hi">All goals</Link> : undefined}>
+      <Section title="What you're working toward" action={pinned.length ? <Link href="/app/goals" className="text-[13px] text-gold hover:text-gold-hi">All goals</Link> : undefined}>
         {pinned.length === 0 ? (
           <Link href="/app/goals?new=1" className="flex items-center gap-3 rounded-2xl border border-dashed border-line p-5 text-sub hover:border-gold-deep hover:text-fg">
             <Plus className="h-4 w-4 text-gold" /> Set your first goal. It stays pinned here so you can track it.
@@ -77,9 +77,9 @@ export default function Today() {
       </Section>
 
       {moves.length > 0 && (
-        <Section title="Your moves" action={<Link href="/app/commitments" className="text-[13px] text-gold hover:text-gold-hi">All moves</Link>}>
+        <Section title="Next steps" action={<Link href="/app/commitments" className="text-[13px] text-gold hover:text-gold-hi">See all</Link>}>
           <div className="divide-y divide-line rounded-2xl border border-line">{moves.map((c) => <MoveRow key={c.id} c={c} />)}</div>
-          <p className="mt-2 text-[12px] text-muted">Tick a move when it&apos;s done. That&apos;s how your corner knows what happened.</p>
+          <p className="mt-2 text-[12px] text-muted">Tick a step off when it&apos;s done.</p>
         </Section>
       )}
 
@@ -89,7 +89,7 @@ export default function Today() {
             {recent.map((s) => (
               <li key={s.id}>
                 <Link href={`/app/situations/${s.id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-surface">
-                  <span className="min-w-0"><span className="block truncate text-[15px]">{s.title}</span><span className="block truncate text-[13px] text-muted">{s.summary}</span></span>
+                  <span className="min-w-0"><span className="block truncate text-[15px]">{s.title}</span><span className="block truncate text-[13px] text-muted">{s.points?.[0] ?? s.summary}</span></span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-muted" />
                 </Link>
               </li>

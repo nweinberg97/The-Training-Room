@@ -61,9 +61,9 @@ function Setup({ sit, onStart, prefillName = "" }: { sit: Situation; onStart: (s
   return (
     <div className="animate-rise">
       <Link href={`/app/situations/${sit.id}`} className="inline-flex items-center gap-2 text-[14px] text-sub hover:text-fg"><ArrowLeft className="h-4 w-4" /> {sit.title}</Link>
-      <p className="label mt-10">Spar · Setup</p>
+      <p className="label mt-10">Practice · Setup</p>
       <h1 className="h-display mt-4 text-[38px] md:text-[48px]">Who are you facing?</h1>
-      <p className="mt-3 max-w-lg text-sub">Your corner plays them for three short rounds and pushes back like a real person would. Between rounds you get notes. Use a first name or just a role. Nothing leaves this machine.</p>
+      <p className="mt-3 max-w-lg text-sub">The AI plays them for three short rounds and pushes back like a real person would. Between rounds you get notes. Use a first name or just a role. Nothing leaves this machine.</p>
       {sit.summary && <p className="mt-4 max-w-lg border-l-2 border-line pl-4 text-[14px] text-muted">About: {sit.summary}</p>}
 
       <div className="mt-10 space-y-6">
@@ -212,8 +212,8 @@ function Ring({ sit, initial }: { sit: Situation; initial: SparSession }) {
   return (
     <div className="-mx-5 -mt-6 min-h-[80vh] bg-[radial-gradient(ellipse_at_top,rgba(233,185,73,0.07),transparent_60%)] px-5 pt-6 md:-mx-10 md:-mt-12 md:px-10 md:pt-12">
       <div className="flex items-center justify-between">
-        <Link href={`/app/situations/${sit.id}`} className="inline-flex items-center gap-2 text-[14px] text-sub hover:text-fg"><ArrowLeft className="h-4 w-4" /> Leave the ring</Link>
-        <span className="text-[11px] font-semibold uppercase tracking-label text-muted">Spar session</span>
+        <Link href={`/app/situations/${sit.id}`} className="inline-flex items-center gap-2 text-[14px] text-sub hover:text-fg"><ArrowLeft className="h-4 w-4" /> Back</Link>
+        <span className="text-[11px] font-semibold uppercase tracking-label text-muted">Practice</span>
       </div>
 
       {/* Tale of the tape */}
@@ -246,8 +246,8 @@ function Ring({ sit, initial }: { sit: Situation; initial: SparSession }) {
 
       <div ref={bottom} className="pb-10 pt-8">
         {err && <ErrorNote message={err.msg} onRetry={err.retry} />}
-        {busy === "notes" && <Thinking lines={["Back to the stool…", "Your corner is reviewing the round…"]} />}
-        {busy === "review" && <Thinking lines={["Writing your Fight Review…", "Picking your opening line…"]} />}
+        {busy === "notes" && <Thinking lines={["Between rounds…", "Reviewing the round…"]} />}
+        {busy === "review" && <Thinking lines={["Writing your plan…", "Picking your opening line…"]} />}
 
         {!busy && !err && sp.status === "in_progress" && round && !roundOver && round.exchanges.at(-1)?.speaker === "counterpart" && (
           <div className="animate-rise">
@@ -258,7 +258,7 @@ function Ring({ sit, initial }: { sit: Situation; initial: SparSession }) {
 
         {!busy && sp.status === "in_progress" && round?.notes && (
           lastRound
-            ? <button className="btn-gold w-full sm:w-auto" onClick={fightReview}><Flag className="h-4 w-4" /> Get your Fight Review</button>
+            ? <button className="btn-gold w-full sm:w-auto" onClick={fightReview}><Flag className="h-4 w-4" /> Get your plan</button>
             : <button className="btn-gold w-full sm:w-auto" onClick={nextRound}><Bell className="h-4 w-4" /> Enter round {round.roundNumber + 1}</button>
         )}
 
@@ -292,8 +292,8 @@ function Line({ speaker, name, text, live }: { speaker: "member" | "counterpart"
 
 function Notes({ n, round }: { n: CornerNotesOut; round: number }) {
   return (
-    <aside className="animate-rise mt-10 rounded-2xl border border-gold-deep bg-ink p-6" aria-label={`Corner notes after round ${round}`}>
-      <div className="flex items-center gap-2"><Shield className="h-4 w-4 text-gold" /><p className="label">Your corner · after round {round}</p></div>
+    <aside className="animate-rise mt-10 rounded-2xl border border-gold-deep bg-ink p-6" aria-label={`Notes after round ${round}`}>
+      <div className="flex items-center gap-2"><Shield className="h-4 w-4 text-gold" /><p className="label">Notes · after round {round}</p></div>
       <dl className="mt-5 space-y-4">
         <div><dt className="text-[12px] font-semibold uppercase tracking-[0.12em] text-ok">What landed</dt><dd className="mt-1 leading-relaxed">{n.whatLanded}</dd></div>
         <div><dt className="text-[12px] font-semibold uppercase tracking-[0.12em] text-bad">What leaked</dt><dd className="mt-1 leading-relaxed">{n.whatLeaked}</dd></div>
@@ -313,7 +313,7 @@ function FightReviewView({ r, onCommit }: { r: FightReviewOut; onCommit: () => v
   ];
   return (
     <div className="animate-rise mt-6">
-      <div className="flex items-center gap-4"><span className="h-px flex-1 bg-gold-deep" /><span className="font-semibold uppercase tracking-[0.2em] text-gold">Fight Review</span><span className="h-px flex-1 bg-gold-deep" /></div>
+      <div className="flex items-center gap-4"><span className="h-px flex-1 bg-gold-deep" /><span className="font-semibold uppercase tracking-[0.2em] text-gold">Your plan</span><span className="h-px flex-1 bg-gold-deep" /></div>
       <div className="mt-8 rounded-2xl border border-gold-deep bg-gold/[0.05] p-6 md:p-8">
         <p className="label">Your opening line</p>
         <p className="mt-3 font-serif text-[26px] leading-snug">&ldquo;{r.openingLine}&rdquo;</p>
@@ -327,7 +327,7 @@ function FightReviewView({ r, onCommit }: { r: FightReviewOut; onCommit: () => v
         ))}
       </dl>
       <div className="mt-8 rounded-2xl border border-line p-6">
-        <h3 className="h-display text-[30px]">Make your move.</h3>
+        <h3 className="h-display text-[30px]">Add a next step</h3>
         <p className="mt-2 text-sub">{r.commitmentSuggestion}</p>
         <button className="btn-gold mt-5" onClick={onCommit}><Target className="h-4 w-4" /> Lock in the real conversation</button>
         <p className="mt-4 text-[13px] text-muted">The point isn&apos;t a good conversation with an AI. It&apos;s a better one with the real person.</p>

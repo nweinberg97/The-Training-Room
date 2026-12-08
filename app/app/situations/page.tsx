@@ -53,7 +53,7 @@ export default function Situations() {
                   {c.status === "failed" && <Pill tone="warn">Needs retry</Pill>}
                 </div>
                 <p className="mt-3 line-clamp-4 font-serif text-[17px] leading-relaxed">{c.text}</p>
-                {busy === c.id ? <Thinking lines={["Your corner is reviewing…", "Finding what's at stake…"]} /> : (
+                {busy === c.id ? <Thinking lines={["Summarizing…", "Finding what's at stake…"]} /> : (
                   <div className="mt-4 flex items-center justify-between">
                     <button aria-label="Delete capture" className="btn-ghost px-3" onClick={() => db().captures.delete(c.id)}><Trash2 className="h-4 w-4" /></button>
                     <button className="btn-gold" disabled={!!busy} onClick={() => work(c.id)}>Work through this</button>
@@ -75,7 +75,7 @@ export default function Situations() {
 
       <div className="mt-6 space-y-3">
         {list.length === 0 ? (
-          <Empty title={tab === "active" ? "Nothing in your corner yet." : `No ${tab} situations.`} body={tab === "active" ? "Talk through what's happening and it will show up here." : undefined}
+          <Empty title={tab === "active" ? "Nothing here yet." : `No ${tab} situations.`} body={tab === "active" ? "Talk through what's happening and it will show up here." : undefined}
             action={tab === "active" ? <Link href="/app" className="btn-gold">Talk it out</Link> : undefined} />
         ) : list.map((s) => (
           <Link key={s.id} href={`/app/situations/${s.id}`} className="card group flex items-start justify-between gap-4 p-5 transition hover:border-gold-deep">

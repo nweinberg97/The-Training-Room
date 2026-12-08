@@ -51,11 +51,11 @@ export default function CornerCard() {
 
   return (
     <div className="animate-rise">
-      <PageHeader label="Transparent memory" title="Your Corner Card" />
-      <p className="-mt-6 max-w-xl text-sub">This is everything your corner knows about you. It uses only what&apos;s here. Edit it, delete it, or check where it came from. Nothing is added without your say.</p>
+      <PageHeader label="Transparent memory" title="About you" />
+      <p className="-mt-6 max-w-xl text-sub">This is everything the app knows about you. It uses only what&apos;s here. Edit it, delete it, or check where it came from. Nothing is added without your say.</p>
 
       {data.proposals.length > 0 && (
-        <Section title="Your corner noticed">
+        <Section title="Worth noticing">
           <div className="space-y-3">
             {data.proposals.map((p) => {
               const href = sourceHref(p.sourceType, p.sourceId, data.sitFor(p.sourceType, p.sourceId));
@@ -136,7 +136,7 @@ function ItemDialog({ open, initial, category, title, onClose, onSave }: {
             {ORDER.map((c) => <option key={c} value={c}>{categoryLabel(c)}</option>)}
           </select>
         </Field>
-        <Field label="What should your corner remember?"><textarea value={content} onChange={(e) => setContent(e.target.value)} rows={3} className="input" /></Field>
+        <Field label="What should the app remember?"><textarea value={content} onChange={(e) => setContent(e.target.value)} rows={3} className="input" /></Field>
         <div className="flex justify-end gap-2">
           <button className="btn-ghost" onClick={onClose}>Cancel</button>
           <button className="btn-gold" disabled={!content.trim()} onClick={async () => { await onSave(content.trim(), cat); onClose(); }}>Save</button>

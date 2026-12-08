@@ -26,6 +26,8 @@ export type SuggestedMove = { id: string; description: string; rationale: string
 
 export type Situation = RecordBase & {
   title: string;
+  /** What they said, as 2-6 short bullets in their own words. */
+  points?: string[];
   summary: string;
   transcript?: string;
   stakes: string;

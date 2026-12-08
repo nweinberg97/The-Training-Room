@@ -23,10 +23,10 @@ export default function Frameworks() {
       <div className="mt-10 rounded-2xl border border-gold-deep bg-gradient-to-br from-gold/[0.10] to-transparent p-6">
         <div className="flex items-center justify-between"><Swords className="h-6 w-6 text-gold" strokeWidth={1.5} /><span className="flex items-center gap-1.5 text-[12px] text-muted"><Clock className="h-3.5 w-3.5" /> {spar.minutes} min</span></div>
         <p className="mt-5 font-serif text-[26px]">{spar.name}</p>
-        <p className="mt-2 text-[15px] text-sub">Pick a conversation you keep putting off: your co-founder, a board member, a direct report. Your corner plays them for three rounds and coaches you between each.</p>
+        <p className="mt-2 text-[15px] text-sub">Pick a conversation you keep putting off: your co-founder, a board member, a direct report. The AI plays them for three rounds and coaches you between each.</p>
         <p className="mt-3 text-[13px] text-muted">You walk away with: <span className="text-sub">{spar.outputLabel}</span></p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href={`/app/frameworks/${spar.id}`} className="btn-gold">Step in <ArrowRight className="h-4 w-4" /></Link>
+          <Link href={`/app/frameworks/${spar.id}`} className="btn-gold">Start <ArrowRight className="h-4 w-4" /></Link>
           <button className="btn-ghost" onClick={() => setExample(spar)}>See an example</button>
         </div>
       </div>

@@ -34,6 +34,7 @@ export async function seedDemo() {
   const sCofounder: Situation = {
     ...base(14, 21), updatedAt: daysAgo(2, 19),
     title: "The co-founder conversation",
+    points: ["Engineering needs a different leader at sixty people", "I’ve known for six weeks and haven’t told Daniel", "I keep finding something else to work on instead of scheduling it", "I’ve talked it through with two other execs, but not him"],
     summary: "You believe engineering needs a different leader at sixty people, but you've been avoiding telling Daniel, your co-founder and CTO, for six weeks.",
     stakes: "The company's ability to scale, Daniel's future here, and a friendship that has carried the business since day one.",
     stuck: "You've diagnosed the problem and talked it through with two other executives, but not with the one person it affects most.",
@@ -51,6 +52,7 @@ export async function seedDemo() {
   const sBoard: Situation = {
     ...base(13, 18), updatedAt: daysAgo(3, 16),
     title: "Board push to hire faster",
+    points: ["A board member wants ten hires next quarter", "I think the real problem is operating discipline, not headcount", "I didn’t explain that well in the meeting"],
     summary: "A board member wants to add ten people next quarter. You believe the company has an operating-discipline problem that headcount won't fix.",
     stakes: "Burn and runway, credibility with the board, and the team's ability to execute without more chaos.",
     stuck: "You disagree but haven't yet made the case in a way the board finds convincing.",
@@ -65,6 +67,7 @@ export async function seedDemo() {
   const sLate: Situation = {
     ...base(12, 21), updatedAt: daysAgo(1, 21),
     title: "Saying yes to late calls",
+    points: ["Missed dinner again for an investor call", "Not sure it needed to happen tonight", "Each call feels justified, so the pattern never gets challenged"],
     summary: "You keep accepting evening calls with investors and executives, missing family dinners, and starting to resent it.",
     stakes: "Your evenings with your kids, your energy, and the example you set for the team about boundaries.",
     stuck: "Each call feels justifiable on its own, so the pattern never gets challenged.",
@@ -78,6 +81,7 @@ export async function seedDemo() {
   const sSales: Situation = {
     ...base(9, 17), updatedAt: daysAgo(9, 17),
     title: "Being specific with Sales",
+    points: ["Told the VP of Sales exactly what I needed from the forecast", "He delivered it in two days", "Being specific works better than hinting"],
     summary: "A direct conversation with your head of sales went better than expected because you were specific about what you needed.",
     stakes: "Pipeline quality this quarter and a working relationship you want to keep strong.",
     stuck: "Not stuck. This is evidence for what works.",
@@ -257,6 +261,9 @@ export async function seedDemo() {
   const logs: LogSummary[] = [
     { ...base(1, 22), period: "day", key: today(-1), summary: "You set one move for the day, booking time with Daniel, and didn't make it. An evening investor call took the slot you'd protected for dinner. You named it as a pattern yourself.", wins: ["Honest about the miss in your evening check-in"], themes: ["Delaying the CTO conversation", "Saying yes to evening calls"], nextFocus: "Book the Daniel conversation before 10am, before anything else gets on the calendar." },
     { ...base(7, 20), period: "week", key: lastWeek, summary: "A week of clearer positions. You wrote down what the VP Engineering role needs, held the line with the board on efficiency before headcount, and got home for three dinners. The CTO conversation is still the open loop.", wins: ["Board accepted the operating plan with hiring triggers", "Third enterprise deal closed", "Three family dinners"], themes: ["Clarity on paper makes hard conversations easier", "Over-preparing instead of acting"], nextFocus: "Have the Daniel conversation, in person, before the next session." },
+    { ...base(14, 20), period: "week", key: weekKey(new Date(Date.now() - 21 * 864e5)), summary: "You named the real issue behind the hiring debate: operating discipline, not headcount. Evenings kept slipping to investor calls.", wins: ["Wrote down what the VP Engineering role needs"], themes: ["Saying yes to evening calls"], nextFocus: "Put the operating plan on one page before the board meeting." },
+    { ...base(21, 20), period: "week", key: weekKey(new Date(Date.now() - 28 * 864e5)), summary: "You set the goal of doubling ARR and started noticing how much runs through you.", wins: ["Goal set: $24M ARR in 18 months"], themes: ["Everything routes through me"], nextFocus: "List the decisions only you can make." },
+    { ...base(28, 20), period: "week", key: weekKey(new Date(Date.now() - 35 * 864e5)), summary: "First week using the app. Mostly brain dumps about the team and the board.", wins: [], themes: ["Bandwidth"], nextFocus: "Pick the one conversation you keep avoiding." },
   ];
 
   const runs: FrameworkRun[] = [
