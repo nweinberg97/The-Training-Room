@@ -41,10 +41,8 @@ export default function Landing() {
             <div className="stage-photo relative rotate-[3deg] overflow-hidden border-[3px] border-gold shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] transition duration-500 hover:rotate-[1.5deg]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="photo-duo block aspect-[424/600] w-full object-cover object-top" />
-              <span className="glow" aria-hidden />
-              <span className="ropes" aria-hidden><i /><i /><i /></span>
-              <span className="post" aria-hidden />
-              <span className="mark" aria-hidden>IN YOUR CORNER</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/paint.svg" alt="" aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-[48%] w-full opacity-[.96]" />
             </div>
             <div className="absolute -bottom-6 left-6 right-6 border border-line bg-surface/95 px-5 py-4 backdrop-blur">
               <p className="font-serif text-xl">Clifford Starks</p>
