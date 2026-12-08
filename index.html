@@ -67,10 +67,14 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 <style>
 .wrap{max-width:1160px;margin:0 auto;padding:0 max(5vw,18px)}
 .top{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:1px solid var(--ln)}
+.lwm{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.lwm>span{display:block;margin:0}
+.lwm b{white-space:nowrap}
+@media(max-width:600px){.lwm b{font-size:12px;letter-spacing:.12em}.lwm>span>span{font-size:11px}.lwm img{width:24px;height:24px}.lwm{gap:9px}.top .wwc{padding:8px 11px;font-size:12.5px}.top{gap:10px}}
+@media(max-width:360px){.lwm b{font-size:11px;letter-spacing:.08em}.top .wwc{padding:7px 9px;font-size:12px}}
 .wm b{display:block;font-size:15px;letter-spacing:.2em;text-transform:uppercase}.wm span{display:block;color:var(--gold);font-size:12px;margin-top:4px;letter-spacing:.06em}
-.enter{border:1px solid var(--ln);padding:10px 18px;text-decoration:none}.enter:hover{border-color:var(--gold)}
+.wwc{border:1px solid var(--gold);color:var(--gold);padding:10px 18px;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}.wwc:hover{background:var(--gold);color:#14110a}
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;padding:72px 0 92px;align-items:center}
-.hero h1{font-size:clamp(48px,7vw,84px);margin-top:22px;line-height:1.02}
+.hero h1{font-size:clamp(46px,5.6vw,76px);margin-top:22px;line-height:1.02}
 .hero p{font-size:19px;color:var(--sub);max-width:520px;margin:30px 0 38px}
 .cta{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:#14110a;font-weight:600;padding:0 28px;min-height:54px;font-size:16px;text-decoration:none}
 .cta:hover{background:var(--goldhi)}
@@ -100,15 +104,18 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;font-family:Newsreader,serif;font-size:clamp(24px,2.6vw,28px);line-height:1.25}
 .alt{background:rgba(22,21,19,.55);border-top:1px solid var(--ln)}
 .mm{border-top:1px solid var(--ln)}
+.w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:40px}.w3>div{display:flex;flex-direction:column;border:1px solid var(--ln);padding:28px;background:var(--ink)}.w3 .hl3{border-color:var(--gd);background:linear-gradient(160deg,rgba(233,185,73,.1),var(--ink) 60%)}.w3 .pill{align-self:flex-start;font-size:11px;letter-spacing:.14em;text-transform:uppercase}.w3 h3{font-size:24px;line-height:1.2;margin:16px 0 8px}.w3 p{color:var(--sub);font-size:15px;line-height:1.55;margin:0}.w3 ul{margin:18px 0 26px;padding:0;list-style:none;font-size:14px;color:var(--fg)}.w3 li{padding:8px 0;border-top:1px solid var(--ln)}.w3 .cta,.w3 .cta2{margin-top:auto;justify-content:center;width:100%}
 .exg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:36px}.exg>div{border:1px solid var(--ln);border-radius:16px;padding:24px;background:rgba(22,21,19,.6)}.exg .pill{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gd);border-radius:99px;padding:4px 10px}.exg h3{font-size:21px;line-height:1.25;margin:14px 0 16px}.exg .xl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);margin:14px 0 6px}.exg ul{margin:0;padding-left:18px;color:var(--sub);font-size:14px;line-height:1.55}.exg li{margin:4px 0}.exg .xr{margin:0;color:var(--fg);font-size:15px;border-left:2px solid var(--gold);padding-left:10px}
 @media(max-width:1000px){.exg{grid-template-columns:1fr}}.mm h2 em{color:var(--gold)}
 .mmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);margin-top:40px}.mmg>div{background:var(--ink);padding:28px}.mmg b{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}.mmg p{margin:10px 0 0;color:var(--sub);font-size:15px;line-height:1.55}
-.mmw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:44px}.mmw .n{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--gd);border-radius:50%;font:400 14px Newsreader,serif;color:var(--gold)}.mmw h3{margin:14px 0 6px;font-size:19px}.mmw p{margin:0;color:var(--sub);font-size:14px;line-height:1.55}
+.mmw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}.mmw>div{border:1px solid var(--ln);padding:24px;background:rgba(22,21,19,.6)}.mmw .n{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--gd);border-radius:50%;font:400 14px Newsreader,serif;color:var(--gold)}.mmw h3{margin:16px 0 2px;font-size:22px}.mmw .when{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}.mmw p{margin:0;color:var(--sub);font-size:15px;line-height:1.55}
 .mms{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}.mms span{border:1px solid var(--ln);border-radius:99px;padding:8px 14px;font-size:13px;color:var(--sub)}.mms span b{color:var(--fg);font-weight:600}
 .mmf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;margin-top:44px;padding:26px 28px;border:1px solid var(--gd);background:linear-gradient(135deg,rgba(233,185,73,.1),transparent)}
 .top nav{display:flex;align-items:center;gap:22px}.top nav .lk{color:var(--sub);text-decoration:none;font-size:14px}.top nav .lk:hover{color:var(--gold)}
-@media(max-width:900px){.mmg,.mmw{grid-template-columns:1fr}.mmw{gap:22px}}
-@media(max-width:600px){.top nav .lk{display:none}}
+@media(max-width:1000px){.w3{grid-template-columns:1fr}}
+@media(max-width:900px){.mmg,.mmw{grid-template-columns:1fr}}
+@media(max-width:760px){.top nav .lk{display:none}}
+@media(max-width:420px){.top .wwc{padding:9px 12px;font-size:13px}}
 .foot{border-top:1px solid var(--ln);padding:28px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--mu);font-size:13px}
 @media(max-width:1180px){.steps{grid-template-columns:repeat(6,minmax(0,1fr))}.steps li{grid-column:span 2}.steps li:nth-child(4),.steps li:nth-child(5){grid-column:span 3}}
 @media(max-width:900px){.hero,.about{grid-template-columns:1fr}.about .tiles{max-width:none}.sec{padding-top:72px;padding-bottom:72px}}
@@ -116,13 +123,14 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
 </style>
 <div id="landing">
   <div class="wrap">
-    <header class="top"><div class="wm"><b>Clifford Starks</b><span>The Training Room</span></div><nav><a class="lk" href="#mastermind">The Mastermind</a><a class="enter" href="#app">Enter</a></nav></header>
+    <header class="top"><a class="wm lwm" href="#top"><img src="public/icons/icon.svg" alt="" width="30" height="30"><span><b>The Training Room</b><span>Clifford Starks</span></span></a><nav><a class="lk" href="#how">The app</a><a class="lk" href="#mastermind">Mastermind</a><a class="lk" href="#signin">Member sign in</a><a class="wwc" href="#work">Work with Clifford</a></nav></header>
     <section class="hero">
       <div class="rise">
         <p class="lbl">Executive coach for leaders</p>
         <h1>Your cornerman,<br><em>between rounds.</em></h1>
-        <p>Say what's happening. Get clear. Track the goals that matter and do the work between sessions with Clifford Starks' Training Room.</p>
-        <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="cta" href="#app">Try the demo →</a><a class="cta2" href="#how">How it works</a></div>
+        <p>The Training Room app is where Clifford's clients do the work between sessions. Say what's happening, get clear, and track the goals that matter.</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="cta" href="#app">Try the app free →</a><a class="cta2" href="#how">How it works</a></div>
+        <p class="muted" style="font-size:14px;margin-top:18px">Already working with Clifford? <a href="#signin" style="color:var(--gold)">Member sign in</a></p>
       </div>
       <div class="frame"><div class="ph"><img src="public/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage"><div class="cap"><i></i><div class="nm">Clifford <em>Starks</em></div><div class="ln">Executive coach</div></div></div>
         </div>
@@ -130,7 +138,7 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
   </div>
   <div class="strip"><span>Former UFC &amp; Bellator fighter</span><i>✦</i><span>NCAA Division I wrestler · Arizona State</span><i>✦</i><span>UFC within a year of setting the goal</span><i>✦</i><span>Author, The Fighter's Formula</span></div>
   <div class="wrap sec" id="how">
-    <p class="lbl">How it works</p><h2 style="margin-top:18px;max-width:680px">Simple enough to use <em>in the moment.</em></h2>
+    <p class="lbl">The app · How it works</p><h2 style="margin-top:18px;max-width:680px">Simple enough to use <em>in the moment.</em></h2>
     <ol class="steps">
       <li><span class="n">1</span><h3>Speak</h3><p class="sub" style="font-size:14px;margin:0">Open it and talk. Typing is there when you need it.</p></li>
       <li><span class="n">2</span><h3>Get the summary</h3><p class="sub" style="font-size:14px;margin:0">Your words as clear bullet points, one question to think about, and your next step.</p></li>
@@ -139,8 +147,8 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
       <li><span class="n">5</span><h3>Do the deep work</h3><p class="sub" style="font-size:14px;margin:0">Clifford's frameworks walk you through, one question at a time.</p></li>
     </ol>
   </div>
-  <div class="wrap sec ex" id="examples" style="padding-top:0">
-    <p class="lbl">What it looks like in practice</p><h2 style="margin-top:18px;max-width:760px">Big goals, broken into <em>this week.</em></h2>
+  <div class="wrap sec ex" id="examples" style="padding-top:8px">
+    <p class="lbl">The app · In practice</p><h2 style="margin-top:18px;max-width:760px">Big goals, broken into <em>this week.</em></h2>
     <div class="exg">
       <div><span class="pill">Revenue</span><h3>Grow ARR from $12M to $24M in 18 months</h3><p class="xl">This week</p><ul><li>Call the two at-risk accounts before the 8% renewal increase</li><li>Move renewals under $50K to customer success</li></ul><p class="xl">Result so far</p><p class="xr">$16.2M ARR · 3 of 5 enterprise deals over $250K</p></div>
       <div><span class="pill">Customers</span><h3>Land 40 enterprise customers by end of 2027</h3><p class="xl">This week</p><ul><li>Block Friday mornings for 10 enterprise first calls</li><li>Ask the top 10 customers for one referral each</li></ul><p class="xl">Result so far</p><p class="xr">23 of 40 customers · pipeline 1.8x → 2.3x</p></div>
@@ -162,26 +170,34 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
       <p class="sub" style="font-size:18px;margin-top:30px">Author of <span style="color:var(--fg)">The Fighter's Formula</span>. He knows what it takes to set an audacious goal and hit it under pressure. Today he brings that to founders and CEOs, through the hard decisions and conversations that come with building something that matters.</p></div>
   </div></div>
   <div class="mm" id="mastermind"><div class="wrap sec">
-    <p class="lbl">The Training Room Mastermind</p>
+    <p class="lbl">The Mastermind</p>
     <h2 style="margin-top:18px;max-width:760px">Iron sharpens <em>iron.</em></h2>
-    <p class="sub" style="font-size:19px;max-width:680px;margin-top:22px">A room for founders and leaders pursuing a goal big enough to require them to grow. Different perspectives. Intentional support. Fewer landmines on the way to your BHAG.</p>
+    <p class="sub" style="font-size:19px;max-width:680px;margin-top:22px">A group for founders and leaders pursuing a goal big enough to require them to grow. Different perspectives. Intentional support. Fewer landmines on the way to your BHAG.</p>
     <div class="mmg">
       <div><b>Clarity</b><p>Get clear on your BHAG, what matters now, and the decision in front of you.</p></div>
       <div><b>Confidence</b><p>Built through practice, honest feedback and perspectives that show what you may be missing.</p></div>
-      <div><b>Commitment</b><p>Choose your next move, take action, and return with evidence so the room can support your next adjustment.</p></div>
+      <div><b>Commitment</b><p>Choose your next move, take action, and return with evidence so the group can support your next adjustment.</p></div>
     </div>
-    <p class="lbl" style="margin-top:56px">How each week works</p>
+    <p class="lbl" style="margin-top:64px">How each week works</p>
     <div class="mmw">
-      <div><span class="n">1</span><h3>Prep</h3><p>By Sunday night, four short questions in the app: what happened, evidence on your commitment, what you're bringing and what you need. It goes straight to Clifford.</p></div>
-      <div><span class="n">2</span><h3>The room</h3><p>Every Monday, 60 minutes with Clifford and the group. Bring a real goal or decision. Practice the conversation. Leave with your next move.</p></div>
-      <div><span class="n">3</span><h3>Return with evidence</h3><p>Your commitment lives in the app all week. Next Monday, you show what happened.</p></div>
+      <div><span class="n">1</span><h3>Prep</h3><span class="when">Sunday night</span><p>Four short questions in the app. It goes straight to Clifford.</p></div>
+      <div><span class="n">2</span><h3>The session</h3><span class="when">Monday · 60 minutes</span><p>Bring a real goal or decision. Leave with your next move.</p></div>
+      <div><span class="n">3</span><h3>Evidence</h3><span class="when">All week</span><p>Your commitment lives in the app. Next Monday, show what happened.</p></div>
     </div>
-    <div class="mms"><span><b>Visionary</b> sees possibilities and sets direction</span><span><b>Connector</b> brings people and resources together</span><span><b>Builder</b> turns ideas into action and systems</span><span><b>Strategist</b> spots blind spots and sharpens decisions</span></div>
-    <div class="mmf"><div><p class="lbl" style="margin:0">The format</p><p class="serif" style="font-size:24px;margin:8px 0 0">Weekly 60-minute sessions · Up to 16 members · By application</p><p class="muted" style="font-size:13px;margin:6px 0 0">For leaders who own their decisions, welcome honest challenge, and give as much as they receive.</p></div><a class="cta" data-apply href="https://calendly.com/cliffordstarks/30min" target="_blank" rel="noopener noreferrer">Apply for the room ↗</a></div>
+    <div class="mmf"><div><p class="lbl" style="margin:0">The format</p><p class="serif" style="font-size:24px;margin:8px 0 0">Weekly 60-minute sessions · Up to 16 members · By application</p><p class="muted" style="font-size:13px;margin:6px 0 0">For leaders who own their decisions, welcome honest challenge, and give as much as they receive.</p></div><a class="cta" data-apply href="https://calendly.com/cliffordstarks/30min" target="_blank" rel="noopener noreferrer">Apply for the Mastermind ↗</a></div>
+  </div></div>
+  <div class="alt" id="work"><div class="wrap sec">
+    <p class="lbl">Work with Clifford</p><h2 style="margin-top:18px;max-width:760px">Three ways in. <em>One cornerman.</em></h2>
+    <p class="sub" style="font-size:18px;max-width:640px;margin-top:18px">Start with the free app. Work with Clifford in the Mastermind or one-on-one, and the app becomes your connection to him between sessions.</p>
+    <div class="w3">
+      <div class="hl3"><span class="pill">Group</span><h3>The Mastermind</h3><p>A weekly group of up to 16 founders and leaders, led by Clifford, built around your BHAG.</p><ul><li>Weekly 60-minute sessions</li><li>Prep, the session, then evidence</li><li>By application</li></ul><a class="cta" data-apply href="https://calendly.com/cliffordstarks/30min" target="_blank" rel="noopener noreferrer">Apply for the Mastermind ↗</a></div>
+      <div><span class="pill">One-on-one</span><h3>Coaching with Clifford</h3><p>Focused one-on-ones for leaders who want his full attention on a decision, a team or a transition.</p><ul><li>Private sessions</li><li>Built around your goals</li><li>Start with a conversation</li></ul><a class="cta2" href="https://calendly.com/cliffordstarks/30min" target="_blank" rel="noopener noreferrer">Book a conversation ↗</a></div>
+      <div><span class="pill">Free app</span><h3>The Training Room app</h3><p>Where anyone can do the work between sessions: talk it out, get clear, track the goals that matter.</p><ul><li>Free for everyone: voice notes, goals, log, frameworks</li><li>Members also get the Mastermind tools</li><li>Private, on your device</li></ul><a class="cta2" href="#app">Try the app free →</a></div>
+    </div>
   </div></div>
   <div class="wrap sec" style="text-align:center"><h2 style="max-width:820px;margin:0 auto;font-size:clamp(40px,6vw,64px)">What's an audacious goal you're moving toward?</h2>
-    <p style="margin-top:36px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a class="cta" href="#app">Try the demo →</a><a class="cta2" href="https://calendly.com/cliffordstarks/30min" target="_blank" rel="noopener noreferrer">Not a member? Book a conversation ↗</a></p>
-    <p class="muted" style="font-size:13px;margin-top:30px">Private by design. In the real app, AI runs on your own Mac with Apple's open-source MLX.</p></div>
+    <p style="margin-top:36px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a class="cta" href="#app">Try the app free →</a><a class="cta2" href="#work">Work with Clifford</a></p>
+    <p class="muted" style="font-size:13px;margin-top:30px">Free to use. Private by design: the AI runs on your own device. Members <a href="#signin" style="color:var(--gold)">sign in here</a>.</p></div>
   <div class="wrap"><div class="foot"><span>The Fighter's Formula · Clifford Starks</span><span>Prototype preview · Methodology pending Clifford's confirmation</span></div></div>
 </div>
 
@@ -294,7 +310,7 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:none}
 </style>
 <div id="app">
   <aside class="side"><div class="wm" style="display:flex;gap:10px;align-items:center"><img src="public/icons/icon.svg" alt="" width="28" height="28"><div><b>Training Room</b><span>Between sessions</span></div></div><div id="nav"></div>
-    <div style="margin-top:auto"><button class="wcard" data-act="tab" data-t="clifford"><b style="font-size:13px">Work with Clifford</b><div class="sub">The Training Room, the course, the book</div></button><a href="#top" class="nv2">← Back to site</a><div class="who"><img src="public/images/clifford-avatar.jpg" alt=""><div><b>Clifford's method</b><div class="muted">AI coach · not Clifford</div></div></div></div></aside>
+    <div style="margin-top:auto"><button class="wcard" data-act="tab" data-t="clifford"><b style="font-size:13px">Work with Clifford</b><div class="sub">The Mastermind, coaching, the book</div></button><a href="#top" class="nv2">← Back to site</a><div class="who"><img src="public/images/clifford-avatar.jpg" alt=""><div><b>Clifford's method</b><div class="muted">AI coach · not Clifford</div></div></div></div></aside>
   <main class="main"><div class="mtop"><span class="wm"><img src="public/icons/icon.svg" alt="" width="22" height="22"><b>Training Room</b></span><button class="wpill" data-act="tab" data-t="clifford">Work with Clifford</button></div><div class="col" id="view"></div></main>
   <nav class="bot" id="bot"></nav>
 </div>
@@ -328,7 +344,7 @@ const FW=[{"id": "spar", "name": "Practice a Hard Conversation", "lens": "game-p
 const ROOM={apply:"",book:"https://calendly.com/cliffordstarks/30min",deadline:"Sunday 8 PM"};
 const applyURL=()=>ROOM.apply||ROOM.book;
 document.querySelectorAll("[data-apply]").forEach(a=>a.href=applyURL());
-const OFFERS=[{"id": "training-room", "kind": "membership", "name": "The Training Room Mastermind", "line": "Iron sharpens iron. A weekly room of founders and leaders, led by Clifford, built around your biggest goal.", "detail": "Weekly 60-minute sessions · up to 16 members · by application", "cta": "Apply", "url": "https://calendly.com/cliffordstarks/30min"}, {"id": "course", "kind": "course", "name": "The Fighter's Formula course", "line": "Six steps to master your mind, heart and skills, and turn pressure into power. Go deeper on each phase.", "detail": "6 sections · 12 lessons · $299", "cta": "See the course", "url": "https://thegreatdiscovery.com/courses/the-fighters-formula-winning-the-game-of-life"}, {"id": "book", "kind": "book", "name": "The Fighter's Formula, Elite Edition", "line": "The book behind the method: the six phases, mindset tools and real stories.", "detail": "Kindle and paperback", "cta": "Get the book", "url": "https://www.amazon.ca/Fighters-Formula-Winning-Life-Elite-ebook/dp/B0FF8FFBN6"}];
+const OFFERS=[{"id": "training-room", "kind": "membership", "name": "The Mastermind", "line": "Iron sharpens iron. A weekly group of founders and leaders, led by Clifford, built around your biggest goal.", "detail": "Weekly 60-minute sessions · up to 16 members · by application", "cta": "Apply", "url": "https://calendly.com/cliffordstarks/30min"}, {"id": "course", "kind": "course", "name": "The Fighter's Formula course", "line": "Six steps to master your mind, heart and skills, and turn pressure into power. Go deeper on each phase.", "detail": "6 sections · 12 lessons · $299", "cta": "See the course", "url": "https://thegreatdiscovery.com/courses/the-fighters-formula-winning-the-game-of-life"}, {"id": "book", "kind": "book", "name": "The Fighter's Formula, Elite Edition", "line": "The book behind the method: the six phases, mindset tools and real stories.", "detail": "Kindle and paperback", "cta": "Get the book", "url": "https://www.amazon.ca/Fighters-Formula-Winning-Life-Elite-ebook/dp/B0FF8FFBN6"}];
 OFFERS.find(o=>o.id==="training-room").url=applyURL();
 const CK={morning:{id:"morning",label:"Morning check-in",q:"What's the one move that would make today a win?",ph:"Today, I'll…"},evening:{id:"evening",label:"Evening check-in",q:"How did today go? What did you learn?",ph:"Today…"},weekly:{id:"weekly",label:"Weekly check-in",q:"Looking back at the week: what moved, and what will you change next week?",ph:"This week…"}};
 const hm=t=>{const[a,b]=(t||"0:0").split(":").map(Number);return a*60+b};
@@ -652,7 +668,7 @@ function today(){
  <div class="sh">Recent <button data-act="tab" data-t="log">Your log</button></div>
  <div class="rows">${S.entries.slice().sort((a,b)=>b.t.localeCompare(a.t)).slice(0,3).map(x=>`<button data-act="entry" data-id="${x.id}"><span style="flex:1"><span style="display:block">${e(x.title)}</span><span class="muted" style="font-size:13px">${e((x.pts?.[0]||x.summary).slice(0,90))}</span></span><span class="muted">→</span></button>`).join("")}</div>
  ${!ci&&nx?`<p class="muted" style="font-size:12px;margin-top:18px">⏰ ${e(nx)} · <button data-act="tab" data-t="me" style="text-decoration:underline">Change</button></p>`:""}
- ${S.room?.member?"":offerNudge("training-room","Want a room of leaders in your corner every week? The Training Room Mastermind, led by Clifford, is by application.")}</div>`;
+ ${S.room?.member?"":offerNudge("training-room","Want a group of leaders in your corner every week? Clifford's Mastermind is by application.")}</div>`;
 }
 
 const NDOTS=40;
@@ -878,7 +894,8 @@ function moves(){
 }
 function me(){
  const r=S.rem||{on:false,m:"07:30",ev:"20:30"},open=S.moves.filter(m=>m.status==="open").length;
- return `<div class="rise"><p class="lbl">${e(S.name)}</p><h1 style="font-size:44px;margin:10px 0 26px">Me</h1>
+ return `<div class="rise"><p class="lbl">${e(S.name)}</p><h1 style="font-size:44px;margin:10px 0 18px">Me</h1>
+ <div class="card" style="padding:16px 20px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap${isMember()?";border-color:var(--gd)":""}"><span><span class="lbl">Your plan</span><span style="display:block;margin-top:4px">${isMember()?"Member · Mastermind tools unlocked":"Free · voice notes, goals, log and frameworks"}</span></span>${isMember()?`<button class="muted" data-act="signout" style="font-size:13px;text-decoration:underline">Sign out (see the free version)</button>`:`<button class="btn gold" data-act="roomMember">Member sign in</button>`}</div>
  <div class="rows"><button data-act="tab" data-t="moves"><span style="flex:1">Next steps</span><span class="muted">${open} open →</span></button><button data-act="tab" data-t="brief"><span style="flex:1">Session prep</span><span class="muted">→</span></button><button data-act="tab" data-t="clifford"><span style="flex:1;color:var(--gold)">Work with Clifford</span><span class="muted">→</span></button></div>
  <div class="sh">AI for summaries</div><div class="card" style="padding:20px">${aiPanel()}</div>
  <div class="sh">Check-in reminders</div><div class="card" style="padding:20px">
@@ -888,7 +905,7 @@ function me(){
  <div class="sh">About you</div>
  ${S.props.map(p=>`<div style="border:1px dashed var(--gd);border-radius:18px;padding:18px;margin-bottom:12px"><span class="pill">${e(p.cat)}</span><p class="serif" style="font-size:19px;margin:10px 0 4px">${e(p.c)}</p><p class="muted" style="font-size:13px;margin:0">Based on: “${e(p.ev)}”</p><div style="margin-top:12px;display:flex;gap:8px"><button class="btn gold" data-act="accept" data-id="${p.id}">✓ Add to card</button><button class="btn ghost" data-act="dismiss" data-id="${p.id}">Dismiss</button></div></div>`).join("")}
  <div class="rows">${S.card.map((c,i)=>`<div><span class="tag2" style="width:110px">${e(c[0])}</span><span style="flex:1">${e(c[1])}</span><button class="muted" data-act="delCard" data-i="${i}" aria-label="Delete">✕</button></div>`).join("")}</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · Founder examples</p></div>`;
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · Free and member</p></div>`;
 }
 function clifford(){
  return `<div class="rise"><p class="lbl">Work with Clifford</p><h1 style="font-size:clamp(38px,5vw,50px);margin:10px 0 12px">This app is the practice. <em>Clifford is the coach.</em></h1>
@@ -910,35 +927,36 @@ const prepFor=k=>S.room.preps.find(p=>p.room===k);
 function prepStatus(){const r=nextRoom(),p=prepFor(r.key),now=new Date();
  if(p)return {cls:"ok",txt:`Sent ${fmt(p.t,{weekday:"short",hour:"numeric",minute:"2-digit"})}`};
  const h=(r.deadline-now)/36e5;
- if(h<0)return {cls:"late",txt:"Past the deadline. Send it before the room starts."};
+ if(h<0)return {cls:"late",txt:"Past the deadline. Send it before the session starts."};
  if(h<24)return {cls:"soon",txt:`Due in ${Math.max(1,Math.round(h))} hours, ${ROOM.deadline}`};
  return {cls:"",txt:`Due ${ROOM.deadline} · ${Math.round(h/24)} days left`}}
 function roomNudge(){if(!S.room?.member||V.tab!=="today")return "";const r=nextRoom();if(prepFor(r.key))return "";const h=(r.deadline-new Date())/36e5;if(h>48)return "";
- return `<button class="card item" data-act="tab" data-t="room" style="border-color:var(--gd);background:linear-gradient(135deg,rgba(233,185,73,.1),var(--sf));margin-bottom:16px"><span class="lbl">The Room · ${fmt(r.key,{weekday:"long",month:"short",day:"numeric"})}</span><span class="serif" style="display:block;font-size:21px;margin-top:6px">Your prep is ${h<0?"overdue":"due "+ROOM.deadline}.</span><span class="sub" style="font-size:13px">Four short questions. Prep is your ticket into the room →</span></button>`}
+ return `<button class="card item" data-act="tab" data-t="room" style="border-color:var(--gd);background:linear-gradient(135deg,rgba(233,185,73,.1),var(--sf));margin-bottom:16px"><span class="lbl">The Mastermind · ${fmt(r.key,{weekday:"long",month:"short",day:"numeric"})}</span><span class="serif" style="display:block;font-size:21px;margin-top:6px">Your prep is ${h<0?"overdue":"due "+ROOM.deadline}.</span><span class="sub" style="font-size:13px">Four short questions. Prep is your ticket into the session →</span></button>`}
 const roomTo=()=>{try{return localStorage.getItem("tr.roomto")||""}catch(_){return ""}};
-const PREP_Q=c=>[`What happened since the last room?`,c?`Evidence on your commitment: "${c}"`:"What did you get done?",`What are you bringing to the room? A real decision or conversation.`];
+const PREP_Q=c=>[`What happened since the last session?`,c?`Evidence on your commitment: "${c}"`:"What did you get done?",`What are you bringing to the session? A real decision or conversation.`];
 function room(){
  const R=S.room,r=nextRoom(),st=prepStatus(),c=R.commit;
- if(!R.member)return `<div class="rise"><p class="lbl">The Training Room Mastermind</p><h1 style="font-size:clamp(38px,5vw,52px);margin:10px 0 12px">Iron sharpens <em>iron.</em></h1>
-  <p class="sub" style="font-size:17px">A weekly room of founders and leaders pursuing a goal big enough to require them to grow. Led by Clifford. Up to 16 members, by application.</p>
-  ${mmTrio()}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn gold" href="${applyURL()}" target="_blank" rel="noopener noreferrer">Apply for the room ↗</a><button class="btn ghost" data-act="roomMember">I'm already a member</button></div></div>`;
+ if(!R.member)return `<div class="rise"><p class="lbl">The Mastermind</p><h1 style="font-size:clamp(38px,5vw,52px);margin:10px 0 12px">Iron sharpens <em>iron.</em></h1>
+  <p class="sub" style="font-size:17px">A weekly group of founders and leaders pursuing a goal big enough to require them to grow. Led by Clifford. Up to 16 members, by application.</p>
+  <div class="card" style="padding:18px 20px;margin-top:18px"><b style="color:var(--gold)">What members get in the app</b><ul class="sub" style="font-size:14px;margin:8px 0 0;padding-left:18px"><li>The weekly session link, one tap to join</li><li>Weekly prep that goes straight to Clifford</li><li>Your commitment from each session, tracked all week</li></ul></div>
+  ${mmTrio()}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn gold" href="${applyURL()}" target="_blank" rel="noopener noreferrer">Apply for the Mastermind ↗</a><button class="btn ghost" data-act="roomMember">Member sign in</button></div></div>`;
  const link=R.link&&!V.editLink?`<a class="btn gold" href="${e(R.link)}" target="_blank" rel="noopener noreferrer">Join the call ↗</a><button class="muted" data-act="roomEditLink" style="font-size:13px;text-decoration:underline">Change link</button>`
   :`<div style="flex:1;min-width:240px"><input id="rlink" type="url" placeholder="Paste the call link from your welcome email" value="${e(R.link||"")}"><p class="muted" style="font-size:12px;margin:6px 0 0">Saved on this device only, never on the website.</p></div><button class="btn gold" data-act="roomSaveLink">Save</button>`;
- return `<div class="rise"><p class="lbl">The Training Room Mastermind</p><h1 style="font-size:clamp(36px,5vw,48px);margin:10px 0 6px">Iron sharpens <em>iron.</em></h1>
- <p class="sub">Bring a real goal or decision into the room. Leave with your next move. Come back with evidence.</p>
- <div class="card" style="padding:22px;margin-top:24px"><div class="lbl">Next room</div><p class="serif" style="font-size:26px;margin:6px 0 2px">${fmt(r.key,{weekday:"long",month:"long",day:"numeric"})}</p><p class="muted" style="font-size:13px;margin:0 0 14px">60 minutes with Clifford and the group</p>
+ return `<div class="rise"><p class="lbl">The Mastermind</p><h1 style="font-size:clamp(36px,5vw,48px);margin:10px 0 6px">Iron sharpens <em>iron.</em></h1>
+ <p class="sub">Bring a real goal or decision to the session. Leave with your next move. Come back with evidence.</p>
+ <div class="card" style="padding:22px;margin-top:24px"><div class="lbl">Next session</div><p class="serif" style="font-size:26px;margin:6px 0 2px">${fmt(r.key,{weekday:"long",month:"long",day:"numeric"})}</p><p class="muted" style="font-size:13px;margin:0 0 14px">60 minutes with Clifford and the group</p>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${link}</div></div>
  <div class="card prepcard ${st.cls}" style="padding:22px;margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="lbl">Your prep</div><span class="pst">${e(st.txt)}</span></div>${prepBody(r,c)}</div>
- <div class="card" style="padding:22px;margin-top:14px"><div class="lbl">Your commitment from the room</div>
-  ${V.editCommit||!c?.text?`<textarea id="rc" rows="2" style="margin-top:10px" placeholder="What did you commit to in the room?">${e(c?.text||"")}</textarea><div style="display:flex;gap:8px;margin-top:10px">${micBtn("rc")}<button class="btn gold" data-act="commitSave">Save</button></div>`
+ <div class="card" style="padding:22px;margin-top:14px"><div class="lbl">Your commitment from the session</div>
+  ${V.editCommit||!c?.text?`<textarea id="rc" rows="2" style="margin-top:10px" placeholder="What did you commit to in the session?">${e(c?.text||"")}</textarea><div style="display:flex;gap:8px;margin-top:10px">${micBtn("rc")}<button class="btn gold" data-act="commitSave">Save</button></div>`
   :`<p class="serif" style="font-size:21px;margin:8px 0 12px">${e(c.text)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${c.status==="done"?"gold":"ghost"}" data-act="commitMark" data-k="done">${c.status==="done"?"✓ Done":"Mark done"}</button><button class="btn ${c.status==="open"?"line":"ghost"}" data-act="commitMark" data-k="open">Still on it</button><button class="muted" data-act="commitEdit" style="font-size:13px;text-decoration:underline">Change</button></div><p class="muted" style="font-size:12px;margin:10px 0 0">Next week's prep asks you for the evidence.</p>`}</div>
  ${R.preps.length?`<div class="sh">Past prep</div><div class="rows">${R.preps.slice().sort((a,b)=>b.room.localeCompare(a.room)).slice(0,6).map(p=>`<div style="display:block;padding:14px 16px;border-bottom:1px solid var(--ln)"><span class="muted" style="display:block;font-size:12px">Room · ${fmt(p.room,{month:"short",day:"numeric"})}</span><span style="display:block;margin-top:4px">${e(p.bringing||p.happened?.[0]||"")}</span></div>`).join("")}</div>`:""}
- <p class="muted" style="font-size:12px;margin-top:22px">What is shared in the room stays in the room. Your prep goes only to Clifford.</p></div>`}
+ <p class="muted" style="font-size:12px;margin-top:22px">What is shared in the Mastermind stays in the Mastermind. Your prep goes only to Clifford.</p></div>`}
 function mmTrio(){return `<div class="mm3">${[["Clarity","Get clear on your BHAG, what matters now, and the decision in front of you."],["Confidence","Built through practice, honest feedback and perspectives that show what you're missing."],["Commitment","Choose your next move, take action, and return with evidence."]].map(([h,t])=>`<div><b>${h}</b><p>${t}</p></div>`).join("")}</div>`}
 const PREP_F=c=>{c=c?String(c).replace(/[.\s]+$/,""):"";return [
- ["happened","What happened since the last room?","Wins, setbacks, anything that moved."],
- ["evidence",c?`Your commitment was: "${c}". What did you do? Show the evidence.`:"What did you commit to last time, and what did you do?","Done, partly done or not done. Be honest, the room can only help with the truth."],
- ["bringing","What are you bringing to the room?","A real goal, decision or conversation you want to work on Monday."],
+ ["happened","What happened since the last session?","Wins, setbacks, anything that moved."],
+ ["evidence",c?`Your commitment was: "${c}". What did you do? Show the evidence.`:"What did you commit to last time, and what did you do?","Done, partly done or not done. Be honest, the group can only help with the truth."],
+ ["bringing","What are you bringing to the session?","A real goal, decision or conversation you want to work on Monday."],
  ["need","What do you need from the group?","Perspective, a connection, honest challenge, practice… (optional)"]]};
 function prepBody(r,c){
  const sent=prepFor(r.key),d=S.room.draft||{};
@@ -948,16 +966,22 @@ function prepBody(r,c){
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn gold" data-act="prepSend">Send to Clifford</button><button class="btn ghost" data-act="prepCopy">Copy</button><button class="btn ghost" data-act="prepPdf">Save as PDF</button><button class="muted" data-act="prepCancel" style="font-size:13px;text-decoration:underline">Close</button></div>
   <p class="muted" style="font-size:12px;margin:10px 0 0">Your answers are saved as you type. Send opens your email with everything filled in. Just press send.</p>`;
  if(sent)return `<p class="sub" style="font-size:15px;margin:10px 0 4px">Bringing: <span style="color:var(--fg)">${e(sent.bringing)}</span></p><button class="muted" data-act="prepStart" style="font-size:13px;text-decoration:underline;margin-top:6px">Edit and send an update</button>`;
- return `<p class="sub" style="font-size:15px;margin:10px 0 14px">Prep is your ticket into the room. Four short questions, then it goes straight to Clifford.</p><button class="btn gold" data-act="prepStart">Start my prep</button>`}
+ return `<p class="sub" style="font-size:15px;margin:10px 0 14px">Prep is your ticket into the session. Four short questions, then it goes straight to Clifford.</p><button class="btn gold" data-act="prepStart">Start my prep</button>`}
 document.addEventListener("input",ev=>{const k=ev.target?.dataset?.pf;if(!k||!S.room)return;S.room.draft=S.room.draft||{};S.room.draft[k]=ev.target.value;save()});
 function prepAns(){const o={};for(const[k]of PREP_F())o[k]=(document.getElementById("pf-"+k)?.value??S.room.draft?.[k]??"").trim();return o}
 function prepDoc(o){const R=S.room,r=nextRoom();
- return `Room prep · ${S.name} · ${fmt(r.key,{weekday:"short",month:"short",day:"numeric"})}
+ return `Mastermind prep · ${S.name} · ${fmt(r.key,{weekday:"short",month:"short",day:"numeric"})}
 ${PREP_F(R.commit?.text).map(([k,q])=>`\n${q.toUpperCase()}\n${o[k]||"—"}`).join("\n")}`}
 function prepCollect(){const o=prepAns(),to=(document.getElementById("pto")?.value||"").trim();try{if(to)localStorage.setItem("tr.roomto",to)}catch(_){}return {o,to}}
 function prepMsg(t){const m=document.getElementById("pmsg");if(m){m.textContent=t;m.style.display=""}}
 function prepSaved(o){const r=nextRoom();S.room.preps=S.room.preps.filter(p=>p.room!==r.key);S.room.preps.push({room:r.key,t:new Date().toISOString(),...o});save()}
-const TABS=[["today","Today","today"],["goals","Goals","goals"],["room","Room","room"],["log","Log","log"],["fws","Frameworks","fw"],["me","Me","me"]];
+/* ---------- Membership (prototype: no server yet) ---------- */
+const isMember=()=>!!S.room?.member;
+function signinDlg(){openDlg(`<h2 style="font-size:28px">Member sign in</h2><p class="sub" style="font-size:15px">For Mastermind members and Clifford's one-on-one clients. Use the email and access code from your welcome email.</p>
+ <label class="fl"><span>Email</span><input id="siE" type="email" autocomplete="email"></label><label class="fl"><span>Access code</span><input id="siC" autocomplete="one-time-code"></label>
+ <p class="muted" style="font-size:12px;margin:10px 0 0">Prototype: any code works. In the real app, each member gets a private sign-in link.</p>
+ <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn gold" data-act="signin">Sign in</button></div>`)}
+const TABS=[["today","Today","today"],["goals","Goals","goals"],["room","Mastermind","room"],["log","Log","log"],["fws","Frameworks","fw"],["me","Me","me"]];
 const PARENT={entry:"log",goal:"goals",fwrun:"fws",sparSetup:"fws",spar:"fws",brief:"log",moves:"me",clifford:"me"};
 function render(){
  const app=location.hash==="#app";
@@ -1101,7 +1125,9 @@ async function resummarize(id){const s=S.entries.find(x=>x.id===id);if(!s?.text)
  try{const {o,f}=await aiSummary(s.text,sumPartial);if(o.scope==="crisis"){V.busy=null;render();return crisis()}Object.assign(s,f);save();V.busy=null;render()}
  catch(er){V.busy=null;V.err=er.message;render()}}
 Object.assign(H,{
- roomMember:()=>{S.room.member=true;save();render()},
+ roomMember:()=>signinDlg(),
+ signin:()=>{if(!val("siC").trim()){document.getElementById("siC").focus();return}S.room.member=true;save();closeDlg();go("room")},
+ signout:()=>{S.room.member=false;save();render()},
  goalEx:b=>{const x=GEX[+b.dataset.i];document.getElementById("gt").value=x.t;document.getElementById("gw").value=x.w;V.gt=x.type;
   document.querySelectorAll("#gtc button").forEach(y=>y.classList.toggle("on",y.dataset.k===x.type));document.getElementById("gtf").innerHTML=gtFields(x.type);
   if(x.n){document.getElementById("ns").value=x.n[0];document.getElementById("nt").value=x.n[1];document.getElementById("nu").value=x.n[2]}
@@ -1117,7 +1143,7 @@ Object.assign(H,{
  prepSend:()=>{const {o,to}=prepCollect();if(!o.happened&&!o.bringing){prepMsg("Answer at least the first and third questions.");return}
   if(!to){prepMsg("Add Clifford's email to send it.");document.getElementById("pto")?.focus();return}
   const r=nextRoom(),body=prepDoc(o).slice(0,6000);prepSaved(o);
-  location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`Room prep · ${S.name} · ${fmt(r.key,{month:"short",day:"numeric"})}`)}&body=${encodeURIComponent(body)}`;
+  location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`Mastermind prep · ${S.name} · ${fmt(r.key,{month:"short",day:"numeric"})}`)}&body=${encodeURIComponent(body)}`;
   V.prepStage=null;setTimeout(render,300)},
  prepCopy:b=>{const {o}=prepCollect();navigator.clipboard?.writeText(prepDoc(o)).then(()=>{b.textContent="Copied"}).catch(()=>{b.textContent="Select and copy"})},
  prepPdf:()=>{const {o}=prepCollect();const doc=prepDoc(o),[head,...rest]=doc.split("\n");
@@ -1204,10 +1230,11 @@ document.addEventListener("input",ev=>{const t=ev.target;if(["ans","ci"].include
 document.addEventListener("change",ev=>{const id=ev.target.id;if(["remOn","remM","remE"].includes(id)){S.rem={on:val("remOn")!==undefined&&document.getElementById("remOn").checked,m:val("remM")||"07:30",ev:val("remE")||"20:30"};save();return}if(ev.target.id==="eg"){const s=S.entries.find(x=>x.id===V.id);if(s){s.goal=ev.target.value||null;save()}}});
 document.addEventListener("keydown",ev=>{if(ev.target.id==="nm"&&ev.key==="Enter"&&ev.target.value.trim()){const g=S.goals.find(x=>x.id===V.id);g.ms.push([ev.target.value.trim(),0]);save();render()}});
 setInterval(()=>{if(location.hash==="#app"&&V.tab==="today"&&!V.stage&&!V.busy&&!document.activeElement?.closest?.("#view")){const had=!!document.getElementById("ci"),now=!!dueCheckin();if(had!==now)render()}},60e3);
-addEventListener("hashchange",()=>{if(location.hash==="#top")history.replaceState(null,"",location.pathname);render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{if(location.hash==="#top")history.replaceState(null,"",location.pathname);if(location.hash==="#signin"){history.replaceState(null,"","#app");render();signinDlg();return}render();scrollTo(0,0)});
+if(location.hash==="#signin"){history.replaceState(null,"","#app");setTimeout(()=>{render();signinDlg()},0)}
 render();
 try{if(localStorage.getItem("tr.localai")==="1"&&canLocalAI())setTimeout(()=>loadLocalAI(),400)}catch(_){}
-if(/[?&]test\b/.test(location.search))window.__t={go,V,H,render,goalDlg,exDlg,closeDlg,FB,get S(){return S}};
+if(/[?&]test\b/.test(location.search))window.__t={prepDocNow:()=>prepDoc(prepAns()),go,V,H,render,goalDlg,exDlg,closeDlg,FB,get S(){return S}};
 }
 </script>
 </body>
