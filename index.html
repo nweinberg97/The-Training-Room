@@ -165,6 +165,20 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
 .bot{display:none}
 .capture{position:relative;overflow:hidden;padding:46px 32px;text-align:center}
 .ring{position:relative;width:200px;height:200px;margin:26px auto 18px}
+.ring.spin{width:150px;height:150px;margin:4px auto 12px;animation:ringspin 2.4s linear infinite}.ring.spin .d{width:6px;height:6px;margin:-3px}
+.ring.spin .core{inset:32px;animation:ringspin 2.4s linear infinite reverse}
+.ring.spin .d{background:rgba(233,185,73,.14)}.ring.spin .d:nth-child(-n+10){background:var(--gold);box-shadow:0 0 10px rgba(233,185,73,.7)}.ring.spin .d:nth-child(-n+10):nth-child(odd){opacity:.6}
+@keyframes ringspin{to{transform:rotate(360deg)}}
+.sumsteps{list-style:none;padding:0;margin:14px auto 0;max-width:320px;text-align:left;font-size:14px}
+.sumsteps li{display:flex;gap:10px;align-items:center;padding:4px 0;color:var(--mu);transition:color .3s}
+.sumsteps li::before{content:"";width:8px;height:8px;border-radius:50%;border:1px solid var(--gd);flex:none}
+.sumsteps li.now{color:var(--fg)}.sumsteps li.now::before{background:var(--gold);border-color:var(--gold);animation:breathe 1.2s infinite}
+.sumsteps li.done{color:var(--sub)}.sumsteps li.done::before{background:var(--gd);border-color:var(--gd)}
+.sumlive{margin:18px auto 0;max-width:520px;text-align:left;border-top:1px solid var(--ln);padding-top:16px;min-height:40px}
+.sumlive ul{list-style:none;padding:0;margin:0}.sumlive li{display:flex;gap:10px;margin:6px 0}.sumlive li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none;margin-top:9px}
+.sumquote{font-style:italic;color:var(--mu);margin:0;background:linear-gradient(90deg,var(--mu) 0%,var(--fg) 50%,var(--mu) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.4s linear infinite}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.pop{animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .ring .d{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:rgba(233,185,73,.18);transition:background .4s,transform .4s,box-shadow .4s}
 .ring .d.on{background:var(--gold);box-shadow:0 0 10px rgba(233,185,73,.7)}
 .ring.wait .d:not(.on){animation:dotwave 1.8s ease-in-out infinite}
@@ -457,9 +471,10 @@ async function loadLocalAI(){
   log(`Downloading model (text only, ${f16?"q4f16":"q4"})`);
   const model=await T.Gemma4ForCausalLM.from_pretrained(MODEL_ID,{dtype:f16?"q4f16":"q4",device:"webgpu",progress_callback:cb});
   LOCAL.pct=99;paintPrep();log("Warming up on the GPU");
-  const gen=async(prompt,max=700)=>{
+  const gen=async(prompt,max=700,onText)=>{
    const inputs=tok.apply_chat_template([{role:"user",content:prompt}],{add_generation_prompt:true,enable_thinking:false});
-   const out=await model.generate({...inputs,max_new_tokens:max,do_sample:false});
+   let acc="";const streamer=onText?new T.TextStreamer(tok,{skip_prompt:true,skip_special_tokens:true,callback_function:x=>{acc+=x;try{onText(acc)}catch(_){}}}):undefined;
+   const out=await model.generate({...inputs,max_new_tokens:max,do_sample:false,...(streamer?{streamer}:{})});
    const n=inputs.input_ids.dims.at(-1);
    return tok.batch_decode(out.slice(null,[n,null]),{skip_special_tokens:true})[0].trim()};
   const hello=await gen("Reply with the single word: ready",4);log(`Warm-up reply: ${hello}`);
@@ -468,13 +483,15 @@ async function loadLocalAI(){
  }catch(er){const raw=String(er?.message||er);log(`ERROR: ${raw}`);LOCAL.state="error";LOCAL.err=friendlyAIError(raw);LOCAL.raw=raw;render();return false}
 }
 const parseJSON=txt=>{const m=String(txt).replace(/```(json)?/g,"").match(/\{[\s\S]*\}/);if(!m)throw new Error("no json");return JSON.parse(m[0])};
-async function askJSON(task,data){
+async function askJSON(task,data,onText){
  if(!samp&&inArtifact)await Promise.race([sampReady,new Promise(r=>setTimeout(r,8000))]);
  if(!samp&&LOCAL.state==="ready"){
   const prompt=`${CORE}\n\nTASK:\n${task}\n\nDATA:\n${data}\n\nReturn ONLY one JSON object in the exact shape described. No markdown, no commentary.`;
-  try{return parseJSON(await LOCAL.gen(prompt))}catch(_){try{return parseJSON(await LOCAL.gen(prompt+"\nRemember: output valid JSON only."))}catch(__){throw new Error("The on-device AI couldn't finish that. Your words are saved.")}}}
+  try{return parseJSON(await LOCAL.gen(prompt,700,onText))}catch(_){try{return parseJSON(await LOCAL.gen(prompt+"\nRemember: output valid JSON only.",700,onText))}catch(__){throw new Error("The on-device AI couldn't finish that. Your words are saved.")}}}
  if(!samp)throw new Error(NOAI);
- try{return await samp.json(`${CORE}\n\nTASK:\n${task}\n\nDATA:\n${data}\n\nReturn ONLY a JSON object in the exact shape described.`,{modelTier:"default"})}
+ try{const q=`${CORE}\n\nTASK:\n${task}\n\nDATA:\n${data}\n\nReturn ONLY a JSON object in the exact shape described.`;
+  if(onText){const r=await samp(q,{modelTier:"default",onText:({text})=>{try{onText(text)}catch(_){}}});try{return parseJSON(r.text)}catch(_){}}
+  return await samp.json(q,{modelTier:"default"})}
  catch(er){throw new Error(er?.code==="not_granted"?"AI wasn't allowed for this page. You can still browse the demo.":er?.code==="rate_limited"?"Too many requests. Wait a moment and try again.":"The AI couldn't complete that. Your words are saved.")}
 }
 const memo=()=>`Name: ${S.name}. Goals: ${S.goals.filter(g=>g.status==="active").map(g=>`${g.id}=${g.title} (${stat(g)})`).join("; ")}. ${S.card.map(c=>c.join(": ")).join(". ")}`;
@@ -507,6 +524,27 @@ const micBtn=t=>voiceOK()?`<button class="btn ${V2.on&&V2.target===t?"line":"gho
 let V={tab:"today",id:null,busy:null,err:null,draft:"",typing:false,answer:"",ci:"",logTab:"day",briefTab:"coach",stream:"",run:null};
 const go=(tab,extra={})=>{if(V2.on)stopVoice();Object.assign(V,{tab,busy:null,err:null,answer:"",stage:null,tx:false,editE:false,delSure:false},extra);render();scrollTo(0,0)};
 const think=t=>`<div class="think" role="status"><span class="p"></span><span>${e(t)}</span></div>`;
+const SUMSTEPS=[["read","Reading what you said"],["points","Pulling out the key points"],["stakes","Understanding what's at stake"],["question","Finding the question worth asking"],["move","Choosing your next step"]];
+const SUM={t0:0,timer:null,step:0,title:"",points:[]};
+function sumStage(){
+ return `<div class="sumstage" role="status" aria-live="polite">${ringHTML("spin",'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>')}
+ <p class="lbl" style="margin:16px 0 0">Summarizing · <span id="sumsec">0 s</span></p>
+ <ol class="sumsteps">${SUMSTEPS.map(([k,l],i)=>`<li id="ss-${k}" class="${i<SUM.step?"done":i===SUM.step?"now":""}">${l}</li>`).join("")}</ol>
+ <div id="sumlive" class="sumlive">${sumLiveHTML()}</div></div>`}
+function sumLiveHTML(){if(!SUM.title&&!SUM.points.length)return V.draft?`<p class="serif sumquote">${e(V.draft.slice(0,260))}${V.draft.length>260?"…":""}</p>`:"";
+ return `${SUM.title?`<p class="serif" style="font-size:24px;margin:0 0 10px;line-height:1.2">${e(SUM.title)}</p>`:""}<ul>${SUM.points.map(p=>`<li class="pop">${e(p)}</li>`).join("")}</ul>`}
+function sumPartial(txt){
+ const t=String(txt);let step=0;
+ const tm=t.match(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/);if(tm)SUM.title=tm[1].replace(/\\"/g,'"'),step=1;
+ const pm=t.match(/"points"\s*:\s*\[([\s\S]*?)(\]|$)/);if(pm){SUM.points=[...pm[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m=>m[1].replace(/\\"/g,'"')).filter(Boolean).slice(0,6);step=1;if(pm[2]==="]")step=2}
+ if(/"(summary|stakes|stuck)"\s*:/.test(t))step=Math.max(step,2);if(/"question"\s*:\s*"[^"]{3,}/.test(t))step=3;if(/"move"\s*:\s*"[^"]{3,}/.test(t))step=4;
+ SUM.step=Math.max(SUM.step,step);paintSum()}
+function paintSum(){const box=document.getElementById("sumlive");if(!box)return;
+ SUMSTEPS.forEach(([k],i)=>{const li=document.getElementById("ss-"+k);if(li)li.className=i<SUM.step?"done":i===SUM.step?"now":""});
+ const n=box.querySelectorAll("li").length;if(n!==SUM.points.length||(!!SUM.title)!==!!box.querySelector("p:not(.sumquote)"))box.innerHTML=sumLiveHTML()}
+function sumStart(){SUM.t0=Date.now();SUM.step=0;SUM.title="";SUM.points=[];clearInterval(SUM.timer);
+ SUM.timer=setInterval(()=>{const x=document.getElementById("sumsec");if(!x){clearInterval(SUM.timer);return}const sec=Math.round((Date.now()-SUM.t0)/1000);x.textContent=sec+" s";
+  if(!samp&&LOCAL.state!=="ready"){}else if(SUM.step===0&&sec>=4){} },500)}
 const errBox=()=>V.err?`<div class="err" role="alert">${e(V.err)}</div>`:"";
 const gTitle=id=>S.goals.find(g=>g.id===id)?.title||"";
 const barH=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
@@ -516,7 +554,8 @@ const moveRow=m=>`<div class="mv"><button class="circ" data-act="done" data-id="
 const offerNudge=(id,text)=>{const o=OFFERS.find(x=>x.id===id);return `<div class="offer"><span class="sub" style="flex:1;min-width:220px">${e(text||o.line)}</span><a href="${o.url}" target="_blank" rel="noopener noreferrer">${e(o.cta)} ↗</a></div>`};
 const goalCard=g=>`<button class="card item" data-act="goal" data-id="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span class="serif" style="font-size:20px">${e(g.title)}</span><b style="color:var(--gold)">${prog(g)}%</b></span>${barH(prog(g))}<span class="sub" style="font-size:13px;display:block;margin-top:8px">${e(stat(g))}</span></button>`;
 function capture(){
- if(V.busy==="synth")return think("Summarizing what you said…")+(V.draft?`<p class="serif muted" style="font-style:italic;text-align:left;border-left:2px solid var(--ln);padding-left:14px;margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${e(V.draft)}</p>`:"");
+  if(V.busy==="synth")return sumStage();
+ if(false)return think("")+(V.draft?`<p class="serif muted" style="font-style:italic;text-align:left;border-left:2px solid var(--ln);padding-left:14px;margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${e(V.draft)}</p>`:"");
  if(V.stage==="aiprep")return prepStage();
  if(V.stage==="listening")return `<p class="lbl"><span class="dot"></span>Recording · <span id="tmr">0:00</span></p>
   <button class="rec" data-act="capStop" aria-label="Stop recording"><i></i></button>
@@ -556,7 +595,7 @@ function today(){
 }
 
 const NDOTS=40;
-function ringHTML(cls,core){return `<div class="ring ${cls}" id="ring" aria-hidden="true">${Array.from({length:NDOTS},(_,i)=>{const a=i/NDOTS*2*Math.PI-Math.PI/2;return `<i class="d${i<Math.round(LOCAL.pct/100*NDOTS)?" on":""}" style="transform:translate(${Math.cos(a)*92}px,${Math.sin(a)*92}px);animation-delay:${(i/NDOTS*1.8).toFixed(2)}s"></i>`}).join("")}<div class="core">${core}</div></div>`}
+function ringHTML(cls,core){return `<div class="ring ${cls}" id="ring" aria-hidden="true">${Array.from({length:NDOTS},(_,i)=>{const a=i/NDOTS*2*Math.PI-Math.PI/2;return `<i class="d${cls!=="spin"&&i<Math.round(LOCAL.pct/100*NDOTS)?" on":""}" style="transform:translate(${Math.cos(a)*92}px,${Math.sin(a)*92}px);animation-delay:${(i/NDOTS*1.8).toFixed(2)}s"></i>`}).join("")}<div class="core">${core}</div></div>`}
 const fmtEta=s=>s==null?"Working out the time left…":s<45?"Less than a minute left":`About ${Math.round(s/60)} min left`;
 function paintPrep(){const r=document.getElementById("ring");if(!r)return;const n=Math.round(LOCAL.pct/100*NDOTS);r.querySelectorAll(".d").forEach((d,i)=>d.classList.toggle("on",i<n));
  const p=document.getElementById("aipct");if(p)p.textContent=LOCAL.pct+"%";const t=document.getElementById("aieta");
@@ -569,7 +608,7 @@ function prepStage(){
  <p class="sub" style="margin:8px auto 0;max-width:420px;font-size:15px">${cached?"It's already on this device. This takes a few seconds.":"One time only. After this, it starts in seconds."}</p>
  ${ringHTML("wait",'<span class="pct" id="aipct">'+LOCAL.pct+'%</span>')}
  <p class="muted" id="aieta" style="font-size:13px;margin:0">Starting…</p>
- ${cached?"":`<ul class="prep sub" style="list-style:none;padding:0;margin:20px auto 0;max-width:380px;font-size:14px"><li>Google's open Gemma 4 model, about 1.5 to 2 GB, downloads once and stays on this device.</li><li>It runs on your own computer, so nothing you say ever leaves it.</li><li>It turns rambling thoughts into clear points, a question to think about and your next step.</li></ul>`}
+ ${cached?"":`<ul class="prep sub" style="list-style:none;padding:0;margin:20px auto 0;max-width:380px;font-size:14px"><li>Google's open Gemma 4 model, about 3 GB, downloads once and stays on this device.</li><li>It runs on your own computer, so nothing you say ever leaves it.</li><li>It turns rambling thoughts into clear points, a question to think about and your next step.</li></ul>`}
  <button class="muted" data-act="skipai" style="font-size:13px;margin-top:20px;text-decoration:underline">Skip for now and use quick summaries</button>`;
 }
 /* ---------- Feedback: speak up to 5 minutes, then send as an email + a saved text file ---------- */
@@ -592,7 +631,7 @@ function fbRender(){
   <p class="muted" style="font-size:12px;margin:6px 0 0">Remembered on this device for next time.</p>
   <p id="fberr" style="color:var(--bad);font-size:13px;margin:8px 0 0"></p>
   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-act="fbSave">Save as file</button><button class="btn gold" data-act="fbSend">Send</button></div>
-  <p class="muted" style="font-size:12px;margin:12px 0 0">Send saves your feedback as a file and opens your email with the same text already written. Just press send in your email app.</p>`);
+  <p class="muted" style="font-size:12px;margin:12px 0 0">Send saves your feedback as a file and opens your email with the same text already written. Just press send in your email app.</p>${hostOK?`<p style="font-size:12px;margin:10px 0 0"><a href="ai-check.html" target="_blank" rel="noopener" style="color:var(--gold)">Also: test the AI on your computer ↗</a></p>`:""}`);
 }
 function fbTick(){clearInterval(FB.timer);FB.timer=setInterval(()=>{const s=Math.min(FB_MAX,Math.floor((Date.now()-FB.t0)/1000));const t=document.getElementById("fbtime");if(t)t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;const b=document.getElementById("fbbar");if(b)b.style.width=(s/FB_MAX*100)+"%";const w=document.getElementById("fbwarn");if(w)w.textContent=s>=FB_MAX-60?"One minute left.":"";if(s>=FB_MAX)fbStop()},250)}
 async function fbStop(){FB.hit=Math.floor((Date.now()-FB.t0)/1000)>=FB_MAX;clearInterval(FB.timer);const x=document.getElementById("fbt");await stopVoice();FB.text=(document.getElementById("fbt")?.value||x?.value||FB.text).trim();FB.stage="review";fbRender()}
@@ -600,18 +639,19 @@ function fbDoc(){const d=new Date();return `# Training Room feedback\n\n**Date:*
 function fbCollect(){const t=document.getElementById("fbt");if(t)FB.text=t.value.trim();const to=(document.getElementById("fbto")?.value||"").trim();try{if(to)localStorage.setItem("tr.fbto",to)}catch(_){}return to}
 function fbFile(){const d=new Date().toLocaleDateString("en-CA");const blob=new Blob([fbDoc()],{type:"text/markdown"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`Training Room feedback ${d}.md`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function aiMode(){if(samp)return "claude";if(LOCAL.state==="ready")return "local";if(LOCAL.state==="loading")return "loading";return "none"}
-function aiPanel(){
+function aiPanel(){return aiPanelInner()+(hostOK?`<p style="font-size:13px;margin:12px 0 0;border-top:1px solid var(--ln);padding-top:12px"><a href="ai-check.html" target="_blank" rel="noopener" style="color:var(--gold)">Test the AI on this computer ↗</a> <span class="muted">Runs each step and lets you email the results.</span></p>`:"")}
+function aiPanelInner(){
  const m=aiMode();
  if(m==="claude")return `<p style="margin:0"><b style="color:var(--ok)">●</b> <b>Claude</b> writes your summaries here.</p>`;
  if(m==="local")return `<p style="margin:0"><b style="color:var(--ok)">●</b> <b>Private AI is on.</b> Google's Gemma 4 runs on this device; nothing you say leaves it.</p><button class="btn ghost" style="margin-top:10px" data-act="localoff">Turn off</button>`;
- if(m==="loading")return `<p style="margin:0"><b>Downloading private AI… <span id="aipct">${LOCAL.pct}%</span></b></p><p class="muted" style="font-size:13px;margin:6px 0 0">One time, about 1.5 to 2 GB. Keep this tab open.</p>`;
+ if(m==="loading")return `<p style="margin:0"><b>Downloading private AI… <span id="aipct">${LOCAL.pct}%</span></b></p><p class="muted" style="font-size:13px;margin:6px 0 0">One time, about 3 GB. Keep this tab open.</p>`;
  if(canLocalAI())return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> Turn on private AI for real summaries: Google's open Gemma 4 model runs on this device, so nothing you say leaves it.</p><button class="btn gold" style="margin-top:12px" data-act="localai">Turn on private AI · one-time download</button>${LOCAL.state==="error"?`<p style="color:var(--bad);font-size:13px;margin:8px 0 0">Couldn't start it: ${e(LOCAL.err)}</p>`:""}<p style="font-size:13px;margin:10px 0 0"><a href="ai-check.html" target="_blank" rel="noopener" style="color:var(--gold)">Run the AI check ↗</a> <span class="muted">to test each step.</span></p>`;
  if(hostOK)return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> Private AI needs WebGPU, which is off in this browser.</p><p class="muted" style="font-size:13px;margin:8px 0 0">In Chrome: Settings → System → turn on "Use graphics acceleration when available", then restart Chrome. Or use a recent Edge or Safari on a computer.</p>`;
  return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> AI can't run in this preview window.</p><p class="muted" style="font-size:13px;margin:8px 0 0">Open <a href="${PAGES_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the public preview ↗</a> to run Google's open model privately in your browser, or <a href="${CLAUDE_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the preview in Claude ↗</a>.</p>`;
 }
 function aiUpgrade(s){
  const box=(inner)=>`<div style="margin:16px 0 0;border:1px solid var(--gd);border-radius:14px;padding:14px 16px;font-size:13px;background:rgba(233,185,73,.05)">${inner}</div>`;
- if(V.busy==="resum")return box(`<b>Writing the AI summary…</b> <span class="muted">This takes a few seconds on your device.</span>`);
+ if(V.busy==="resum")return box(sumStage());
  if(LOCAL.state==="loading")return box(`<b>Downloading private AI… <span id="aipct">${LOCAL.pct}%</span></b><div class="muted" style="margin-top:4px">One time, about 1.5 GB. It stays on this device for next time.</div>`);
  if(LOCAL.state==="ready"||samp)return box(`<b>This is a quick summary.</b> <button class="btn gold" style="margin-left:8px;padding:6px 14px;font-size:13px" data-act="resum">Write the AI summary</button>${V.err?`<div style="color:var(--bad);margin-top:6px">${e(V.err)}</div>`:""}`);
  if(canLocalAI())return box(`<b>This is a quick summary, made without AI.</b> For a real one, turn on private AI: Google's open Gemma 4 model runs on this device, so nothing you say leaves it.<div style="margin-top:10px"><button class="btn gold" style="padding:8px 16px;font-size:13px" data-act="localai">Turn on private AI · one-time download</button></div>${LOCAL.state==="error"?`<div style="color:var(--bad);margin-top:8px">Couldn't start it: ${e(LOCAL.err)}</div>`:""}`);
@@ -883,18 +923,18 @@ const H={
  synth:async()=>{const t=val("capT").trim();V.draft=t;if(!t)return;await synthText(t)},
 };
 const SUM_TASK=`Turn the member's raw input into a short summary. Fields: title (3-6 words), points (what they said as 2-6 crisp bullets, max 12 words each, one idea each, in their words; drop filler, hedging and meta talk like 'I'm just testing this'; no advice), and one or two sentences each for summary, stakes, stuck, question (a blind spot phrased as a question), lens (one or two lens ids that genuinely fit), move (one practical move doable this week), goal (id of the member's goal it clearly relates to, or null), scope ("crisis" if any sign of self-harm, else "ok"). Shape: {"title":"","points":[""],"summary":"","stakes":"","stuck":"","question":"","lens":[""],"move":"","goal":null,"scope":"ok"}`;
-async function aiSummary(t){const o=await askJSON(SUM_TASK,`MEMBER: ${memo()}\nINPUT: """${t}"""`);
+async function aiSummary(t,onText){const o=await askJSON(SUM_TASK,`MEMBER: ${memo()}\nINPUT: """${t}"""`,onText);
  return {o,f:{goal:S.goals.some(g=>g.id===o.goal)?o.goal:null,title:o.title||"Your note",pts:(o.points||[]).filter(Boolean).slice(0,6),summary:o.summary||"",stakes:o.stakes||"",stuck:o.stuck||"",q:o.question||"",lens:(o.lens||[]).filter(l=>LENSES[l]).slice(0,2),move:o.move||"",offline:false}}}
 async function synthText(t){if(CRISIS.test(t)){V.stage=null;V.draft="";render();return crisis()}
-  V.busy="synth";V.err=null;render();
-  try{const {o,f}=await aiSummary(t);
+  V.busy="synth";V.err=null;sumStart();render();
+  try{const {o,f}=await aiSummary(t,sumPartial);SUM.step=5;paintSum();
    if(o.scope==="crisis"){V.busy=null;V.stage=null;render();return crisis()}
    const s={id:uid(),t:new Date().toISOString(),...f,text:t};
    S.entries.push(s);save();V.draft="";go("entry",{id:s.id,fresh:true})}
   catch(er){const L=localSummary(t);const s={id:uid(),t:new Date().toISOString(),goal:null,title:L.title,pts:L.points,summary:L.points.join(". "),stakes:"",stuck:"",q:L.question,lens:themeLens(L.themes),move:L.move,text:t,offline:true};S.entries.push(s);save();V.draft="";go("entry",{id:s.id,fresh:true})}}
 async function resummarize(id){const s=S.entries.find(x=>x.id===id);if(!s?.text)return;
- V.busy="resum";V.err=null;render();
- try{const {o,f}=await aiSummary(s.text);if(o.scope==="crisis"){V.busy=null;render();return crisis()}Object.assign(s,f);save();V.busy=null;render()}
+ V.busy="resum";V.err=null;sumStart();render();
+ try{const {o,f}=await aiSummary(s.text,sumPartial);if(o.scope==="crisis"){V.busy=null;render();return crisis()}Object.assign(s,f);save();V.busy=null;render()}
  catch(er){V.busy=null;V.err=er.message;render()}}
 Object.assign(H,{
  snooze:b=>{S.snooze=S.snooze||{};S.snooze[b.dataset.k]=Date.now()+3600e3;save();render()},

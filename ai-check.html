@@ -27,13 +27,21 @@ pre{white-space:pre-wrap;background:#161512;border:1px solid var(--ln);border-ra
 <body>
 <main>
   <h1>Private AI check</h1>
-  <p>This runs each step of the on-device AI one at a time, so we can see exactly where it works or stops. The first run downloads about 1.5 to 2 GB; later runs use the saved copy. Nothing you type leaves this device.</p>
+  <p>This runs each step of the on-device AI one at a time, so we can see exactly where it works or stops. The first run downloads about 3 GB; later runs use the saved copy. Nothing you type leaves this device.</p>
   <div class="row"><button id="go">Start the check</button><button class="ghost" id="copy" disabled>Copy results</button></div>
   <ol id="steps"></ol>
   <div id="out" hidden>
     <p style="margin-bottom:6px"><b style="color:var(--ink)">Test summary</b> from a sample brain dump:</p>
     <pre id="res"></pre>
   </div>
+  <section id="send" hidden style="border:1px solid var(--gold);border-radius:16px;padding:20px;margin-top:8px">
+    <p style="margin:0;color:var(--ink)"><b>Send the results</b></p>
+    <p style="font-size:14px;margin:6px 0 0">Send saves the results as a file and opens your email with them already written. Just press send in your email app.</p>
+    <label style="display:block;font-size:13px;color:var(--mu);margin-top:14px" for="to">Send to</label>
+    <input id="to" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" style="width:100%;margin-top:6px;font:16px inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--ln);background:#161512;color:var(--ink)">
+    <p id="msg" style="font-size:13px;margin:8px 0 0;min-height:1em"></p>
+    <div class="row"><button id="email">Send results</button><button class="ghost" id="save">Save as file</button></div>
+  </section>
   <p style="font-size:13px;color:var(--mu)">Back to <a href="./" style="color:var(--gold)">The Training Room</a>.</p>
 </main>
 <script>
@@ -60,7 +68,15 @@ $("go").onclick=async()=>{
  await step("test",async()=>{const txt=await gen(`Summarize this leader's spoken brain dump. Return ONLY JSON: {"title":"3-6 words","points":["2-6 crisp bullets, max 12 words each, in their words, no filler"],"question":"one coaching question","move":"one next step this week"}\n\nINPUT: """okay I'm a leader and I'm working on my confidence I want to be a much better communicator and speak more confidently both in public settings but also in meetings that I'm running with clients or my team I feel like I'm too accommodating I want to build better boundaries and be more decisive and give feedback directly instead of avoiding it"""`,400);$("res").textContent=txt;$("out").hidden=false;return "done"});
  done();
 };
-function done(){$("go").disabled=false;$("go").textContent="Run again"}
+function done(){$("go").disabled=false;$("go").textContent="Run again";$("send").hidden=false;try{$("to").value=localStorage.getItem("tr.fbto")||""}catch(_){};$("send").scrollIntoView({behavior:"smooth",block:"nearest"})}
+const report=()=>{const ok=log.filter(l=>l.startsWith("[ok]")).map(l=>"✓ "+l.slice(5));const bad=log.filter(l=>l.startsWith("[bad]")).map(l=>"✕ "+l.slice(6));
+ return `# Training Room · Private AI check\n\n**Date:** ${new Date().toLocaleString()}  \n**Result:** ${bad.length?"Stopped at a step (see ✕ below)":"All steps passed"}\n\n## Steps\n${[...ok,...bad].join("\n")}\n\n## Test summary\n${$("res").textContent||"(not reached)"}\n\n## Browser\n${navigator.userAgent}\n`};
+const saveFile=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([report()],{type:"text/markdown"}));a.download=`Training Room AI check ${new Date().toLocaleDateString("en-CA")}.md`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+$("save").onclick=()=>{saveFile();$("msg").style.color="var(--ok)";$("msg").textContent="Saved to your Downloads."};
+$("email").onclick=()=>{const to=$("to").value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){$("msg").style.color="var(--bad)";$("msg").textContent="Add the email address to send it to.";$("to").focus();return}
+ try{localStorage.setItem("tr.fbto",to)}catch(_){}saveFile();
+ location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("Training Room · AI check results")}&body=${encodeURIComponent(report())}`;
+ $("msg").style.color="var(--ok)";$("msg").textContent="Your email app should open now, ready to send. The file is in your Downloads."};
 $("copy").onclick=()=>{const txt=log.join("\n")+($("res").textContent?"\n\nTEST OUTPUT:\n"+$("res").textContent:"");navigator.clipboard.writeText(txt).then(()=>{$("copy").textContent="Copied"},()=>{$("res").textContent=txt;$("out").hidden=false})};
 }
 </script>
