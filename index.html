@@ -824,7 +824,7 @@ function me(){
  <div class="sh">About you</div>
  ${S.props.map(p=>`<div style="border:1px dashed var(--gd);border-radius:18px;padding:18px;margin-bottom:12px"><span class="pill">${e(p.cat)}</span><p class="serif" style="font-size:19px;margin:10px 0 4px">${e(p.c)}</p><p class="muted" style="font-size:13px;margin:0">Based on: “${e(p.ev)}”</p><div style="margin-top:12px;display:flex;gap:8px"><button class="btn gold" data-act="accept" data-id="${p.id}">✓ Add to card</button><button class="btn ghost" data-act="dismiss" data-id="${p.id}">Dismiss</button></div></div>`).join("")}
  <div class="rows">${S.card.map((c,i)=>`<div><span class="tag2" style="width:110px">${e(c[0])}</span><span style="flex:1">${e(c[1])}</span><button class="muted" data-act="delCard" data-i="${i}" aria-label="Delete">✕</button></div>`).join("")}</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div></div>`;
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · live summary view</p></div>`;
 }
 function clifford(){
  return `<div class="rise"><p class="lbl">Work with Clifford</p><h1 style="font-size:clamp(38px,5vw,50px);margin:10px 0 12px">This app is the practice. <em>Clifford is the coach.</em></h1>
