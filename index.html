@@ -842,17 +842,19 @@ function takeaway(f,r){const o=r.out,it=o.items||[],act=S.goals.filter(g=>g.stat
  const moveDue=f.output==="move-today"?0:null;
  return `<div class="card" style="padding:24px;margin-top:12px"><div class="lbl">You walk away with ${e(f.outputLabel.charAt(0).toLowerCase()+f.outputLabel.slice(1))}</div><div style="margin-top:10px">${body}</div>
   <div style="border-top:1px solid var(--ln);margin-top:18px;padding-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b style="color:var(--gold)">Next step: </b>${e(o.move)}</span>${f.output==="goal"?"":lock(moveDue===0?"Make it today's step":"Lock it in",moveDue)}</div></div>`}
+function fwSaveDraft(r){S.fwDraft=S.fwDraft||{};S.fwDraft[r.fw]={answers:r.answers.slice(),goal:r.goal||null};save()}
 function fwrun(){
- const r=V.run,f=FW.find(x=>x.id===r.fw),i=r.answers.length,q=f.q[i];
+ const r=V.run,f=FW.find(x=>x.id===r.fw);if(r.pos==null)r.pos=r.out?f.q.length:r.answers.length;const i=r.out?f.q.length:r.pos,q=f.q[i];
  return `<div class="rise"><button class="sub" data-act="tab" data-t="fws">← Frameworks</button>
  <p style="margin:30px 0 8px"><span class="pill">${e(LENSES[f.lens])}</span></p><h1 style="font-size:clamp(32px,4.5vw,42px)">${e(f.name)}</h1><p class="sub">${e(f.d)}</p>
  ${i===0&&!r.out?`<p style="font-size:14px;margin:4px 0 0"><span class="muted">You walk away with </span>${e(f.outputLabel.charAt(0).toLowerCase()+f.outputLabel.slice(1))}. <button style="color:var(--gold)" data-act="ex" data-id="${f.id}">See an example</button></p>`:""}
  <div class="prog">${f.q.map((_,j)=>`<span class="${j<i||r.out?"on":j===i?"cur":""}"></span>`).join("")}</div>
- ${r.answers.map((a,j)=>`<div style="border-left:1px solid var(--ln);padding-left:14px;margin-top:16px"><div class="muted" style="font-size:13px">${e(f.q[j])}</div><div class="sub">${e(a)}</div></div>`).join("")}
+ ${r.answers.slice(0,i).map((a,j)=>`<button data-act="fwJump" data-i="${j}" title="Edit this answer" style="display:block;width:100%;text-align:left;border-left:1px solid var(--ln);padding:2px 0 2px 14px;margin-top:16px"><div class="muted" style="font-size:13px">${e(f.q[j])} <span style="color:var(--gold)">· Edit</span></div><div class="sub">${e(a)}</div></button>`).join("")}
  ${q&&V.busy!=="fw"?`<div class="rise" style="margin-top:34px"><div class="k">Question ${i+1} of ${f.q.length}</div><h2 style="font-size:clamp(26px,3.6vw,32px);margin-top:10px">${e(q)}</h2>
-  <textarea id="ans" rows="4" class="serif" style="font-size:18px;margin-top:20px" placeholder="Speak or type">${e(V.answer)}</textarea><div style="display:flex;justify-content:space-between;margin-top:10px">${micBtn("ans")||"<span></span>"}<button class="btn gold" data-act="fwNext">${i+1===f.q.length?"Finish":"Next"}</button></div></div>`:""}
+  <textarea id="ans" rows="4" class="serif" style="font-size:18px;margin-top:20px" placeholder="Speak or type">${e(V.answer||r.answers[i]||"")}</textarea><div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap"><span style="display:flex;gap:8px">${i>0?`<button class="btn ghost" data-act="fwBack">← Back</button>`:""}${micBtn("ans")}</span><button class="btn gold" data-act="fwNext">${i+1===f.q.length?"Finish":"Next →"}</button></div>
+  <p class="muted" style="font-size:12px;margin:12px 0 0">Your answers are saved as you go. ${r.answers.some(Boolean)?`<button data-act="fwClear" style="text-decoration:underline">Clear all answers</button>`:""}</p></div>`:""}
  ${V.busy==="fw"?think("Reading your answers…"):""}${errBox()}${!q&&!r.out&&V.busy!=="fw"?`<button class="btn gold" style="margin-top:20px" data-act="fwReflect">See what it adds up to</button>`:""}
- ${r.out?`<div class="hl rise" style="margin-top:34px;padding:24px"><div class="lbl">What you worked out</div><p class="serif" style="font-size:20px;line-height:1.35">${e(r.out.summary)}</p><div class="k" style="margin-top:14px">Worth noticing</div><p class="sub" style="font-style:italic;margin:6px 0 0">${e(r.out.insight)}</p></div>${takeaway(f,r)}${offerNudge("course",`Go deeper on ${LENSES[f.lens]} with Clifford's Fighter's Formula course.`)}`:""}</div>`;
+ ${r.out?`<p style="margin:18px 0 0"><button class="muted" data-act="fwBack" style="font-size:13px;text-decoration:underline">← Edit my answers</button></p><div class="hl rise" style="margin-top:14px;padding:24px"><div class="lbl">What you worked out</div><p class="serif" style="font-size:20px;line-height:1.35">${e(r.out.summary)}</p><div class="k" style="margin-top:14px">Worth noticing</div><p class="sub" style="font-style:italic;margin:6px 0 0">${e(r.out.insight)}</p></div>${takeaway(f,r)}${offerNudge("course",`Go deeper on ${LENSES[f.lens]} with Clifford's Fighter's Formula course.`)}`:""}</div>`;
 }
 
 function sparSetup(){
@@ -908,7 +910,7 @@ function me(){
  <div class="sh">About you</div>
  ${S.props.map(p=>`<div style="border:1px dashed var(--gd);border-radius:18px;padding:18px;margin-bottom:12px"><span class="pill">${e(p.cat)}</span><p class="serif" style="font-size:19px;margin:10px 0 4px">${e(p.c)}</p><p class="muted" style="font-size:13px;margin:0">Based on: “${e(p.ev)}”</p><div style="margin-top:12px;display:flex;gap:8px"><button class="btn gold" data-act="accept" data-id="${p.id}">✓ Add to card</button><button class="btn ghost" data-act="dismiss" data-id="${p.id}">Dismiss</button></div></div>`).join("")}
  <div class="rows">${S.card.map((c,i)=>`<div><span class="tag2" style="width:110px">${e(c[0])}</span><span style="flex:1">${e(c[1])}</span><button class="muted" data-act="delCard" data-i="${i}" aria-label="Delete">✕</button></div>`).join("")}</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · COO goal</p></div>`;
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · Framework back and forth</p></div>`;
 }
 function clifford(){
  return `<div class="rise"><p class="lbl">Work with Clifford</p><h1 style="font-size:clamp(38px,5vw,50px);margin:10px 0 12px">This app is the practice. <em>Clifford is the coach.</em></h1>
@@ -1180,8 +1182,13 @@ Object.assign(H,{
   try{const o=await askJSON(`Write the member's ${isDay?"daily":"weekly"} log summary, second person, grounded ONLY in the records. summary (${isDay?"2-3":"3-5"} sentences), wins (up to ${isDay?2:4}, empty if none), themes (up to 3, tentative), next (one sentence: the most useful focus for ${isDay?"tomorrow":"next week"}). Shape: {"summary":"","wins":[""],"themes":[""],"next":""}`,recs);
    S.logs[`${isDay?"day":"week"}:${k}`]=o;save()}catch(er){V.err=er.message;V.errKey=k}
   V.busy=null;render()},
- fw:b=>{closeDlg();const f=FW.find(x=>x.id===b.dataset.id);if(f.spar){go("sparSetup",{id:V.tab==="entry"?V.id:null,pname:""});return}go("fwrun",{run:{id:uid(),fw:f.id,answers:[],out:null,t:new Date().toISOString(),goal:V.tab==="goal"?V.id:null}})},
- fwNext:async()=>{const a=val("ans").trim();if(!a)return;if(CRISIS.test(a))return crisis();const r=V.run;r.answers.push(a);V.answer="";const f=FW.find(x=>x.id===r.fw);if(r.answers.length>=f.q.length)await H.fwReflect();else render()},
+ fw:b=>{closeDlg();const f=FW.find(x=>x.id===b.dataset.id);if(f.spar){go("sparSetup",{id:V.tab==="entry"?V.id:null,pname:""});return}
+  const d=(S.fwDraft||{})[f.id];go("fwrun",{run:{id:uid(),fw:f.id,answers:d?.answers?.slice()||[],pos:0,out:null,t:new Date().toISOString(),goal:V.tab==="goal"?V.id:(d?.goal||null)}})},
+ fwNext:async()=>{const a=val("ans").trim();if(!a)return;if(CRISIS.test(a))return crisis();const r=V.run,f=FW.find(x=>x.id===r.fw);r.answers[r.pos??0]=a;r.pos=(r.pos??0)+1;V.answer="";fwSaveDraft(r);
+  if(r.pos>=f.q.length){r.answers=r.answers.slice(0,f.q.length);await H.fwReflect()}else{render();document.getElementById("ans")?.focus()}},
+ fwBack:()=>{const r=V.run,f=FW.find(x=>x.id===r.fw);if(r.pos<f.q.length)r.answers[r.pos]=val("ans").trim()||r.answers[r.pos]||"";if(r.out){r.out=null;S.runs=S.runs.filter(x=>x.id!==r.id)}r.pos=Math.max(0,(r.pos??0)-1);V.answer="";fwSaveDraft(r);render()},
+ fwJump:b=>{const r=V.run,cur=document.getElementById("ans");if(cur)r.answers[r.pos]=cur.value.trim()||r.answers[r.pos]||"";if(r.out){r.out=null;S.runs=S.runs.filter(x=>x.id!==r.id)}r.pos=+b.dataset.i;V.answer="";fwSaveDraft(r);render()},
+ fwClear:()=>{const r=V.run;r.answers=[];r.pos=0;r.out=null;V.answer="";if(S.fwDraft)delete S.fwDraft[r.fw];save();render()},
  fwReflect:async()=>{const r=V.run,f=FW.find(x=>x.id===r.fw);V.busy="fw";V.err=null;render();
   try{r.out=await askJSON(`The member just worked through the "${f.name}" exercise (${f.d}). Reflect it back like a cornerman: summary (2-4 sentences, their words), insight (one sharp question or hypothesis they may not have seen), move (one specific next move with timing)${f.itemsAre?`, items (${f.itemsAre}, drawn only from their answers)`:""}. Never add facts. Shape: {"summary":"","insight":"","move":""${f.itemsAre?',"items":[""]':""}}`,f.q.map((q,i)=>`Q: ${q}\nA: ${r.answers[i]||""}`).join("\n\n"));
    r.t=new Date().toISOString();S.runs.push(r);save()}catch(er){V.err=er.message}
