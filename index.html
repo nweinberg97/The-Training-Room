@@ -161,7 +161,7 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
     </div>
     <p class="lbl" style="margin-top:56px">How each week works</p>
     <div class="mmw">
-      <div><span class="n">1</span><h3>Prep</h3><p>By Sunday night, a two-minute voice prep in the app: what happened, evidence on your commitment, and what you're bringing. It goes straight to Clifford.</p></div>
+      <div><span class="n">1</span><h3>Prep</h3><p>By Sunday night, four short questions in the app: what happened, evidence on your commitment, what you're bringing and what you need. It goes straight to Clifford.</p></div>
       <div><span class="n">2</span><h3>The room</h3><p>Every Monday, 60 minutes with Clifford and the group. Bring a real goal or decision. Practice the conversation. Leave with your next move.</p></div>
       <div><span class="n">3</span><h3>Return with evidence</h3><p>Your commitment lives in the app all week. Next Monday, you show what happened.</p></div>
     </div>
@@ -272,7 +272,7 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:none}
 .mm3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}.mm3>div{border:1px solid var(--ln);border-top:2px solid var(--gold);border-radius:12px;padding:16px;background:var(--sf)}.mm3 b{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}.mm3 p{margin:8px 0 0;font-size:14px;color:var(--sub);line-height:1.5}
 @media(max-width:700px){.mm3{grid-template-columns:1fr}}
 .prepcard{border-color:var(--gd)}.pst{font-size:12px;color:var(--mu)}.prepcard.soon .pst,.prepcard.late .pst{color:var(--gold);font-weight:600}.prepcard.late{background:linear-gradient(135deg,rgba(233,185,73,.1),var(--sf))}.prepcard.ok .pst{color:var(--gold)}
-.prepcard label.lbl{display:block}
+.pform label{display:block;margin:16px 0 6px}.pform .pq{display:flex;gap:10px;font-size:15px;color:var(--fg);margin-bottom:2px}.pform .pq b{color:var(--gold);font:400 15px Newsreader,serif;min-width:14px}.pform .muted{display:block;padding-left:24px}
 .bars{display:flex;gap:6px;align-items:flex-end;height:40px}.bars i{width:22px;background:rgba(233,185,73,.3);border-radius:3px}.bars i.now{background:var(--gold)}
 @media(max-width:900px){.side{display:none}.main{margin-left:0;padding-top:24px}
   .bot{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(14,14,13,.96);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
@@ -559,7 +559,7 @@ function startVoice(target){
  render();
 }
 function stopVoice(){V2.stopping=true;const p=dict?dict.stop().catch(()=>{}):(V2.rec?.stop(),Promise.resolve());return p.then(()=>new Promise(r=>setTimeout(r,450))).then(()=>{V2.on=false})}
-function syncDraft(t){const x=document.getElementById(t);if(!x)return;if(t==="cap")V.draft=x.value;else if(t==="ans")V.answer=x.value;else if(t==="ci")V.ci=x.value;else if(t==="prep")V.prep=x.value}
+function syncDraft(t){const x=document.getElementById(t);if(!x)return;if(t==="cap")V.draft=x.value;else if(t==="ans")V.answer=x.value;else if(t==="ci")V.ci=x.value;}
 const micBtn=t=>voiceOK()?`<button class="btn ${V2.on&&V2.target===t?"line":"ghost"}" data-act="voice" data-t="${t}" style="${V2.on&&V2.target===t?"color:var(--gold);border-color:var(--gold)":""}">${V2.on&&V2.target===t?"■ Stop":"🎙 Speak"}</button>`:"";
 
 /* ---------- state ---------- */
@@ -870,7 +870,7 @@ function me(){
  <div class="sh">About you</div>
  ${S.props.map(p=>`<div style="border:1px dashed var(--gd);border-radius:18px;padding:18px;margin-bottom:12px"><span class="pill">${e(p.cat)}</span><p class="serif" style="font-size:19px;margin:10px 0 4px">${e(p.c)}</p><p class="muted" style="font-size:13px;margin:0">Based on: “${e(p.ev)}”</p><div style="margin-top:12px;display:flex;gap:8px"><button class="btn gold" data-act="accept" data-id="${p.id}">✓ Add to card</button><button class="btn ghost" data-act="dismiss" data-id="${p.id}">Dismiss</button></div></div>`).join("")}
  <div class="rows">${S.card.map((c,i)=>`<div><span class="tag2" style="width:110px">${e(c[0])}</span><span style="flex:1">${e(c[1])}</span><button class="muted" data-act="delCard" data-i="${i}" aria-label="Delete">✕</button></div>`).join("")}</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · Mastermind room</p></div>`;
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · Mastermind prep form</p></div>`;
 }
 function clifford(){
  return `<div class="rise"><p class="lbl">Work with Clifford</p><h1 style="font-size:clamp(38px,5vw,50px);margin:10px 0 12px">This app is the practice. <em>Clifford is the coach.</em></h1>
@@ -896,7 +896,7 @@ function prepStatus(){const r=nextRoom(),p=prepFor(r.key),now=new Date();
  if(h<24)return {cls:"soon",txt:`Due in ${Math.max(1,Math.round(h))} hours, ${ROOM.deadline}`};
  return {cls:"",txt:`Due ${ROOM.deadline} · ${Math.round(h/24)} days left`}}
 function roomNudge(){if(!S.room?.member||V.tab!=="today")return "";const r=nextRoom();if(prepFor(r.key))return "";const h=(r.deadline-new Date())/36e5;if(h>48)return "";
- return `<button class="card item" data-act="tab" data-t="room" style="border-color:var(--gd);background:linear-gradient(135deg,rgba(233,185,73,.1),var(--sf));margin-bottom:16px"><span class="lbl">The Room · ${fmt(r.key,{weekday:"long",month:"short",day:"numeric"})}</span><span class="serif" style="display:block;font-size:21px;margin-top:6px">Your prep is ${h<0?"overdue":"due "+ROOM.deadline}.</span><span class="sub" style="font-size:13px">Two minutes, by voice. Prep is your ticket into the room →</span></button>`}
+ return `<button class="card item" data-act="tab" data-t="room" style="border-color:var(--gd);background:linear-gradient(135deg,rgba(233,185,73,.1),var(--sf));margin-bottom:16px"><span class="lbl">The Room · ${fmt(r.key,{weekday:"long",month:"short",day:"numeric"})}</span><span class="serif" style="display:block;font-size:21px;margin-top:6px">Your prep is ${h<0?"overdue":"due "+ROOM.deadline}.</span><span class="sub" style="font-size:13px">Four short questions. Prep is your ticket into the room →</span></button>`}
 const roomTo=()=>{try{return localStorage.getItem("tr.roomto")||""}catch(_){return ""}};
 const PREP_Q=c=>[`What happened since the last room?`,c?`Evidence on your commitment: "${c}"`:"What did you get done?",`What are you bringing to the room? A real decision or conversation.`];
 function room(){
@@ -917,53 +917,28 @@ function room(){
  ${R.preps.length?`<div class="sh">Past prep</div><div class="rows">${R.preps.slice().sort((a,b)=>b.room.localeCompare(a.room)).slice(0,6).map(p=>`<div style="display:block;padding:14px 16px;border-bottom:1px solid var(--ln)"><span class="muted" style="display:block;font-size:12px">Room · ${fmt(p.room,{month:"short",day:"numeric"})}</span><span style="display:block;margin-top:4px">${e(p.bringing||p.happened?.[0]||"")}</span></div>`).join("")}</div>`:""}
  <p class="muted" style="font-size:12px;margin-top:22px">What is shared in the room stays in the room. Your prep goes only to Clifford.</p></div>`}
 function mmTrio(){return `<div class="mm3">${[["Clarity","Get clear on your BHAG, what matters now, and the decision in front of you."],["Confidence","Built through practice, honest feedback and perspectives that show what you're missing."],["Commitment","Choose your next move, take action, and return with evidence."]].map(([h,t])=>`<div><b>${h}</b><p>${t}</p></div>`).join("")}</div>`}
+const PREP_F=c=>{c=c?String(c).replace(/[.\s]+$/,""):"";return [
+ ["happened","What happened since the last room?","Wins, setbacks, anything that moved."],
+ ["evidence",c?`Your commitment was: "${c}". What did you do? Show the evidence.`:"What did you commit to last time, and what did you do?","Done, partly done or not done. Be honest, the room can only help with the truth."],
+ ["bringing","What are you bringing to the room?","A real goal, decision or conversation you want to work on Monday."],
+ ["need","What do you need from the group?","Perspective, a connection, honest challenge, practice… (optional)"]]};
 function prepBody(r,c){
- const sent=prepFor(r.key);
- if(V.prepStage==="busy")return `<div style="text-align:center;padding:10px 0">${ringHTML("spin",'<span style="color:var(--gold)">✦</span>')}<p class="muted" style="font-size:13px">Writing your prep for Clifford… <span id="sumprep">${aiWaitText()}</span></p></div>`;
- if(V.prepStage==="review"){const o=V.prepOut;return `<p class="sub" style="font-size:14px;margin:10px 0 14px">Here's what Clifford will get. Edit anything.</p>
-  <label class="lbl" for="ph">What happened</label><textarea id="ph" rows="3" style="margin:6px 0 12px">${e(o.happened.join("\n"))}</textarea>
-  <label class="lbl" for="pe">Evidence on your commitment</label><textarea id="pe" rows="2" style="margin:6px 0 12px">${e(o.evidence)}</textarea>
-  <label class="lbl" for="pb">What I'm bringing to the room</label><textarea id="pb" rows="2" style="margin:6px 0 12px">${e(o.bringing)}</textarea>
-  <details style="margin:0 0 14px"><summary class="muted" style="font-size:13px;cursor:pointer">Full transcript</summary><p class="serif sub" style="font-style:italic;border-left:2px solid var(--ln);padding-left:12px">${e(V.prep)}</p></details>
-  <label class="lbl" for="pto">Send to</label><input id="pto" type="email" placeholder="Clifford's email (remembered on this device)" value="${e(roomTo())}" style="margin:6px 0 12px">
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" data-act="prepSend">Send to Clifford</button><button class="btn ghost" data-act="prepCopy">Copy</button><button class="btn ghost" data-act="prepPdf">Save as PDF</button><button class="muted" data-act="prepRedo" style="font-size:13px;text-decoration:underline">Start over</button></div>
-  <p class="muted" id="pmsg" style="font-size:12px;margin:10px 0 0">Send opens your email with everything filled in. Just press send.</p>`}
- if(V.prepStage==="write")return `<ul class="sub" style="font-size:14px;margin:12px 0;padding-left:18px">${PREP_Q(c?.text).map(q=>`<li style="margin:4px 0">${e(q)}</li>`).join("")}</ul>
-  <textarea id="prep" rows="6" placeholder="Talk or type. Two minutes is plenty.">${e(V.prep||"")}</textarea>${errBox()}
-  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${micBtn("prep")}<button class="btn gold" data-act="prepSum">Write my prep</button><button class="muted" data-act="prepCancel" style="font-size:13px;text-decoration:underline">Cancel</button></div>`;
- if(sent)return `<p class="sub" style="font-size:15px;margin:10px 0 4px">Bringing: <span style="color:var(--fg)">${e(sent.bringing)}</span></p><button class="muted" data-act="prepStart" style="font-size:13px;text-decoration:underline;margin-top:6px">Send an update</button>`;
- return `<p class="sub" style="font-size:15px;margin:10px 0 14px">Prep is your ticket into the room. Answer three questions by voice and it goes straight to Clifford.</p><button class="btn gold" data-act="prepStart">🎙 Start my prep</button>`}
-async function prepAI(t,c){
- const P=`You turn a mastermind member's spoken weekly prep into a short note for their coach.
-Return ONLY JSON: {"happened":["2-4 short bullets of what happened this week"],"evidence":"one sentence on what they did about last week's commitment, or what got in the way","bringing":"one sentence: the decision or conversation they are bringing to the room"}
-Drop filler like "okay" or "so". Use their words.
-LAST WEEK'S COMMITMENT: """${c||"none"}"""
-PREP: """${t}"""`;
- if(!samp&&inArtifact)await Promise.race([sampReady,new Promise(r=>setTimeout(r,8000))]);
- let o;
- if(useLocalAI()){if(LOCAL.state!=="ready"&&!(await loadLocalAI()))throw new Error(LOCAL.err);const raw=await LOCAL.gen(P,400);try{o=parseJSON(raw)}catch(_){o={};for(const k of["evidence","bringing"]){const m=raw.match(new RegExp(`"${k}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));if(m)o[k]=m[1]}const pm=raw.match(/"happened"\s*:\s*\[([\s\S]*?)(\]|$)/);o.happened=pm?[...pm[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m=>m[1]):[]}}
- else if(samp)o=await samp.json(P,{modelTier:"default"});
- else throw new Error("no ai");
- const h=(Array.isArray(o.happened)?o.happened:[o.happened]).map(cleanPt).filter(Boolean).slice(0,5);
- if(!h.length&&!o.bringing)throw new Error("empty");
- return {happened:h,evidence:String(o.evidence||"").trim(),bringing:String(o.bringing||"").trim()}}
-function prepDoc(){const R=S.room,r=nextRoom(),o=V.prepOut;
+ const sent=prepFor(r.key),d=S.room.draft||{};
+ if(V.prepStage==="write")return `<div class="pform">${PREP_F(c?.text).map(([k,q,h],i)=>`<label for="pf-${k}"><span class="pq"><b>${i+1}</b>${e(q)}</span><span class="muted" style="font-size:12px">${e(h)}</span></label><textarea id="pf-${k}" data-pf="${k}" rows="${k==="need"?2:3}">${e(d[k]||"")}</textarea>`).join("")}
+  <label for="pto"><span class="pq"><b>→</b>Send to</span></label><input id="pto" type="email" placeholder="Clifford's email (remembered on this device)" value="${e(roomTo())}"></div>
+  <p class="err" id="pmsg" role="alert" style="display:none"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn gold" data-act="prepSend">Send to Clifford</button><button class="btn ghost" data-act="prepCopy">Copy</button><button class="btn ghost" data-act="prepPdf">Save as PDF</button><button class="muted" data-act="prepCancel" style="font-size:13px;text-decoration:underline">Close</button></div>
+  <p class="muted" style="font-size:12px;margin:10px 0 0">Your answers are saved as you type. Send opens your email with everything filled in. Just press send.</p>`;
+ if(sent)return `<p class="sub" style="font-size:15px;margin:10px 0 4px">Bringing: <span style="color:var(--fg)">${e(sent.bringing)}</span></p><button class="muted" data-act="prepStart" style="font-size:13px;text-decoration:underline;margin-top:6px">Edit and send an update</button>`;
+ return `<p class="sub" style="font-size:15px;margin:10px 0 14px">Prep is your ticket into the room. Four short questions, then it goes straight to Clifford.</p><button class="btn gold" data-act="prepStart">Start my prep</button>`}
+document.addEventListener("input",ev=>{const k=ev.target?.dataset?.pf;if(!k||!S.room)return;S.room.draft=S.room.draft||{};S.room.draft[k]=ev.target.value;save()});
+function prepAns(){const o={};for(const[k]of PREP_F())o[k]=(document.getElementById("pf-"+k)?.value??S.room.draft?.[k]??"").trim();return o}
+function prepDoc(o){const R=S.room,r=nextRoom();
  return `Room prep · ${S.name} · ${fmt(r.key,{weekday:"short",month:"short",day:"numeric"})}
-
-WHAT HAPPENED
-${o.happened.map(x=>"• "+x).join("\n")||"—"}
-
-EVIDENCE ON MY COMMITMENT${R.commit?.text?`\n(${R.commit.text})`:""}
-${o.evidence||"—"}
-
-WHAT I'M BRINGING TO THE ROOM
-${o.bringing||"—"}
-
-————————————
-Full transcript
-${V.prep||""}`}
-function prepCollect(){V.prepOut={happened:val("ph").split(/\n+/).map(x=>x.replace(/^[•\-*]\s*/,"").trim()).filter(Boolean),evidence:val("pe").trim(),bringing:val("pb").trim()};const to=val("pto").trim();try{if(to)localStorage.setItem("tr.roomto",to)}catch(_){}return to}
-function prepSaved(){const r=nextRoom(),o=V.prepOut;S.room.preps=S.room.preps.filter(p=>p.room!==r.key);S.room.preps.push({room:r.key,t:new Date().toISOString(),...o,text:V.prep});save()}
+${PREP_F(R.commit?.text).map(([k,q])=>`\n${q.toUpperCase()}\n${o[k]||"—"}`).join("\n")}`}
+function prepCollect(){const o=prepAns(),to=(document.getElementById("pto")?.value||"").trim();try{if(to)localStorage.setItem("tr.roomto",to)}catch(_){}return {o,to}}
+function prepMsg(t){const m=document.getElementById("pmsg");if(m){m.textContent=t;m.style.display=""}}
+function prepSaved(o){const r=nextRoom();S.room.preps=S.room.preps.filter(p=>p.room!==r.key);S.room.preps.push({room:r.key,t:new Date().toISOString(),...o});save()}
 const TABS=[["today","Today","today"],["goals","Goals","goals"],["room","Room","room"],["log","Log","log"],["fws","Frameworks","fw"],["me","Me","me"]];
 const PARENT={entry:"log",goal:"goals",fwrun:"fws",sparSetup:"fws",spar:"fws",brief:"log",moves:"me",clifford:"me"};
 function render(){
@@ -1109,19 +1084,15 @@ Object.assign(H,{
  commitSave:()=>{const t=val("rc").trim();if(!t)return;S.room.commit={text:t,t:new Date().toISOString(),status:"open"};V.editCommit=false;save();render()},
  commitEdit:()=>{V.editCommit=true;render()},
  commitMark:b=>{S.room.commit.status=b.dataset.k;save();render()},
- prepStart:()=>{V.prepStage="write";V.prep="";V.err=null;render()},
- prepCancel:()=>{if(V2.on)stopVoice();V.prepStage=null;render()},
- prepRedo:()=>{V.prepStage="write";render()},
- prepSum:async()=>{if(V2.on)await stopVoice();V.prep=val("prep").trim()||V.prep;if(!V.prep){V.err="Say or type a few lines first.";render();return}
-  V.err=null;V.prepStage="busy";sumStart();render();
-  try{V.prepOut=await prepAI(V.prep,S.room.commit?.text)}catch(_){V.prepOut={happened:[V.prep],evidence:"",bringing:""}}
-  V.prepStage="review";render()},
- prepSend:()=>{const to=prepCollect();if(!to){const m=document.getElementById("pmsg");if(m){m.textContent="Add Clifford's email first.";m.style.color="var(--bad)"}document.getElementById("pto")?.focus();return}
-  const r=nextRoom(),body=prepDoc().slice(0,6000);prepSaved();
+ prepStart:()=>{V.prepStage="write";render();document.getElementById("pf-happened")?.focus()},
+ prepCancel:()=>{V.prepStage=null;render()},
+ prepSend:()=>{const {o,to}=prepCollect();if(!o.happened&&!o.bringing){prepMsg("Answer at least the first and third questions.");return}
+  if(!to){prepMsg("Add Clifford's email to send it.");document.getElementById("pto")?.focus();return}
+  const r=nextRoom(),body=prepDoc(o).slice(0,6000);prepSaved(o);
   location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`Room prep · ${S.name} · ${fmt(r.key,{month:"short",day:"numeric"})}`)}&body=${encodeURIComponent(body)}`;
   V.prepStage=null;setTimeout(render,300)},
- prepCopy:b=>{prepCollect();navigator.clipboard?.writeText(prepDoc()).then(()=>{b.textContent="Copied";prepSaved()}).catch(()=>{b.textContent="Select and copy"})},
- prepPdf:()=>{prepCollect();const doc=prepDoc(),[head,...rest]=doc.split("\n");
+ prepCopy:b=>{const {o}=prepCollect();navigator.clipboard?.writeText(prepDoc(o)).then(()=>{b.textContent="Copied"}).catch(()=>{b.textContent="Select and copy"})},
+ prepPdf:()=>{const {o}=prepCollect();const doc=prepDoc(o),[head,...rest]=doc.split("\n");
   const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${e(head)}</title><style>body{font:15px/1.55 Georgia,serif;color:#111;max-width:640px;margin:48px auto;padding:0 24px}h1{font:600 22px/1.2 Helvetica,Arial,sans-serif;border-bottom:3px solid #E9B949;padding-bottom:10px}pre{white-space:pre-wrap;font:inherit}</style></head><body><h1>${e(head)}</h1><pre>${e(rest.join("\n").trim())}</pre></body></html>`;
   const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0";document.body.appendChild(f);f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();
   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){}setTimeout(()=>f.remove(),2000)},250)},

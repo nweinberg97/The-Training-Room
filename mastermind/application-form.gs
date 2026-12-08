@@ -148,7 +148,7 @@ Welcome to ${SETTINGS.roomName}. I'm glad you're in the room.
 How it works
 • We meet ${SETTINGS.callDayTime}, 60 minutes.
 • Join here: ${SETTINGS.callLink}
-• Before each session, send your prep by ${SETTINGS.prepDeadline}: what happened, evidence on last week's commitment, and what you're bringing to the room. The Training Room app makes this a 2-minute voice note: ${SETTINGS.appLink}
+• Before each session, send your prep by ${SETTINGS.prepDeadline}: what happened, evidence on last week's commitment, and what you're bringing to the room. It's four short questions in the Training Room app: ${SETTINGS.appLink}
 • What is shared in the room stays in the room.
 
 Bring a real goal or decision. Leave with your next move. Come back with evidence.
