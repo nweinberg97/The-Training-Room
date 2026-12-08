@@ -44,13 +44,13 @@ export const coachConfig = {
     sessionName: "the live session",
     cadence: "Weekly",
     durationMinutes: 60,
-    format: "Group mastermind",
+    format: "One-on-one with Clifford",
     price: "$12,000 for 12 months",
     loop: [
       { key: "bring", name: "Bring", line: "Bring a real situation. What's at stake, and where you're stuck." },
       { key: "train", name: "Train", line: "Work the decision or practise the conversation." },
       { key: "act", name: "Act", line: "Commit to one specific move, with a date." },
-      { key: "report", name: "Report", line: "Come back and tell the room what happened." },
+      { key: "report", name: "Report", line: "Come back and tell Clifford what happened." },
     ],
   },
 
@@ -196,7 +196,7 @@ export const coachConfig = {
   offers: [
     {
       id: "training-room", kind: "membership", name: "Join The Training Room",
-      line: "Train your real decisions and conversations live, every week, with Clifford and other founders and CEOs.",
+      line: "Work through your real decisions and conversations one-on-one with Clifford, every week.",
       detail: "60 minutes weekly · $12,000 for 12 months", cta: "Book a conversation",
       url: "https://calendly.com/cliffordstarks/30min",
     },

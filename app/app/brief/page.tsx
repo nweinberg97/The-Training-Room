@@ -74,32 +74,27 @@ export default function BriefPage() {
 
   return (
     <div className="animate-rise">
-      <PageHeader label="Report" title="Session prep">
+      <PageHeader label="Before your session" title="Session prep">
         {(brief || busy) && <button className="btn-line" onClick={generate} disabled={busy}><RefreshCw className={cx("h-4 w-4", busy && "animate-spin")} /> {brief ? "Rebuild" : "Build"}</button>}
       </PageHeader>
-      <p className="-mt-6 max-w-xl text-sub">Walk into the room ready. Built only from what you&apos;ve recorded. Edit both versions. Nothing is sent anywhere until you copy or share it yourself.</p>
+      <p className="-mt-6 max-w-xl text-sub">Walk into your session with Clifford ready. Built only from what you&apos;ve recorded, and yours to edit. Nothing is sent anywhere until you copy or share it yourself.</p>
 
       {err && <div className="mt-6"><ErrorNote message={err} onRetry={generate} /></div>}
 
       {!brief && !busy && (
         <div className="card mt-10 p-8 text-center">
           <p className="font-serif text-2xl">Ready for the next session?</p>
-          <p className="mx-auto mt-2 max-w-sm text-sub">The AI will pull together your situations, moves and report-backs from the last two weeks.</p>
+          <p className="mx-auto mt-2 max-w-sm text-sub">The AI will pull together what you talked through, your goals and your next steps from the last two weeks.</p>
           <button className="btn-gold mt-6" onClick={generate}>Build my session prep</button>
         </div>
       )}
-      {busy && <Thinking lines={["Pulling your week together…", "Writing the version for Clifford…", "Trimming the version for the room…"]} />}
+      {busy && <Thinking lines={["Pulling your week together…", "Writing it up for Clifford…"]} />}
 
       {brief && !busy && (
         <div className="mt-10">
-          <div className="flex gap-1 rounded-xl border border-line p-1" role="tablist">
-            {([["coach", `For ${C.coach.firstName}`], ["room", "For the room"]] as const).map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx("min-h-[42px] flex-1 rounded-lg text-[14px]", tab === k ? "bg-surface text-fg" : "text-muted hover:text-sub")}>{l}</button>
-            ))}
-          </div>
-          <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
+          <p className="flex items-center gap-2 text-[13px] text-muted">
             <Lock className="h-3.5 w-3.5" />
-            {tab === "coach" ? "Private and fuller. For Clifford only, if you choose to send it." : "Short, to read aloud in under a minute. Names and sensitive details removed. Check before you share."}
+            Private. For Clifford only, if you choose to send it before your session.
           </p>
           <textarea value={text} onChange={(e) => persist(tab, e.target.value)} rows={tab === "coach" ? 18 : 8}
             className="input mt-4 resize-y font-serif text-[17px] leading-relaxed" aria-label={tab === "coach" ? "Brief for Clifford" : "Brief for the room"} />

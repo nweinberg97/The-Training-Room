@@ -99,7 +99,7 @@ export default function Today() {
       )}
 
       {isDemo()
-        ? <OfferNudge id="training-room" text="Want Clifford in your corner live, every week? The Training Room is where this all started." />
+        ? <OfferNudge id="training-room" text="Want Clifford in your corner live, every week? The Training Room is 60 minutes one-on-one with him." />
         : <OfferNudge id="course" text="Go deeper on the six phases with The Fighter's Formula course." />}
     </div>
   );

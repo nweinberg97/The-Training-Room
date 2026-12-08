@@ -155,7 +155,7 @@ export default function Settings() {
           <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-sub">
             <p><span className="text-fg">Nothing goes to a cloud AI.</span> Your reflections, transcripts, situations, rehearsals, moves and About you are stored in this browser on this computer. AI and transcription run on this machine, using Apple’s open-source MLX by default.</p>
             <p>Recordings are sent only to this app&apos;s own local server, converted and transcribed, then deleted. Raw audio is never stored.</p>
-            <p>Nothing is shared with {C.coach.firstName} or the room automatically. Briefs leave only when you copy, download or share them.</p>
+            <p>Nothing is shared with {C.coach.firstName} automatically. Briefs leave only when you copy, download or share them.</p>
             <p className="text-[13px] text-muted">Honest limits: this is a prototype. Browser storage isn&apos;t an encrypted vault. Anyone with access to this unlocked computer account could read it, and clearing browser data deletes it. Export regularly if it matters to you.</p>
           </div>
         </div>

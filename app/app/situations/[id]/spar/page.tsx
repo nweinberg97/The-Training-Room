@@ -332,7 +332,7 @@ function FightReviewView({ r, onCommit }: { r: FightReviewOut; onCommit: () => v
         <button className="btn-gold mt-5" onClick={onCommit}><Target className="h-4 w-4" /> Lock in the real conversation</button>
         <p className="mt-4 text-[13px] text-muted">The point isn&apos;t a good conversation with an AI. It&apos;s a better one with the real person.</p>
       </div>
-      <OfferNudge id="training-room" text="In The Training Room you practise conversations like this live, with Clifford and other leaders." />
+      <OfferNudge id="training-room" text="Want to practise this one for real? Clifford works through conversations like this with you one-on-one, every week." />
     </div>
   );
 }

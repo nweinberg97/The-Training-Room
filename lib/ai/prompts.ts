@@ -240,7 +240,7 @@ Return at most 3 proposals. If nothing is worth remembering, return {"proposals"
 coachVersion: for ${C.coach.firstName}, private. Plain text with short section headings on their own lines (no markdown symbols) in this order:
 Where I am / Moves I made / Moves I didn't make / What I learned / Pattern I'm noticing / What I want from you. Use "- " bullets. Max ~220 words.
 
-roomVersion: to read aloud to the group in under 60 seconds. Max ~90 words. ONE situation, what's at stake, what I've tried, what I want to train today. Remove names of other people (use roles: "my co-founder"), company names, numbers that identify the business, and anything personal or sensitive.`,
+roomVersion: a 60-second opener to read at the start of the session. Max ~90 words. ONE situation, what's at stake, what I've tried, what I want to train today. Remove names of other people (use roles: "my co-founder"), company names, numbers that identify the business, and anything personal or sensitive.`,
         jsonRule(`{"coachVersion":"","roomVersion":""}`),
       ].join("\n\n"),
       user: `CORNER CARD:\n${i.cornerCard || "(empty)"}\n\nRECORDS SINCE LAST SESSION:\n${i.weekly}`,

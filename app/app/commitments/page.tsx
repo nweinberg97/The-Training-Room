@@ -117,7 +117,7 @@ function ReportDialog({ c, onClose }: { c: Commitment; onClose: () => void }) {
       {done ? (
         <div className="animate-rise py-8 text-center">
           <p className="font-serif text-2xl">Logged.</p>
-          <p className="mt-2 text-sub">That&apos;s what the room is for. Bring it in.</p>
+          <p className="mt-2 text-sub">That&apos;s what your session with Clifford is for. Bring it in.</p>
         </div>
       ) : (
         <div className="space-y-5">
