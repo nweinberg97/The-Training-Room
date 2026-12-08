@@ -8,13 +8,14 @@ import { categoryLabel } from "@/lib/client";
 import { Dialog, Field, PageHeader, Pill, Section, fmtDate } from "@/components/ui";
 import type { CardCategory, CornerCardItem, MemoryProposal } from "@/lib/types";
 
-const ORDER: CardCategory[] = ["goal", "values", "focus", "pattern", "strength", "coach_note"];
+const ORDER: CardCategory[] = ["goal", "values", "focus", "pattern", "strength", "evidence", "coach_note"];
 const BLURB: Record<CardCategory, string> = {
   goal: "What you're moving toward.",
   values: "What you won't trade away to get there.",
   focus: "Where the work is right now.",
   pattern: "Things that keep showing up.",
   strength: "What to lean on.",
+  evidence: "Proof you can handle hard things. Reread it when doubt hits.",
   coach_note: "Worth raising with Clifford.",
 };
 

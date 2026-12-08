@@ -10,7 +10,7 @@ const replies = [
   [/60 seconds on the stool/, { whatLanded: "\"The number matters\" was direct.", whatLeaked: "\"Maybe we could\" hedged it.", tryNext: "Say: \"I need the pipeline cleaned by Friday.\"" }],
   [/Turn a suggested move into a commitment/, { description: "Book 30 minutes with the VP Sales tomorrow", doneDefinition: "The meeting has happened", daysFromNow: 1 }],
   [/log summary/, { summary: "You checked in and named the move. The VP Sales conversation is booked.", wins: ["Booked the conversation"], themes: ["Softening hard messages"], nextFocus: "Have the conversation tomorrow morning." }],
-  [/just worked through/, { summary: "You defined the win as a $10M company without losing your evenings.", insight: "Is the plan built around your time, or your team's?", move: "List three decisions only you can make, by Friday." }],
+  [/just worked through/, { summary: "You defined the win as a $10M company without losing your evenings.", insight: "Is the plan built around your time, or your team's?", move: "List three decisions only you can make, by Friday.", items: ["Board approves the plan", "Hire a VP of Engineering", "Launch self-serve"] }],
   [/Corner Card/, { proposals: [] }],
 ];
 

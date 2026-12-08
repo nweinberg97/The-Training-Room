@@ -71,7 +71,7 @@ export async function aiStream(op: string, input: Record<string, unknown>, onTok
 /* ---------- context builders (send only what's needed) ---------- */
 
 const CAT_LABEL: Record<CornerCardItem["category"], string> = {
-  goal: "Audacious goal", values: "What matters most", pattern: "Pattern", strength: "Strength", focus: "Current focus", coach_note: "Note for coach",
+  goal: "Audacious goal", values: "What matters most", pattern: "Pattern", strength: "Strength", evidence: "Evidence File", focus: "Current focus", coach_note: "Note for coach",
 };
 export const categoryLabel = (c: CornerCardItem["category"]) => CAT_LABEL[c];
 

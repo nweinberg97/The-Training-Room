@@ -94,7 +94,7 @@ export type ReportBack = RecordBase & {
   nextStep: string;
 };
 
-export type CardCategory = "goal" | "values" | "pattern" | "strength" | "focus" | "coach_note";
+export type CardCategory = "goal" | "values" | "pattern" | "strength" | "evidence" | "focus" | "coach_note";
 export type CornerCardItem = RecordBase & {
   category: CardCategory;
   content: string;
@@ -125,6 +125,7 @@ export type Settings = {
   keepTranscripts: boolean;
   model?: string;
   maxRecordingSeconds: number;
+  reminders?: { enabled: boolean; morning: string; evening: string; notify: boolean };
 };
 
 export type Milestone = { id: string; text: string; done: boolean };
@@ -133,12 +134,16 @@ export type Goal = RecordBase & {
   why: string;
   measure: string; // how you'll know
   targetDate?: string; // yyyy-mm-dd
-  progress: number; // 0-100
+  progress: number; // 0-100, always computed from the tracker below
   pinned: boolean;
+  /** How progress is measured. "manual" only exists for goals made before tracking types. */
+  track?: "number" | "milestones" | "habit" | "manual";
+  number?: { start: number; target: number; current: number; unit: string };
+  habit?: { perWeek: number; label: string };
   status: "active" | "achieved" | "paused";
   milestones: Milestone[];
 };
-export type GoalUpdate = RecordBase & { goalId: ID; progress: number; note: string; source: "checkin" | "manual" | "entry" | "framework" };
+export type GoalUpdate = RecordBase & { goalId: ID; progress: number; note: string; source: "checkin" | "manual" | "entry" | "framework" | "habit"; value?: number };
 
 export type Checkin = RecordBase & { promptId: string; kind: "morning" | "evening" | "goal" | "weekly"; prompt: string; answer: string; goalId?: ID; date: string };
 
@@ -157,5 +162,6 @@ export type FrameworkRun = RecordBase & {
   status: "in_progress" | "completed";
   goalId?: ID;
   situationId?: ID;
-  output?: { summary: string; insight: string; move: string };
+  output?: { summary: string; insight: string; move: string; items?: string[] };
+  applied?: boolean;
 };

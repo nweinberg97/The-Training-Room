@@ -10,6 +10,7 @@ import type { CornerNotesOut, FightReviewOut } from "@/lib/ai/schemas";
 import type { Difficulty, Situation, SparSession } from "@/lib/types";
 import { coachConfig as C } from "@/config/coach.config";
 import { AnswerBox } from "@/components/AnswerBox";
+import { OfferNudge } from "@/components/Offers";
 import { CommitmentComposer } from "@/components/CommitmentComposer";
 import { ErrorNote, Field, Thinking, cx, useCrisis } from "@/components/ui";
 
@@ -17,7 +18,9 @@ const REPLIES_PER_ROUND = 2;
 
 export default function SparPage() {
   const { id } = useParams<{ id: string }>();
-  const sid = useSearchParams().get("s");
+  const sp = useSearchParams();
+  const sid = sp.get("s");
+  const prefillName = sp.get("name") ?? "";
   const [sit, setSit] = useState<Situation | null>(null);
   const [session, setSession] = useState<SparSession | null | undefined>(undefined);
   const router = useRouter();
@@ -30,14 +33,14 @@ export default function SparPage() {
   }, [id, sid]);
 
   if (!sit || session === undefined) return <Thinking lines={["Taping up…"]} />;
-  if (!session) return <Setup sit={sit} onStart={(s) => { setSession(s); router.replace(`/app/situations/${id}/spar?s=${s.id}`); }} />;
+  if (!session) return <Setup sit={sit} prefillName={prefillName} onStart={(s) => { setSession(s); router.replace(`/app/situations/${id}/spar?s=${s.id}`); }} />;
   return <Ring sit={sit} initial={session} />;
 }
 
 /* ---------------- Setup ---------------- */
 
-function Setup({ sit, onStart }: { sit: Situation; onStart: (s: SparSession) => void }) {
-  const [name, setName] = useState("");
+function Setup({ sit, onStart, prefillName = "" }: { sit: Situation; onStart: (s: SparSession) => void; prefillName?: string }) {
+  const [name, setName] = useState(prefillName);
   const [role, setRole] = useState<string>(C.spar.archetypes[0]);
   const [stance, setStance] = useState("");
   const [objective, setObjective] = useState("");
@@ -60,7 +63,8 @@ function Setup({ sit, onStart }: { sit: Situation; onStart: (s: SparSession) => 
       <Link href={`/app/situations/${sit.id}`} className="inline-flex items-center gap-2 text-[14px] text-sub hover:text-fg"><ArrowLeft className="h-4 w-4" /> {sit.title}</Link>
       <p className="label mt-10">Spar · Setup</p>
       <h1 className="h-display mt-4 text-[38px] md:text-[48px]">Who are you facing?</h1>
-      <p className="mt-3 max-w-lg text-sub">Your counterpart is played by a local model and pushes back like a real person. Use a first name or a role. Nothing leaves this machine.</p>
+      <p className="mt-3 max-w-lg text-sub">Your corner plays them for three short rounds and pushes back like a real person would. Between rounds you get notes. Use a first name or just a role. Nothing leaves this machine.</p>
+      {sit.summary && <p className="mt-4 max-w-lg border-l-2 border-line pl-4 text-[14px] text-muted">About: {sit.summary}</p>}
 
       <div className="mt-10 space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -328,6 +332,7 @@ function FightReviewView({ r, onCommit }: { r: FightReviewOut; onCommit: () => v
         <button className="btn-gold mt-5" onClick={onCommit}><Target className="h-4 w-4" /> Lock in the real conversation</button>
         <p className="mt-4 text-[13px] text-muted">The point isn&apos;t a good conversation with an AI. It&apos;s a better one with the real person.</p>
       </div>
+      <OfferNudge id="training-room" text="In The Training Room you practise conversations like this live, with Clifford and other leaders." />
     </div>
   );
 }

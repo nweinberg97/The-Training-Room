@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Training Room · Sandbox</title>
 <meta name="claude:search" content="An interactive preview of a private AI coaching companion for founders and CEOs. Black-and-gold landing page, then an app: speak or type what's happening, get a summary, track pinned goals with progress, check in daily, read daily and weekly log summaries, and work through a coach's guided exercises, including rehearsing a hard conversation. Pre-filled with a fictional demo founder.">
+<link rel="icon" href="public/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="public/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="public/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <style>
@@ -47,7 +50,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 .sbx{position:sticky;top:0;z-index:50;background:var(--gold);color:#14110a;font-size:12px;font-weight:600;text-align:center;padding:7px 14px;line-height:1.5}
 .sbx button,.sbx a{text-decoration:underline;font-weight:700;margin-left:10px}
 </style>
-<div class="sbx" id="bar"><span id="barMode">Web preview. Browse the demo; live AI runs in the app on your Mac.</span><span id="barDemo"> Demo: Marcus Bell (fictional).<button data-act="reset">Reset demo</button><a href="#top">Back to site</a></span></div>
+<div class="sbx" id="bar"><span id="barMode">Web preview. Browse the demo; live AI runs in the app on your Mac.</span><span id="barDemo"> Demo: Marcus Bell (fictional).<button data-act="reset">Reset demo</button><a href="#top">Back to site</a><a href="https://calendly.com/cliffordstarks/30min" target="_blank" rel="noopener noreferrer" style="background:#14110a;color:var(--gold);text-decoration:none;border-radius:99px;padding:3px 12px">Book a call with Clifford ↗</a></span></div>
 
 <!-- ================= LANDING ================= -->
 <style>
@@ -61,10 +64,10 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 .cta{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:#14110a;font-weight:600;padding:0 28px;min-height:54px;font-size:16px;text-decoration:none}
 .cta:hover{background:var(--goldhi)}
 .cta2{display:inline-flex;align-items:center;border:1px solid var(--ln);padding:0 24px;min-height:54px;text-decoration:none;font-size:15px}.cta2:hover{border-color:var(--gold)}
-.frame{position:relative;border:1px solid var(--ln);padding:40px 36px 64px;background:radial-gradient(circle at 50% 40%,rgba(233,185,73,.13),transparent 65%);max-width:420px;margin:0 auto;width:100%}
+.frame{position:relative;border:1px solid var(--ln);padding:40px 36px 64px;background:radial-gradient(circle at 50% 40%,rgba(233,185,73,.13),transparent 65%);max-width:360px;margin:0 auto;width:100%}
 .frame .ph{border:3px solid var(--gold);transform:rotate(3deg);box-shadow:0 30px 80px -20px #000;transition:transform .5s}
 .frame:hover .ph{transform:rotate(1.5deg)}
-.frame img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
+.frame img{filter:grayscale(1) contrast(1.12) brightness(.95) sepia(.16);display:block;width:100%;aspect-ratio:424/600;object-fit:cover;object-position:top}
 .frame .tag{position:absolute;left:24px;right:24px;bottom:-22px;background:var(--sf);border:1px solid var(--ln);padding:14px 18px}
 .strip{border-block:1px solid var(--ln);padding:20px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;color:var(--sub);font-size:14px;letter-spacing:.06em}
 .strip i{color:var(--gold);font-style:normal}
@@ -74,13 +77,15 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 .steps .n{font-family:Newsreader,serif;color:var(--gd)}
 .steps h3{font-size:22px;margin:28px 0 10px}
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
-.photos{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
-.photos img{width:100%;display:block;border:1px solid var(--ln);object-fit:cover;filter:grayscale(1) contrast(1.08) brightness(.92) sepia(.18)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,112px));gap:12px}
+.tiles img{width:100%;max-width:112px;aspect-ratio:1;display:block;border:1px solid var(--ln);object-fit:cover;filter:grayscale(1) contrast(1.08) brightness(.92) sepia(.18)}
+.tiles figure{margin:0}.tiles figcaption{font-size:12px;color:var(--mu);margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ln);border:1px solid var(--ln);margin-top:28px;max-width:420px}.stats>div{background:var(--ink);padding:18px}
 blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;font-family:Newsreader,serif;font-size:clamp(24px,2.6vw,28px);line-height:1.25}
 .alt{background:rgba(22,21,19,.55);border-top:1px solid var(--ln)}
 .foot{border-top:1px solid var(--ln);padding:28px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--mu);font-size:13px}
 @media(max-width:900px){.hero,.about{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.steps,.photos{grid-template-columns:1fr}.hero{padding-top:44px}}
+@media(max-width:600px){.steps{grid-template-columns:1fr}.hero{padding-top:44px}}
 </style>
 <div id="landing">
   <div class="wrap">
@@ -108,9 +113,14 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
     </ol>
   </div>
   <div class="alt"><div class="wrap sec about">
-    <div class="photos"><img src="public/images/clifford-cage.jpg" alt="Clifford Starks in the cage before a fight" style="aspect-ratio:2/3">
-      <div style="display:flex;flex-direction:column;gap:14px"><img src="public/images/clifford-strike.jpg" alt="Clifford Starks throwing a punch" style="aspect-ratio:1">
-        <div style="border:1px solid var(--ln);padding:18px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;background:var(--ink)"><div class="serif" style="font-size:40px;line-height:1;color:var(--gold)">&lt;1 yr</div><div class="sub" style="font-size:13px;margin-top:6px">From setting the goal to fighting in the UFC.</div></div></div></div>
+    <div>
+      <div class="tiles">
+        <figure><img src="public/images/clifford-cage.jpg" alt="Clifford Starks in the cage before a fight"><figcaption>In the cage</figcaption></figure>
+        <figure><img src="public/images/clifford-strike.jpg" alt="Clifford Starks throwing a punch"><figcaption>UFC &amp; Bellator</figcaption></figure>
+        <figure><img src="public/images/clifford-portrait.jpg" alt="Portrait of Clifford Starks"><figcaption>Pro 2009–2017</figcaption></figure>
+      </div>
+      <div class="stats"><div><div class="serif" style="font-size:40px;line-height:1;color:var(--gold)">&lt;1 yr</div><div class="sub" style="font-size:13px;margin-top:6px">From setting the goal to fighting in the UFC.</div></div><div><div class="serif" style="font-size:40px;line-height:1;color:var(--gold)">D1</div><div class="sub" style="font-size:13px;margin-top:6px">NCAA wrestler at Arizona State.</div></div></div>
+    </div>
     <div><p class="lbl">About Clifford</p><h2 style="margin-top:18px">In your corner when the pressure is on.</h2>
       <blockquote>“A good cornerman sees things you can miss while you're in it.”</blockquote>
       <p class="sub" style="font-size:18px;margin-top:30px">NCAA Division I wrestler at Arizona State. Professional fighter in the UFC and Bellator. Author of <span style="color:var(--fg)">The Fighter's Formula</span>. Today he trains founders and CEOs through the hard decisions and conversations that come with building something that matters.</p></div>
@@ -125,7 +135,7 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
 <style>
 #app{display:none}
 .side{position:fixed;top:34px;bottom:0;left:0;width:240px;border-right:1px solid var(--ln);padding:26px 16px;display:flex;flex-direction:column;overflow-y:auto}
-.side .wm{padding:0 10px 36px}
+.side .wm{padding:0 10px 36px}.side .wm b{font-size:13px;letter-spacing:.16em;white-space:nowrap}
 .nv{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;color:var(--sub);width:100%;text-align:left;font-size:15px}
 .nv:hover,.nv.on{background:var(--sf);color:var(--fg)}
 .nv svg{width:18px;height:18px;flex:none}.nv.on svg{color:var(--gold)}
@@ -181,14 +191,27 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
 .chips button{min-height:46px;border:1px solid var(--ln);border-radius:12px;color:var(--sub);font-size:14px}.chips button.on{border-color:var(--gold);color:var(--gold);background:rgba(233,185,73,.1)}
 label.fl{display:block;margin-top:16px}label.fl span{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
 input[type=range]{accent-color:var(--gold);padding:0;border:0;background:none}
+.mv{display:flex;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--ln)}.mv:first-child{border-top:0}
+.circ{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gd);flex:none;display:grid;place-items:center;font-size:13px;color:#14110a}.circ:hover{background:rgba(233,185,73,.15)}.circ.on{background:var(--gold);border-color:var(--gold)}
+.rec{width:104px;height:104px;border-radius:50%;background:var(--gold);color:#14110a;display:grid;place-items:center;margin:26px auto 10px;position:relative}
+.rec::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--gold);animation:breathe 1.6s ease-in-out infinite}
+.rec i{width:30px;height:30px;border-radius:6px;background:#14110a}
+.live{font-family:Newsreader,serif;font-size:21px;line-height:1.4;min-height:90px;max-height:260px;overflow:auto;text-align:left;margin:18px 0 0;padding:16px;border-top:1px solid var(--ln)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:8px;animation:breathe 1.2s infinite}
+.offer{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--ln);border-radius:18px;padding:16px 20px;margin-top:40px;font-size:14px}
+.offer a{color:var(--gold);font-weight:600;text-decoration:none;margin-left:auto}
+.ocard{display:block;border:1px solid var(--ln);border-radius:18px;padding:22px;text-decoration:none;background:var(--sf);margin-bottom:12px}.ocard:hover{border-color:var(--gd)}
+.wcard{display:block;border:1px solid var(--gd);border-radius:12px;padding:12px;font-size:12px;line-height:1.4;text-align:left;width:100%;margin-bottom:14px;background:linear-gradient(135deg,rgba(233,185,73,.08),transparent)}
+.tgl{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:40px}.bars i{width:22px;background:rgba(233,185,73,.3);border-radius:3px}.bars i.now{background:var(--gold)}
 @media(max-width:900px){.side{display:none}.main{margin-left:0;padding-top:24px}
   .bot{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(14,14,13,.96);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
   .bot button{min-height:62px;font-size:11px;color:var(--mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.bot button.on{color:var(--gold)}.bot svg{width:20px;height:20px}}
 @media(max-width:600px){.g2,.tape{grid-template-columns:1fr}.rv{grid-template-columns:1fr;gap:4px}.capture{padding:36px 18px}}
 </style>
 <div id="app">
-  <aside class="side"><div class="wm"><b>Training Room</b><span>Your corner</span></div><div id="nav"></div>
-    <div style="margin-top:auto"><a href="#top" class="nv2">← Back to site</a><div class="who"><img src="public/images/clifford-avatar.jpg" alt=""><div><b>Clifford's method</b><div class="muted">AI corner · not Clifford</div></div></div></div></aside>
+  <aside class="side"><div class="wm" style="display:flex;gap:10px;align-items:center"><img src="public/icons/icon.svg" alt="" width="28" height="28"><div><b>Training Room</b><span>Your corner</span></div></div><div id="nav"></div>
+    <div style="margin-top:auto"><button class="wcard" data-act="tab" data-t="clifford"><b style="font-size:13px">Work with Clifford</b><div class="sub">The Training Room, the course, the book</div></button><a href="#top" class="nv2">← Back to site</a><div class="who"><img src="public/images/clifford-avatar.jpg" alt=""><div><b>Clifford's method</b><div class="muted">AI corner · not Clifford</div></div></div></div></aside>
   <main class="main"><div class="col" id="view"></div></main>
   <nav class="bot" id="bot"></nav>
 </div>
@@ -211,25 +234,37 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 /* ---------- coach config (draft, from Clifford's public material) ---------- */
 const LENSES={"clarity":"Clarity","game-plan":"Game Plan","passionate-action":"Passionate Action","unshakable-faith":"Unshakable Faith","extreme-responsibility":"Extreme Responsibility","self-mastery":"Self-Mastery"};
-const FW=[
- {id:"spar",name:"Spar a Hard Conversation",lens:"game-plan",min:12,spar:true,d:"Rehearse it in three rounds with a realistic counterpart. Notes from your corner between rounds."},
- {id:"define-the-win",name:"Define the Win",lens:"clarity",min:8,d:"Get crystal clear on what winning looks like before you plan anything.",q:["What do you want? Say it in one sentence, as if it's already done.","Why does it matter to you, personally? Go one level deeper than the business reason.","How will you know you've won? What can you see, count or point to?","What are you not willing to sacrifice to get there?","On a scale of 1–10, how committed are you? What would make it a 10?"]},
- {id:"one-action-forward",name:"One Action Forward",lens:"passionate-action",min:4,d:"Skip the big scary move. Find the one action that actually gets you moving today.",q:["What's the big move that's freaking you out right now?","What's the smallest version of it you could do today?","What's the one action that will actually move you forward? When will you do it?"]},
- {id:"game-plan",name:"Build the Game Plan",lens:"game-plan",min:10,d:"Turn the goal into rounds: the first move, the likely obstacles, and your counters.",q:["Which goal are we planning for, and by when?","What are the three biggest moves that get you there?","What's most likely to knock you off course?","What's your counter when that happens?","What's the first move you'll make in the next 48 hours?"]},
- {id:"pressure-into-power",name:"Pressure into Power",lens:"self-mastery",min:5,d:"A short reset between rounds: name the pressure, find your footing, choose your response.",q:["What's the pressure right now? Name it plainly.","What's in your control here, and what isn't?","How do you want to show up in the next hour?","What's one move that turns this pressure into fuel?"]},
- {id:"extreme-responsibility",name:"Extreme Responsibility Audit",lens:"extreme-responsibility",min:8,d:"Own your part fully, without blame, and find the move that's yours to make.",q:["What happened? Just the facts.","What story are you telling yourself about it?","What part of this is yours to own, even if it's small?","If nothing about the other person changed, what would you do differently?","What will you do, and by when?"]},
- {id:"evidence-file",name:"Unshakable Faith: Evidence File",lens:"unshakable-faith",min:6,d:"Build the case for yourself from what you've already done.",q:["What's the doubt? Write it the way it sounds in your head.","What hard thing have you already done that proves you can handle this?","Who believes in you, and what would they say right now?","What's the next small action that would prove the doubt wrong?"]},
- {id:"mind-heart-skill",name:"Mind · Heart · Skill Check",lens:"self-mastery",min:6,d:"Performance comes from alignment. Check each one and find where you're out of line.",q:["Mind: what story are you telling yourself about this right now?","Heart: what do you actually care about here? Is it driving you or pulling against you?","Skill: what skill or capability is this situation asking of you?","Which of the three is out of line, and what would bring it back?"]},
- {id:"weekly-film-review",name:"Weekly Film Review",lens:"self-mastery",min:10,d:"Like reviewing fight tape: what worked, what didn't, what you'll change next round.",q:["What was your biggest win this week?","Where did you leave points on the table?","Which moves did you make, and which did you avoid?","What will you change next week?","What do you want to bring to the live session?"]},
-];
-const CHECKIN=()=>{const h=new Date().getHours();return h<14?{id:"morning",label:"Morning check-in",q:"What's the one move that would make today a win?",ph:"Today, I'll…"}:{id:"evening",label:"Evening check-in",q:"How did today go? What did you learn?",ph:"Today…"}};
+const FW=[{"id": "spar", "name": "Spar a Hard Conversation", "lens": "game-plan", "min": 12, "d": "Rehearse it in three rounds with a realistic counterpart. Notes from your corner between rounds.", "q": [], "output": "rehearsal", "outputLabel": "Your opening line, the pushback to expect, and a move", "spar": true}, {"id": "define-the-win", "name": "Define the Win", "lens": "clarity", "min": 8, "d": "Get crystal clear on what winning actually looks like, before you plan anything.", "q": ["What do you want? Say it in one sentence, as if it's already done.", "Why does it matter to you, personally? Go one level deeper than the business reason.", "How will you know you've won? What can you see, count or point to?", "What are you not willing to sacrifice to get there?", "On a scale of 1–10, how committed are you? What would make it a 10?"], "output": "goal", "outputLabel": "A goal with a clear finish line, ready to track", "ex": {"answers": ["$24M ARR in 18 months, and I'm still home for dinner most nights.", "The early team bet their careers on this. I want them to get the outcome they were promised.", "$24M ARR on the dashboard, gross margin above 75%, and four dinners a week.", "My evenings with my kids. My health.", "8. A 10 would be a plan that doesn't depend on me working nights."], "summary": "You defined the win as $24M ARR in 18 months without giving up your evenings, driven by what you owe the early team.", "insight": "Your commitment is capped by a plan that depends on you working nights. Is the real constraint the team around you?", "move": "Turn this into a goal, then list the three decisions only you can make this month, by Friday."}}, {"id": "game-plan", "name": "Build the Game Plan", "lens": "game-plan", "min": 10, "d": "Turn the goal into rounds: the first move, the likely obstacles, and your counters.", "q": ["Which goal are we planning for, and by when?", "What are the three biggest moves that get you there?", "What's most likely to knock you off course?", "What's your counter when that happens?", "What's the first move you'll make in the next 48 hours?"], "output": "milestones", "outputLabel": "Milestones added to your goal", "itemsAre": "the 3 to 5 milestones (short, concrete, in order) that get them to the goal", "ex": {"answers": ["Double ARR to $24M in 18 months.", "Land 6 enterprise deals, launch self-serve, cut churn below 1%.", "Hiring before the operating system is fixed, and me becoming the bottleneck.", "Hiring triggers tied to cycle time, and a VP Eng so I'm not in every decision.", "Send the board the one-page operating plan with the triggers."], "summary": "Your plan runs through three moves (enterprise deals, self-serve, churn), with your own bandwidth as the biggest risk.", "insight": "Two of your three counters are about removing yourself from decisions. That might be the real game plan.", "move": "Send the board the operating plan by Thursday.", "items": ["Board approves one-quarter operating plan", "Hire a VP of Engineering", "Close 6 enterprise deals", "Launch the self-serve tier", "Churn below 1% monthly"]}}, {"id": "pressure-into-power", "name": "Pressure into Power", "lens": "self-mastery", "min": 5, "d": "A short reset between rounds: name the pressure, find your footing, choose your response.", "q": ["What's the pressure right now? Name it plainly.", "What's in your control here, and what isn't?", "How do you want to show up in the next hour?", "What's one move that turns this pressure into fuel?"], "output": "reset", "outputLabel": "A reset: how you'll show up in the next hour", "ex": {"answers": ["Board call in 20 minutes and Richard is going to push on hiring again.", "In control: my position, my numbers, my tone. Not: what Richard thinks.", "Calm, clear, and not defensive. Short answers.", "Open with the operating numbers before he can frame it."], "summary": "The pressure is the board call; you've separated what you control from what you don't.", "insight": "You said 'not defensive'. What's the first sign you're getting defensive, and what will you do when you notice it?", "move": "Open the call with the cycle-time numbers, in your first two minutes."}}, {"id": "extreme-responsibility", "name": "Extreme Responsibility Audit", "lens": "extreme-responsibility", "min": 8, "d": "Own your part fully, without blame, and find the move that's yours to make.", "q": ["What happened? Just the facts.", "What story are you telling yourself about it?", "What part of this is yours to own, even if it's small?", "If nothing about the other person changed, what would you do differently?", "What will you do, and by when?"], "output": "ownership", "outputLabel": "An ownership statement and your move", "ex": {"answers": ["Two of my execs heard about the CTO decision before Daniel did.", "That I had to check with them first, so it's fine.", "I chose the order. I could have gone to Daniel first.", "I'd tell him myself, first, even before I had every detail figured out.", "Tell Daniel this week and own the order in the first two minutes."], "summary": "You've stopped calling the order 'necessary' and named it as a choice you made.", "insight": "Is the discomfort about the decision itself, or about admitting the order to Daniel?", "move": "Tell Daniel this week, and say 'you should have heard it from me first' early."}}, {"id": "evidence-file", "name": "Unshakable Faith: Evidence File", "lens": "unshakable-faith", "min": 6, "d": "Build the case for yourself from what you've already done.", "q": ["What's the doubt? Write it the way it sounds in your head.", "What hard thing have you already done that proves you can handle this?", "Who believes in you, and what would they say right now?", "What's the next small action that would prove the doubt wrong?"], "output": "evidence", "outputLabel": "Your Evidence File, saved to reread when doubt hits", "itemsAre": "3 to 5 pieces of concrete evidence from their own answers that they can handle this", "ex": {"answers": ["I'm not the right CEO for the next stage.", "Grew the company from 0 to $12M. Held the line with the board last month.", "Priya. She'd say I always figure it out, just later than I should.", "Send the operating plan this week."], "summary": "Your doubt is about scale; your record says you've handled every stage so far.", "insight": "The doubt shows up loudest right before a hard conversation. Is it about being the CEO, or about this conversation?", "move": "Send the operating plan by Thursday.", "items": ["Grew the company from zero to $12M", "Held my position with the board on hiring", "Priya: 'You always figure it out'", "Closed three enterprise deals this year"]}}, {"id": "one-action-forward", "name": "One Action Forward", "lens": "passionate-action", "min": 4, "d": "Skip the big scary move. Find the one action that actually gets you moving today.", "q": ["What's the big move that's freaking you out right now?", "What's the smallest version of it you could do today?", "What's the one action that will actually move you forward? When will you do it?"], "output": "move-today", "outputLabel": "One move for today, on your list", "ex": {"answers": ["Telling Daniel we're hiring a VP of Engineering.", "Send him a calendar invite for this week.", "Send the invite before my 10am call, titled 'Engineering, next 12 months'."], "summary": "The big move is the conversation; the action that gets it moving is just the invite.", "insight": "You don't have to be ready for the conversation to send the invite. Which part are you actually avoiding?", "move": "Send Daniel the invite before 10am today."}}, {"id": "mind-heart-skill", "name": "Mind · Heart · Skill Check", "lens": "self-mastery", "min": 6, "d": "Performance comes from alignment. Check each one and find where you're out of line.", "q": ["Mind: what story are you telling yourself about this right now?", "Heart: what do you actually care about here? Is it driving you or pulling against you?", "Skill: what skill or capability is this situation asking of you?", "Which of the three is out of line, and what would bring it back?"], "output": "alignment", "outputLabel": "An alignment snapshot: Mind, Heart, Skill", "itemsAre": "exactly three short lines, starting with Mind:, Heart:, Skill:, each saying where that one stands", "ex": {"answers": ["That if I tell Daniel, I'll lose him.", "The early team, and Daniel. It's pulling against me.", "Delivering hard news clearly and kindly.", "Heart. I care so much about the relationship I'm avoiding the conversation that protects it."], "summary": "Your skill isn't the gap; your heart is pulling against the move.", "insight": "What if caring about Daniel is the reason to have the conversation, not the reason to delay it?", "move": "Write the first two sentences you'll say to Daniel, tonight.", "items": ["Mind: telling yourself the conversation ends the relationship", "Heart: care for Daniel is pulling against the move", "Skill: you can deliver hard news; you've done it"]}}, {"id": "weekly-film-review", "name": "Weekly Film Review", "lens": "self-mastery", "min": 10, "d": "Like reviewing fight tape: what worked, what didn't, and what you'll change next round.", "q": ["What was your biggest win this week?", "Where did you leave points on the table?", "Which moves did you make, and which did you avoid?", "What will you change next week?", "What do you want to bring to the live session?"], "output": "review", "outputLabel": "Your week on tape, feeding your log and Walk-in Brief", "ex": {"answers": ["Board accepted the operating plan.", "Avoided Daniel again.", "Made the board move. Avoided the CTO one.", "Book hard conversations within 24 hours of deciding.", "How to stop over-preparing."], "summary": "Your biggest win was holding your position with the board; the point you left on the table was the Daniel conversation.", "insight": "You act fast when the stakes are business, and slow when they're personal.", "move": "Book the Daniel conversation within 24 hours."}}];
+const OFFERS=[{"id": "training-room", "kind": "membership", "name": "Join The Training Room", "line": "Train your real decisions and conversations live, every week, with Clifford and other founders and CEOs.", "detail": "60 minutes weekly · $12,000 for 12 months", "cta": "Book a conversation", "url": "https://calendly.com/cliffordstarks/30min"}, {"id": "course", "kind": "course", "name": "The Fighter's Formula course", "line": "Six steps to master your mind, heart and skills, and turn pressure into power. Go deeper on each phase.", "detail": "6 sections · 12 lessons · $299", "cta": "See the course", "url": "https://thegreatdiscovery.com/courses/the-fighters-formula-winning-the-game-of-life"}, {"id": "book", "kind": "book", "name": "The Fighter's Formula, Elite Edition", "line": "The book behind the method: the six phases, mindset tools and real stories.", "detail": "Kindle and paperback", "cta": "Get the book", "url": "https://www.amazon.ca/Fighters-Formula-Winning-Life-Elite-ebook/dp/B0FF8FFBN6"}, {"id": "podcast", "kind": "podcast", "name": "A Fighter's Journey to Success", "line": "Clifford's podcast. Free.", "detail": "Spotify", "cta": "Listen", "url": "https://open.spotify.com/show/0T1DZxgfYEy5maMntUd6jS"}];
+const CK={morning:{id:"morning",label:"Morning check-in",q:"What's the one move that would make today a win?",ph:"Today, I'll…"},evening:{id:"evening",label:"Evening check-in",q:"How did today go? What did you learn?",ph:"Today…"},weekly:{id:"weekly",label:"Weekly check-in",q:"Looking back at the week: what moved, and what will you change next week?",ph:"This week…"}};
+const hm=t=>{const[a,b]=(t||"0:0").split(":").map(Number);return a*60+b};
+const t12=t=>{const d=new Date();d.setHours(...(t||"0:0").split(":").map(Number),0,0);return d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
+function dueCheckin(){const r=S.rem;if(!r?.on)return null;const n=new Date(),now=n.getHours()*60+n.getMinutes(),done=k=>S.checkins.some(c=>c.kind===k&&(k==="weekly"?wk(new Date(c.t))===wk():dk(c.t)===day()));
+ const sn=k=>(S.snooze?.[k]||0)>Date.now();let c=null;
+ if(n.getDay()===0&&now>=hm(r.ev)&&!done("weekly"))c=CK.weekly;else if(now>=hm(r.ev)&&!done("evening"))c=CK.evening;else if(now>=hm(r.m)&&n.getHours()<12&&!done("morning"))c=CK.morning;
+ return c&&!sn(c.id)?{...c,at:c.id==="morning"?r.m:r.ev}:null}
+function nextCheckin(){const r=S.rem;if(!r?.on)return null;const n=new Date(),now=n.getHours()*60+n.getMinutes();return now<hm(r.m)?`Morning check-in at ${t12(r.m)}`:now<hm(r.ev)?`Evening check-in at ${t12(r.ev)}`:`Morning check-in tomorrow at ${t12(r.m)}`}
+/* goal tracking: progress is computed from real numbers, never guessed */
+const trk=g=>g.track||(g.num?"number":g.habit?"habit":g.ms?.length?"milestones":"manual");
+const hCount=(g,w=wk())=>(g.habit?.logs||[]).filter(t=>wk(new Date(t))===w).length;
+function prog(g){if(g.status==="achieved")return 100;const t=trk(g);
+ if(t==="number"){const{start,target,cur}=g.num,span=target-start;return span?Math.max(0,Math.min(100,Math.round((cur-start)/span*100))):0}
+ if(t==="habit")return Math.min(100,Math.round(hCount(g)/g.habit.per*100));
+ if(t==="milestones")return g.ms.length?Math.round(g.ms.filter(m=>m[1]).length/g.ms.length*100):0;return g.p||0}
+const fnum=n=>(+n).toLocaleString(undefined,{maximumFractionDigits:2});
+function stat(g){const t=trk(g);if(g.status==="achieved")return "Achieved";
+ if(t==="number")return `${fnum(g.num.cur)} of ${fnum(g.num.target)} ${g.num.unit}`;
+ if(t==="habit")return `${hCount(g)} of ${g.habit.per} ${g.habit.label} this week`;
+ if(t==="milestones")return `${g.ms.filter(m=>m[1]).length} of ${g.ms.length} milestones`;return `${g.p||0}%`}
 
 /* ---------- demo seed: Marcus Bell (fictional) ---------- */
 function seed(){
+ const HL=[];[[5,2],[4,3],[3,4],[2,3],[1,3]].forEach(([w,n])=>{for(let i=0;i<n;i++){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)-7*w+i);d.setHours(19,30,0,0);HL.push(d.toISOString())}});
+ {const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));d.setHours(19,30,0,0);if(d<=new Date())HL.push(d.toISOString())}
  const G=[
-  {id:"g1",title:"Double ARR to $24M in 18 months",why:"Prove this can be a category leader, and give the early team the outcome they bet on.",measure:"$24M ARR, gross margin above 75%",target:day(480),p:35,pin:true,status:"active",ms:[["Board approves one-quarter operating plan",1],["Close 3 enterprise deals",1],["Hire a VP of Engineering",0],["Launch the self-serve tier",0]]},
-  {id:"g2",title:"A leadership team that runs without me",why:"If everything routes through me, we cap out at my bandwidth.",measure:"A full week off without being called",target:day(270),p:25,pin:true,status:"active",ms:[["Have the CTO conversation",0],["Weekly exec meeting without me running it",0]]},
-  {id:"g3",title:"Home for dinner four nights a week",why:"My kids are 9 and 12. I don't get these years back.",measure:"Four dinners a week, three weeks in a row",target:day(30),p:60,pin:true,status:"active",ms:[["Block 5:30–8pm on weekdays",1],["Standard reply for evening call requests",0]]},
+  {id:"g1",track:"number",num:{start:12,target:24,cur:16.2,unit:"$M ARR"},title:"Double ARR to $24M in 18 months",why:"Prove this can be a category leader, and give the early team the outcome they bet on.",measure:"$24M ARR, gross margin above 75%",target:day(480),p:35,pin:true,status:"active",ms:[["Board approves one-quarter operating plan",1],["Close 3 enterprise deals",1],["Hire a VP of Engineering",0],["Launch the self-serve tier",0]]},
+  {id:"g2",track:"milestones",title:"A leadership team that runs without me",why:"If everything routes through me, we cap out at my bandwidth.",measure:"A full week off without being called",target:day(270),p:25,pin:true,status:"active",ms:[["Decide on the VP of Engineering",1],["Have the CTO conversation",0],["Weekly exec meeting without me running it",0],["A full week off without being called",0]]},
+  {id:"g3",track:"habit",habit:{per:4,label:"dinners at home",logs:HL},title:"Home for dinner four nights a week",why:"My kids are 9 and 12. I don't get these years back.",measure:"Four dinners a week, three weeks in a row",target:day(30),p:60,pin:true,status:"active",ms:[["Block 5:30–8pm on weekdays",1],["Standard reply for evening call requests",0]]},
  ];
  const E=[
   {id:"co",t:ago(14,21),goal:"g2",title:"The co-founder conversation",summary:"You believe engineering needs a different leader at sixty people, but you've been avoiding telling Daniel, your co-founder and CTO, for six weeks.",stakes:"The company's ability to scale, Daniel's future here, and a friendship that has carried the business since day one.",stuck:"You've talked it through with two other executives, but not with the one person it affects most.",q:"Could protecting the relationship in the short term be making the conversation harder for both of you?",lens:["clarity","extreme-responsibility"],move:"Book 45 minutes alone with Daniel this week.",text:"I keep coming back to the same conversation. I know what I need to say, but every time I think about scheduling it, I find something else to work on. That's probably not a coincidence."},
@@ -238,7 +273,7 @@ function seed(){
  ];
  const ck=(n,h,kind,q,a,goal)=>({id:uid(),t:ago(n,h),kind,q,a,goal});
  const C=[ck(6,7,"morning","What's the one move that would make today a win?","Block my evenings in the calendar before anyone else books them."),ck(5,21,"evening","How did today go? What did you learn?","Kept preparing for the Daniel conversation instead of booking it."),ck(3,21,"evening","How did today go? What did you learn?","Said it to the board. Richard pushed back, but I held it. Triggers made the difference."),ck(2,21,"evening","How did today go? What did you learn?","Rehearsed it in Spar. The hedging is the problem. Still haven't booked it."),ck(1,7,"morning","What's the one move that would make today a win?","Book 45 minutes with Daniel. Today, not tomorrow."),ck(1,21,"evening","How did today go? What did you learn?","Didn't book it. Took a 7:30 investor call instead. Pattern.")];
- const U=[{t:ago(9,17),goal:"g1",p:30,note:"Third enterprise deal signed."},{t:ago(3,16),goal:"g1",p:35,note:"Board agreed to the operating plan."},{t:ago(6,21),goal:"g3",p:45,note:"Blocked evenings. Three dinners."},{t:ago(1,21),goal:"g3",p:60,note:"Three nights again. One call slipped."},{t:ago(2,20),goal:"g2",p:25,note:"Rehearsed the Daniel conversation."}];
+ const U=[{t:ago(9,17),goal:"g1",x:"$15.1M ARR",note:"Third enterprise deal signed."},{t:ago(3,16),goal:"g1",x:"$16.2M ARR",note:"Board agreed to the operating plan."},{t:ago(10,18),goal:"g2",x:"Milestone: Decide on the VP of Engineering"}];
  const lw=(()=>{const d=new Date();d.setDate(d.getDate()-7);return wk(d)})();
  const L={[`day:${day(-1)}`]:{summary:"You set one move for the day, booking time with Daniel, and didn't make it. An evening investor call took the slot you'd protected for dinner, and you named it as a pattern yourself.",wins:["Honest about the miss"],themes:["Delaying the CTO conversation","Saying yes to evening calls"],next:"Book the Daniel conversation before 10am, before anything else gets on the calendar."},
   [`week:${lw}`]:{summary:"A week of clearer positions. You held the line with the board on efficiency before headcount, closed a third enterprise deal, and got home for three dinners. The CTO conversation is still the open loop.",wins:["Board accepted the operating plan with hiring triggers","Third enterprise deal closed","Three family dinners"],themes:["Clarity on paper makes hard conversations easier","Over-preparing instead of acting"],next:"Have the Daniel conversation, in person, before the next session."}};
@@ -247,14 +282,14 @@ function seed(){
   {n:2,x:[["c","So after six years, you're telling me I'm not good enough to run the team I built?"],["m","No. I've decided we need a VP of Engineering who has run a team this size. That's about the role, not what you built."],["c","It doesn't feel like it's not about me. Who else knows?"],["m","I talked it through with Priya and Sam. I wanted to be sure before I came to you."]],notes:{l:"\"I've decided\" owned the call. Separating the role from what he built was right.",k:"Others knowing first will land as a betrayal unless you own it.",t:"Own the order: \"You should have heard this from me first. That's on me.\""}},
   {n:3,x:[["c","So what am I supposed to do? Report to some new hire?"],["m","You built the engineering culture this company runs on. I want you as CTO, owning architecture, and I want us to design that role together this month."],["c","I need time to think. But… I appreciate you telling me straight."],["m","Take the time. Can we sit down again Thursday?"]],notes:{l:"Leading with what he built, then a concrete role and a timeline. He softened.",k:"You still haven't owned that Priya and Sam heard first.",t:"In the real conversation, say it in the first two minutes, before he asks."}}],
   review:{open:"Daniel, I've made a decision about engineering and I wanted you to hear it from me directly: we're hiring a VP of Engineering.",hold:"This is about what the role needs at sixty people, not about what Daniel built.",expect:"Expect him to hear it as being pushed out, and to ask who else knew.",say:"\"You built the culture this company runs on. I want you as CTO owning architecture. And I talked to Priya and Sam first. You should have heard it from me. That's on me.\"",avoid:"Hedging words like \"maybe\" and \"I sort of feel\".",move:"Book 45 minutes with Daniel this week and open with the line above.",protect:"Six years of trust with Daniel, and the early team watching how this is handled."}};
- return {name:"Marcus",goals:G,entries:E,checkins:C,ups:U,logs:L,spars:[spar],
+ return {name:"Marcus",rem:{on:true,m:"07:30",ev:"20:30"},snooze:{},goals:G,entries:E,checkins:C,ups:U,logs:L,spars:[spar],
   runs:[{id:uid(),fw:"weekly-film-review",t:ago(7,19),answers:["Board accepted the plan.","Avoided Daniel again.","Made the board move. Avoided the CTO one.","Book hard conversations within 24 hours of deciding.","How to stop over-preparing."],out:{summary:"Your biggest win was holding your position with the board; the point you left on the table was the Daniel conversation.",insight:"You act fast when the stakes are business, and slow when they're personal. Does that match what you said matters most?",move:"Book the Daniel conversation within 24 hours."}}],
   moves:[{id:"m1",d:"Book 45 minutes with Daniel and open with the decision",due:day(-1),status:"open",sit:"co"},{id:"m2",d:"Tell the board I want one quarter on efficiency, with hiring triggers",due:day(-3),status:"completed",rb:"Said it. Richard pushed back but agreed to revisit in 90 days."},{id:"m3",d:"Write the one-page operating plan for the board",due:day(4),status:"open",sit:"bd"}],
   card:[["What matters most","Family dinners"],["What matters most","My health"],["What matters most","Keeping the early team"],["Pattern","You tend to delay hard conversations by over-preparing for them."],["Strength","When you're specific about what you need, people respond well."]],
   props:[{id:"p1",cat:"Pattern",c:"You may say yes fastest to the people you're trying to impress.",ev:"Took a 7:30 investor call because I didn't want to look difficult."}],
   brief:{coach:"Where I am\n- The CTO conversation is still the big one. I've decided we need a VP Engineering; I haven't told Daniel.\n- Board accepted one quarter on efficiency, with hiring triggers.\n\nMoves I made\n- Held my position with the board.\n- Rehearsed the Daniel conversation in Spar.\n\nMoves I didn't make\n- Haven't booked time with Daniel.\n\nPattern I'm noticing\n- I over-prepare for hard conversations instead of having them.\n\nWhat I want from you\n- Help me set the date and hold me to it.",room:"I've made a leadership decision that affects my co-founder, and I've been sitting on it for six weeks. I've rehearsed the opening. What I want to train today is how to own the fact that two other people heard first."}};
 }
-const KEY="tr.sandbox.v2";
+const KEY="tr.sandbox.v3";
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(_){}
 if(!S||!S.goals)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
@@ -278,59 +313,72 @@ async function askJSON(task,data){
  try{return await samp.json(`${CORE}\n\nTASK:\n${task}\n\nDATA:\n${data}\n\nReturn ONLY a JSON object in the exact shape described.`,{modelTier:"default"})}
  catch(er){throw new Error(er?.code==="not_granted"?"AI wasn't allowed for this page. You can still browse the demo.":er?.code==="rate_limited"?"Too many requests. Wait a moment and try again.":"Your corner couldn't complete that. Your words are saved.")}
 }
-const memo=()=>`Name: ${S.name}. Goals: ${S.goals.filter(g=>g.status==="active").map(g=>`${g.id}=${g.title} (${g.p}%)`).join("; ")}. ${S.card.map(c=>c.join(": ")).join(". ")}`;
+const memo=()=>`Name: ${S.name}. Goals: ${S.goals.filter(g=>g.status==="active").map(g=>`${g.id}=${g.title} (${stat(g)})`).join("; ")}. ${S.card.map(c=>c.join(": ")).join(". ")}`;
 
-let V2={on:false,target:null,base:"",live:"",rec:null};
+let V2={on:false,target:null,base:"",live:"",rec:null,stopping:false,t0:0};let tick=null;
 function startVoice(target){
  const el=()=>document.getElementById(target);
- V2={on:true,target,base:(el()?.value||"").trim(),live:"",rec:null};
- const apply=()=>{const x=el();if(x)x.value=(V2.base+" "+V2.live).trim();syncDraft(target)};
+ V2={on:true,target,base:target==="cap"?"":(el()?.value||"").trim(),live:"",rec:null,stopping:false,t0:Date.now()};
+ const apply=()=>{const t=(V2.base+" "+V2.live).trim();if(target==="cap"){V.draft=t;const x=el();if(x){x.innerHTML=t?e(t):'<span class="muted">Listening… start talking.</span>';x.scrollTop=x.scrollHeight}return}const x=el();if(x)x.value=t;syncDraft(target)};
+ clearInterval(tick);tick=setInterval(()=>{const x=document.getElementById("tmr");if(!V2.on){clearInterval(tick);return}if(x){const s=Math.floor((Date.now()-V2.t0)/1000);x.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}},500);
  if(dict){
   dict.onPartial(({text})=>{V2.live=text;apply()});
   dict.onFinal(({text})=>{V2.base=(V2.base+" "+text).trim();V2.live="";apply()});
-  dict.onState(({state})=>{if(state!=="listening"&&V2.on){V2.on=false;render()}});
+  dict.onState(({state})=>{if(state!=="listening"&&V2.on&&!V2.stopping){V2.on=false;if(V.stage!=="listening")render()}});
   dict.start().catch(er=>{V2.on=false;V.err=er?.code==="not_granted"?"Microphone wasn't allowed. You can type instead.":"Dictation couldn't start here. Try Chrome or the Claude desktop app, or type instead.";render()});
  }else if(SR){
   const r=new SR();r.continuous=true;r.interimResults=true;r.lang="en-US";V2.rec=r;
   r.onresult=ev=>{let live="";for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)V2.base=(V2.base+" "+x[0].transcript).trim();else live+=x[0].transcript}V2.live=live;apply()};
   r.onerror=ev=>{V.err=ev.error==="not-allowed"?"Microphone access was blocked. Allow it in your browser, or type instead.":"Dictation stopped. You can type instead."};
-  r.onend=()=>{V2.on=false;V2.live="";render()};
+  r.onend=()=>{if(V2.on&&!V2.stopping){try{r.start();return}catch(_){}}if(V2.live){V2.base=(V2.base+" "+V2.live).trim();V2.live="";apply()}V2.on=false;if(V.stage!=="listening")render()};
   try{r.start()}catch(_){V2.on=false;V.err="Dictation couldn't start. Type instead."}
  }
  render();
 }
-function stopVoice(){if(dict)dict.stop().catch(()=>{});else V2.rec?.stop();}
+function stopVoice(){V2.stopping=true;const p=dict?dict.stop().catch(()=>{}):(V2.rec?.stop(),Promise.resolve());return p.then(()=>new Promise(r=>setTimeout(r,450))).then(()=>{V2.on=false})}
 function syncDraft(t){const x=document.getElementById(t);if(!x)return;if(t==="cap")V.draft=x.value;else if(t==="ans")V.answer=x.value;else if(t==="ci")V.ci=x.value}
 const micBtn=t=>voiceOK()?`<button class="btn ${V2.on&&V2.target===t?"line":"ghost"}" data-act="voice" data-t="${t}" style="${V2.on&&V2.target===t?"color:var(--gold);border-color:var(--gold)":""}">${V2.on&&V2.target===t?"■ Stop":"🎙 Speak"}</button>`:"";
 
 /* ---------- state ---------- */
 let V={tab:"today",id:null,busy:null,err:null,draft:"",typing:false,answer:"",ci:"",logTab:"day",briefTab:"coach",stream:"",run:null};
-const go=(tab,extra={})=>{if(V2.on)stopVoice();Object.assign(V,{tab,busy:null,err:null,answer:""},extra);render();scrollTo(0,0)};
+const go=(tab,extra={})=>{if(V2.on)stopVoice();Object.assign(V,{tab,busy:null,err:null,answer:"",stage:null},extra);render();scrollTo(0,0)};
 const think=t=>`<div class="think" role="status"><span class="p"></span><span>${e(t)}</span></div>`;
 const errBox=()=>V.err?`<div class="err" role="alert">${e(V.err)}</div>`:"";
 const gTitle=id=>S.goals.find(g=>g.id===id)?.title||"";
 const barH=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
 
-function today(){
- const due=S.moves.filter(m=>m.status==="open"&&m.due<=day()),pinned=S.goals.filter(g=>g.pin&&g.status==="active");
- const h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
- const ci=CHECKIN(),done=S.checkins.find(c=>dk(c.t)===day()&&c.kind===ci.id);
- const listening=V2.on&&V2.target==="cap";
- return `<div class="rise"><h1 class="sub" style="font-size:30px;margin-bottom:26px">${g}, ${e(S.name)}.</h1>
- <div class="card capture">${V.busy==="synth"?think("Your corner is reviewing… finding what's at stake."):V.typing||listening?`
-  <p class="lbl" style="text-align:left">${listening?"Listening… speak freely":"Your words · edit anything"}</p>
-  <textarea id="cap" rows="6" class="serif" style="font-size:19px;margin-top:12px" placeholder="What's on your mind? Start wherever you are." ${listening?"readonly":""}>${e(V.draft)}</textarea>${errBox()}
-  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-act="cancelCap">Cancel</button><span style="display:flex;gap:8px;flex-wrap:wrap">${micBtn("cap")}<button class="btn gold" data-act="synth" ${listening?"disabled":""}>Summarize</button></span></div>`:`
-  <h2 style="font-size:clamp(38px,5vw,52px)">What's happening?</h2><p class="sub" style="margin:12px 0 0">Talk it out. Your corner is listening.</p>
-  <button class="mic" data-act="talk" aria-label="Talk it out"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+const fmtDue=m=>m.due<day()?`Was due ${rel(m.due)}`:`Due ${rel(m.due)}`;
+const moveRow=m=>`<div class="mv"><button class="circ" data-act="done" data-id="${m.id}" aria-label="Mark done"></button><span style="flex:1"><span style="display:block">${e(m.d)}</span><span class="${m.due<day()?"":"muted"}" style="font-size:12px;${m.due<day()?"color:var(--bad)":""}">${fmtDue(m)}</span></span><button class="muted" data-act="mvMenu" data-id="${m.id}" aria-label="More options" style="padding:4px 8px;font-size:18px">…</button></div>`;
+const offerNudge=(id,text)=>{const o=OFFERS.find(x=>x.id===id);return `<div class="offer"><span class="sub" style="flex:1;min-width:220px">${e(text||o.line)}</span><a href="${o.url}" target="_blank" rel="noopener noreferrer">${e(o.cta)} ↗</a></div>`};
+const goalCard=g=>`<button class="card item" data-act="goal" data-id="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span class="serif" style="font-size:20px">${e(g.title)}</span><b style="color:var(--gold)">${prog(g)}%</b></span>${barH(prog(g))}<span class="sub" style="font-size:13px;display:block;margin-top:8px">${e(stat(g))}</span></button>`;
+function capture(){
+ if(V.busy==="synth")return think("Your corner is reviewing… finding what's at stake.");
+ if(V.stage==="listening")return `<p class="lbl"><span class="dot"></span>Recording · <span id="tmr">0:00</span></p>
+  <button class="rec" data-act="capDone" aria-label="Stop and summarize"><i></i></button><p class="muted" style="font-size:13px;margin:6px 0 0">Tap to stop. Just keep talking; no need to edit yourself.</p>
+  <div class="live" id="cap" aria-live="polite">${V.draft?e(V.draft):'<span class="muted">Listening… start talking.</span>'}</div>${errBox()}
+  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px"><button class="btn ghost" data-act="cancelCap">Cancel</button><button class="btn gold" data-act="capDone">Done · summarize</button></div>`;
+ if(V.stage==="typing")return `<p class="lbl" style="text-align:left">Type it out</p>
+  <textarea id="capT" rows="6" class="serif" style="font-size:19px;margin-top:12px" placeholder="What's on your mind? Start wherever you are.">${e(V.draft)}</textarea>${errBox()}
+  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-act="cancelCap">Cancel</button><button class="btn gold" data-act="synth">Summarize</button></div>`;
+ return `<h2 style="font-size:clamp(38px,5vw,52px)">What's happening?</h2><p class="sub" style="margin:12px 0 0">Tap and talk. You'll see your words as you speak, then your summary.</p>
+  <button class="mic" data-act="talk" aria-label="Start recording"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button class="btn ghost" data-act="type">⌨ Type instead</button>${errBox()}
-  <p class="muted" style="font-size:12px;margin:14px auto 0;max-width:400px">${dict?"Voice uses dictation in this preview. The real app transcribes privately on your Mac.":SR&&!inArtifact?"Voice uses your browser's dictation in this preview. The real app transcribes privately on your Mac.":"Voice needs Chrome or the Claude desktop app in this preview. You can type instead."}</p>`}</div>
- <div class="sh">Check in</div>${done?`<div class="card" style="padding:18px 20px"><div class="k">${e(done.q)}</div><p class="sub" style="margin:6px 0 0">✓ ${e(done.a)}</p></div>`:`<div class="card" style="padding:22px"><div class="lbl">${ci.label}</div><p class="serif" style="font-size:22px;margin:8px 0 14px">${ci.q}</p><textarea id="ci" rows="2" placeholder="${ci.ph}">${e(V.ci)}</textarea><div style="display:flex;justify-content:space-between;margin-top:10px">${micBtn("ci")||"<span></span>"}<button class="btn gold" data-act="checkin" data-k="${ci.id}">Check in</button></div></div>`}
+  <p class="muted" style="font-size:12px;margin:14px auto 0;max-width:400px">${dict?"Voice uses dictation in this preview. The real app transcribes privately on your Mac.":SR&&!inArtifact?"Voice uses your browser's dictation in this preview. The real app transcribes privately on your Mac.":"Voice needs Chrome or the Claude desktop app in this preview. You can type instead."}</p>`;
+}
+function today(){
+ const open=S.moves.filter(m=>m.status==="open").sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3),pinned=S.goals.filter(g=>g.pin&&g.status==="active");
+ const h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+ const ci=dueCheckin(),nx=nextCheckin();
+ return `<div class="rise"><h1 class="sub" style="font-size:30px;margin-bottom:26px">${g}, ${e(S.name)}.</h1>
+ <div class="card capture">${capture()}</div>
+ ${ci?`<div class="sh">Reminder · ${t12(ci.at)}</div><div class="card" style="padding:22px;border-color:var(--gd)"><div class="lbl">${ci.label}</div><p class="serif" style="font-size:22px;margin:8px 0 14px">${ci.q}</p><textarea id="ci" rows="2" placeholder="${ci.ph}">${e(V.ci)}</textarea><div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><span style="display:flex;gap:8px">${micBtn("ci")}<button class="btn ghost" data-act="snooze" data-k="${ci.id}">Later</button></span><button class="btn gold" data-act="checkin" data-k="${ci.id}">Check in</button></div></div>`:""}
  <div class="sh">Your goals <button data-act="tab" data-t="goals">All goals</button></div>
- ${pinned.map(g=>`<button class="card item" data-act="goal" data-id="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span class="serif" style="font-size:20px">${e(g.title)}</span><b style="color:var(--gold)">${g.p}%</b></span>${barH(g.p)}</button>`).join("")||`<button class="card item sub" data-act="newGoal">+ Set your first goal</button>`}
- ${due.length?`<div class="sh">Report back</div>${due.map(m=>`<button class="due" data-act="report" data-id="${m.id}"><span style="flex:1"><b style="font-weight:500">${e(m.d)}</b><br><span class="sub" style="font-size:13px">Due ${rel(m.due)} · Did you make the move?</span></span><span style="color:var(--gold)">→</span></button>`).join("")}`:""}
+ ${pinned.map(goalCard).join("")||`<button class="card item sub" data-act="newGoal">+ Set your first goal</button>`}
+ ${open.length?`<div class="sh">Your moves <button data-act="tab" data-t="moves">All moves</button></div><div class="rows" style="display:block">${open.map(moveRow).join("")}</div><p class="muted" style="font-size:12px;margin:8px 2px 0">Tick it when it's done. Use … if it didn't happen or the plan changed.</p>`:""}
  <div class="sh">Recent <button data-act="tab" data-t="log">Your log</button></div>
- <div class="rows">${S.entries.slice().sort((a,b)=>b.t.localeCompare(a.t)).slice(0,3).map(x=>`<button data-act="entry" data-id="${x.id}"><span style="flex:1"><span style="display:block">${e(x.title)}</span><span class="muted" style="font-size:13px">${e(x.summary.slice(0,90))}…</span></span><span class="muted">→</span></button>`).join("")}</div></div>`;
+ <div class="rows">${S.entries.slice().sort((a,b)=>b.t.localeCompare(a.t)).slice(0,3).map(x=>`<button data-act="entry" data-id="${x.id}"><span style="flex:1"><span style="display:block">${e(x.title)}</span><span class="muted" style="font-size:13px">${e(x.summary.slice(0,90))}…</span></span><span class="muted">→</span></button>`).join("")}</div>
+ ${!ci&&nx?`<p class="muted" style="font-size:12px;margin-top:18px">⏰ ${e(nx)} · <button data-act="tab" data-t="me" style="text-decoration:underline">Change</button></p>`:""}
+ ${offerNudge("training-room","Want Clifford in your corner live, every week? The Training Room is 60 minutes with him and other founders and CEOs.")}</div>`;
 }
 
 function entry(){
@@ -354,29 +402,35 @@ function entry(){
 function goals(){
  const a=S.goals.filter(g=>g.status!=="paused").sort((x,y)=>(y.pin?1:0)-(x.pin?1:0));
  return `<div class="rise"><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><p class="lbl">What you're moving toward</p><h1 style="font-size:44px;margin-top:10px">Goals</h1></div><button class="btn gold" data-act="newGoal">+ New goal</button></div>
- <div style="margin-top:28px">${a.map(g=>`<button class="card item" data-act="goal" data-id="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span class="serif" style="font-size:21px">${g.pin?'<span style="color:var(--gold)">● </span>':""}${e(g.title)}</span><b style="color:var(--gold)">${g.status==="achieved"?"Won":g.p+"%"}</b></span>${barH(g.p)}<span class="muted" style="font-size:12px;display:block;margin-top:8px">${g.ms.filter(m=>m[1]).length} of ${g.ms.length} milestones${g.target?" · Target "+fmt(g.target,{month:"short",day:"numeric",year:"numeric"}):""}</span></button>`).join("")}</div>
+ <p class="sub" style="font-size:14px;margin-top:12px">Every goal is tracked by something real: a number, milestones, or a weekly habit. Progress is calculated, never guessed.</p>
+ <div style="margin-top:22px">${a.map(g=>`<button class="card item" data-act="goal" data-id="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span class="serif" style="font-size:21px">${g.pin?'<span style="color:var(--gold)">● </span>':""}${e(g.title)}</span><b style="color:var(--gold)">${g.status==="achieved"?"Won":prog(g)+"%"}</b></span>${barH(prog(g))}<span class="sub" style="font-size:13px;display:block;margin-top:8px">${e(stat(g))}${g.target?` <span class="muted">· Target ${fmt(g.target,{month:"short",day:"numeric",year:"numeric"})}</span>`:""}</span></button>`).join("")}</div>
  <button class="card item sub" style="margin-top:20px;font-size:14px" data-act="fw" data-id="define-the-win">✦ Not sure what winning looks like yet? Run <span style="color:var(--fg)">Define the Win</span> first.</button></div>`;
 }
+function tracker(g){const t=trk(g);if(g.status!=="active")return "";
+ if(t==="number")return `<div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label class="fl" style="flex:1;min-width:160px;margin:0"><span>Where it stands now (${e(g.num.unit)})</span><input id="nv" type="number" step="any" value="${g.num.cur}"></label><button class="btn gold" data-act="numUp">Update</button></div><p class="muted" style="font-size:12px;margin:8px 0 0">Started at ${fnum(g.num.start)} · target ${fnum(g.num.target)}</p>`;
+ if(t==="habit"){const ws=[5,4,3,2,1,0].map(n=>{const d=new Date();d.setDate(d.getDate()-7*n);return hCount(g,wk(d))}),mx=Math.max(g.habit.per,...ws);
+  return `<div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap"><span style="display:flex;gap:8px;align-items:center"><button class="btn gold" data-act="habitLog">+ Log one</button>${hCount(g)?`<button class="btn ghost" data-act="habitUndo" aria-label="Undo last">−</button>`:""}</span><span style="text-align:right"><span class="k" style="display:block;margin-bottom:6px">Last 6 weeks</span><span class="bars">${ws.map((n,i)=>`<i class="${i===5?"now":""}" style="height:${Math.max(4,n/mx*40)}px" title="${n}"></i>`).join("")}</span></span></div>`}
+ if(t==="milestones")return `<div class="rows">${g.ms.map((m,i)=>`<button data-act="ms" data-i="${i}"><span class="chk ${m[1]?"on":""}">${m[1]?"✓":""}</span><span style="flex:1;${m[1]?"color:var(--mu);text-decoration:line-through":""}">${e(m[0])}</span></button>`).join("")}<div style="padding:6px 10px"><input id="nm" placeholder="Add a milestone and press Enter" style="border:0;background:none"></div></div>`;
+ return `<input id="pr" type="range" min="0" max="100" step="5" value="${g.p||0}" aria-label="Progress"><button class="btn line" data-act="manUp" style="margin-top:10px">Save</button>`}
 function goal(){
  const g=S.goals.find(x=>x.id===V.id);if(!g)return goals();
- const hist=[...S.ups.filter(u=>u.goal===g.id).map(u=>({t:u.t,k:"Progress",x:`${u.p}%${u.note?" · "+u.note:""}`})),...S.entries.filter(x=>x.goal===g.id).map(x=>({t:x.t,k:"Entry",x:x.title,id:x.id})),...S.checkins.filter(c=>c.goal===g.id).map(c=>({t:c.t,k:"Check-in",x:c.a}))].sort((a,b)=>b.t.localeCompare(a.t));
+ const hist=[...S.ups.filter(u=>u.goal===g.id).map(u=>({t:u.t,k:"Progress",x:`${u.x||u.p+"%"}${u.note?" · "+u.note:""}`})),...S.entries.filter(x=>x.goal===g.id).map(x=>({t:x.t,k:"Entry",x:x.title,id:x.id})),...S.checkins.filter(c=>c.goal===g.id).map(c=>({t:c.t,k:"Check-in",x:c.a}))].sort((a,b)=>b.t.localeCompare(a.t)).slice(0,12);
+ const t=trk(g);
  return `<div class="rise"><button class="sub" data-act="tab" data-t="goals">← Goals</button>
  <p style="margin:24px 0 6px">${g.status==="achieved"?'<span class="pill">Achieved</span>':g.pin?'<span class="pill">Pinned to Today</span>':""} ${g.target?`<span class="muted" style="font-size:13px">Target ${fmt(g.target,{month:"long",day:"numeric",year:"numeric"})}</span>`:""}</p>
- <h1 style="font-size:clamp(36px,5vw,48px)">${e(g.title)}</h1>
- <div class="hl" style="margin-top:26px"><div style="display:flex;justify-content:space-between;align-items:end"><span class="lbl">Progress</span><span class="serif" style="font-size:44px;line-height:1;color:var(--gold)">${g.p}%</span></div>${barH(g.p)}</div>
- <div class="g2" style="margin-top:14px">${g.why?`<div class="card" style="padding:18px"><div class="k">Why it matters</div><p style="margin:6px 0 0">${e(g.why)}</p></div>`:""}${g.measure?`<div class="card" style="padding:18px"><div class="k">You'll know you've won when</div><p style="margin:6px 0 0">${e(g.measure)}</p></div>`:""}</div>
- ${g.status==="active"?`<div class="sh">Check in on this goal</div><div class="card" style="padding:22px"><p class="serif" style="font-size:20px;margin:0 0 14px">Where's it at? What moved it, or what's in the way?</p>
-  <div style="display:flex;justify-content:space-between;font-size:13px"><span class="sub">Progress</span><b id="pv" style="color:var(--gold)">${g.p}%</b></div><input id="pr" type="range" min="0" max="100" step="5" value="${g.p}" aria-label="Progress">
-  <textarea id="ans" rows="2" style="margin-top:10px" placeholder="Progress…">${e(V.answer)}</textarea><div style="display:flex;justify-content:space-between;margin-top:10px">${micBtn("ans")||"<span></span>"}<button class="btn gold" data-act="goalCheck">Check in</button></div></div>`:""}
- <div class="sh">Milestones</div><div class="rows">${g.ms.map((m,i)=>`<button data-act="ms" data-i="${i}"><span class="chk ${m[1]?"on":""}">${m[1]?"✓":""}</span><span style="flex:1;${m[1]?"color:var(--mu);text-decoration:line-through":""}">${e(m[0])}</span></button>`).join("")}<div style="padding:6px 10px"><input id="nm" placeholder="Add a milestone and press Enter" style="border:0;background:none"></div></div>
- <div class="sh">Go deeper</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" data-act="fw" data-id="game-plan">Build the Game Plan</button><button class="btn line" data-act="fw" data-id="evidence-file">Evidence File</button></div>
+ <h1 style="font-size:clamp(36px,5vw,48px)">${e(g.title)}</h1>${g.why?`<p class="sub" style="font-size:17px">${e(g.why)}</p>`:""}
+ <div class="hl" style="margin-top:26px;padding:24px"><div class="lbl">${t==="habit"?"This week":t==="number"?"Where it stands":t==="milestones"?"Milestones":"Progress"}</div>
+  <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:8px"><span class="serif" style="font-size:26px;line-height:1.2">${e(stat(g))}</span><span class="serif" style="font-size:40px;line-height:1;color:var(--gold)">${prog(g)}%</span></div>${barH(prog(g))}
+  <div style="border-top:1px solid var(--ln);margin-top:20px;padding-top:18px">${tracker(g)}</div></div>
+ ${g.measure?`<div class="card" style="padding:18px;margin-top:12px"><div class="k">You'll know you've won when</div><p style="margin:6px 0 0">${e(g.measure)}</p></div>`:""}
+ <div class="sh">Go deeper</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" data-act="fw" data-id="game-plan">Build the Game Plan</button><button class="btn line" data-act="fw" data-id="one-action-forward">One Action Forward</button><button class="btn ghost" data-act="fw" data-id="evidence-file">Evidence File</button></div>
  <div class="sh">History</div><div style="border-left:1px solid var(--ln);padding-left:18px">${hist.map(h=>`<div style="margin-bottom:16px"><div class="muted" style="font-size:12px">${fmt(h.t,{weekday:"short",month:"short",day:"numeric"})} · ${h.k}</div>${h.id?`<button data-act="entry" data-id="${h.id}" style="text-align:left">${e(h.x)}</button>`:`<div class="sub">${e(h.x)}</div>`}</div>`).join("")||'<p class="muted">Nothing yet.</p>'}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:36px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="pin">${g.pin?"Unpin":"Pin to Today"}</button>${g.status==="active"?`<button class="btn ghost" data-act="achieve">Mark achieved</button>`:""}</div></div>`;
 }
 
 function log(){
  const isDay=V.logTab==="day";
- const items=[...S.entries.map(x=>({t:x.t,k:"Entry",x:x.title,id:x.id})),...S.checkins.map(c=>({t:c.t,k:"Check-in",x:c.a})),...S.ups.map(u=>({t:u.t,k:"Progress",x:`${gTitle(u.goal)} → ${u.p}%`,g:u.goal})),...S.runs.map(r=>({t:r.t,k:"Framework",x:FW.find(f=>f.id===r.fw)?.name||"Exercise"}))].sort((a,b)=>b.t.localeCompare(a.t));
+ const items=[...S.entries.map(x=>({t:x.t,k:"Entry",x:x.title,id:x.id})),...S.checkins.map(c=>({t:c.t,k:"Check-in",x:c.a})),...S.ups.map(u=>({t:u.t,k:"Progress",x:`${gTitle(u.goal)} → ${u.x||u.p+"%"}`,g:u.goal})),...S.runs.map(r=>({t:r.t,k:"Framework",x:FW.find(f=>f.id===r.fw)?.name||"Exercise"}))].sort((a,b)=>b.t.localeCompare(a.t));
  const groups=new Map();const cur=isDay?day():wk();groups.set(cur,[]);
  for(const it of items){const k=isDay?dk(it.t):wk(new Date(it.t));if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
  const keys=[...groups.keys()].sort((a,b)=>b.localeCompare(a)).slice(0,isDay?10:6);
@@ -390,32 +444,61 @@ function log(){
 }
 
 function fws(){
- return `<div class="rise"><p class="lbl">The Fighter's Formula™</p><h1 style="font-size:44px;margin:10px 0 10px">Do the deep work</h1><p class="sub">Clifford's exercises, one question at a time. Speak or type; your corner reflects it back and helps you choose a move.</p>
- <button class="item" style="margin-top:26px;padding:24px;border:1px solid var(--gd);border-radius:18px;background:linear-gradient(135deg,rgba(233,185,73,.1),transparent)" data-act="fw" data-id="spar"><span class="serif" style="font-size:26px">⚔ Spar a Hard Conversation</span><p class="sub" style="font-size:15px">${FW[0].d}</p><b style="color:var(--gold);font-size:14px">Step in →</b></button>
- <div class="g2">${FW.slice(1).map(f=>`<button class="card item" style="padding:20px;margin:0" data-act="fw" data-id="${f.id}"><span style="display:flex;justify-content:space-between"><span class="pill">${e(LENSES[f.lens])}</span><span class="muted" style="font-size:12px">${f.min} min</span></span><span class="serif" style="display:block;font-size:22px;margin-top:14px">${e(f.name)}</span><p class="sub" style="font-size:14px;margin:6px 0 0">${e(f.d)}</p></button>`).join("")}</div>
- <p class="muted" style="font-size:12px;margin-top:22px">Drafted from Clifford's public material; awaiting his confirmation.</p></div>`;
+ return `<div class="rise"><p class="lbl">The Fighter's Formula™</p><h1 style="font-size:44px;margin:10px 0 10px">Do the deep work</h1><p class="sub">One question at a time. Speak or type. Each one ends with something concrete: a goal, milestones, a move, or proof you can come back to.</p>
+ <div class="card" style="padding:16px 18px;margin-top:18px;font-size:13px"><b>Where these come from.</b> <span class="sub">Built on the six phases Clifford teaches in his book and course: Clarity, Game Plan, Passionate Action, Unshakable Faith, Extreme Responsibility and Self-Mastery. The questions are drafted for his review.</span></div>
+ <div class="item" style="margin-top:20px;padding:24px;border:1px solid var(--gd);border-radius:18px;background:linear-gradient(135deg,rgba(233,185,73,.1),transparent)"><button data-act="fw" data-id="spar" style="text-align:left;width:100%"><span class="serif" style="font-size:26px">⚔ Spar a Hard Conversation</span><p class="sub" style="font-size:15px">${FW[0].d}</p></button><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px"><span class="sub">You walk away with: <span style="color:var(--fg)">${e(FW[0].outputLabel)}</span></span><button style="color:var(--gold)" data-act="ex" data-id="spar">See an example</button></div></div>
+ <div class="g2">${FW.slice(1).map(f=>`<div class="card" style="padding:20px;display:flex;flex-direction:column"><button data-act="fw" data-id="${f.id}" style="text-align:left;flex:1"><span style="display:flex;justify-content:space-between"><span class="pill">${e(LENSES[f.lens])}</span><span class="muted" style="font-size:12px">${f.min} min</span></span><span class="serif" style="display:block;font-size:22px;margin-top:14px">${e(f.name)}</span><p class="sub" style="font-size:14px;margin:6px 0 0">${e(f.d)}</p></button><p style="font-size:13px;margin:14px 0 0;border-top:1px solid var(--ln);padding-top:12px"><span class="muted">You walk away with </span>${e(f.outputLabel.charAt(0).toLowerCase()+f.outputLabel.slice(1))}</p><button style="color:var(--gold);font-size:13px;text-align:left;margin-top:6px" data-act="ex" data-id="${f.id}">See an example →</button></div>`).join("")}</div></div>`;
 }
+function exDlg(id){const f=FW.find(x=>x.id===id);
+ if(f.spar)return openDlg(`<h2 style="font-size:26px">Example: Spar a Hard Conversation</h2><p class="sub">Pick a conversation you keep putting off. Say who it's with and what you want. Your corner plays them for three short rounds and gives you notes between each.</p>
+  <div class="cp" style="margin-top:18px"><div class="k">Daniel · Co-founder</div><p style="font-size:18px">So after six years, you're telling me I'm not good enough to run the team I built?</p></div><div class="me"><div class="k">You</div><p>I sort of feel like maybe we need someone with more experience at the top.</p></div>
+  <dl class="notes" style="margin-top:10px"><div class="lbl">Your corner · after round 1</div><dt style="color:var(--ok)">Landed</dt><dd>You didn't pretend it was a routine catch-up.</dd><dt style="color:var(--bad)">Leaked</dt><dd>"I sort of feel like maybe" makes a decision sound like a suggestion.</dd><dt style="color:var(--gold)">Try next</dt><dd>"I've decided we're hiring a VP of Engineering, and I want to talk about what that means for you."</dd></dl>
+  <div class="lbl" style="margin-top:22px">What it turns into</div><div class="hl" style="margin-top:10px;font-size:14px"><p style="margin:0"><b style="color:var(--gold)">Opening line: </b>"Daniel, I've made a decision about engineering and I wanted you to hear it from me first."</p><p style="margin:8px 0 0"><b style="color:var(--gold)">Expect: </b>He'll hear it as being pushed out, and ask who else knew.</p><p style="margin:8px 0 0"><b style="color:var(--gold)">Your move: </b>Book 45 minutes with Daniel this week.</p></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px"><button class="btn ghost" data-act="sparOpen" data-id="sp1">Open the full demo Spar</button><button class="btn gold" data-act="close">Got it</button></div>`);
+ const x=f.ex;openDlg(`<h2 style="font-size:26px">Example: ${e(f.name)}</h2><p class="muted" style="font-size:13px">A worked example from a fictional founder. Your answers can be as short or long as you like.</p>
+  ${f.q.map((q,i)=>`<div style="border-left:1px solid var(--ln);padding-left:14px;margin-top:14px"><div class="muted" style="font-size:13px">${e(q)}</div><div>${e(x.answers[i]||"")}</div></div>`).join("")}
+  <div class="lbl" style="margin-top:24px">What it turns into</div><div class="hl" style="margin-top:10px"><p class="serif" style="font-size:18px;margin:0;line-height:1.35">${e(x.summary)}</p><p class="sub" style="font-style:italic;font-size:14px;margin:10px 0 0">${e(x.insight)}</p>${x.items?`<ul style="font-size:14px;margin:12px 0 0;padding-left:18px">${x.items.map(i=>`<li>${e(i)}</li>`).join("")}</ul>`:""}<p style="font-size:14px;margin:12px 0 0;border-top:1px solid var(--ln);padding-top:10px"><b style="color:var(--gold)">Your move: </b>${e(x.move)}</p></div>
+  <p class="sub" style="font-size:13px">You walk away with: <span style="color:var(--fg)">${e(f.outputLabel)}</span>.</p>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn ghost" data-act="close">Close</button><button class="btn gold" data-act="fw" data-id="${f.id}">Start it</button></div>`)}
+function takeaway(f,r){const o=r.out,it=o.items||[],act=S.goals.filter(g=>g.status==="active");
+ const list=it.length?`<ul style="margin:10px 0 0;padding-left:18px">${it.map(i=>`<li>${e(i)}</li>`).join("")}</ul>`:"";
+ const lock=(label="Lock it in",days)=>`<button class="btn gold" data-act="commitText" data-text="${e(o.move)}" ${days!=null?`data-days="${days}"`:""}>${label}</button>`;
+ let body="";
+ switch(f.output){
+  case "goal":body=`<p class="sub">Your answers already describe a goal. Set it up and choose how you'll track it.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" data-act="goalFromRun">Turn this into a goal</button>${lock("Lock in the move")}</div>`;break;
+  case "milestones":body=`${list}${r.applied?`<p style="color:var(--ok);margin-top:14px">✓ Added to ${e(gTitle(r.applied))}</p>`:it.length?`<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><select id="tg" style="flex:1;min-width:200px">${act.map(g=>`<option value="${g.id}" ${g.id===r.goal?"selected":""}>${e(g.title)}</option>`).join("")}<option value="new">+ New goal from these</option></select><button class="btn gold" data-act="applyMs">Add to goal</button></div>`:""}`;break;
+  case "evidence":body=`${list}${r.applied?`<p style="color:var(--ok);margin-top:14px">✓ Saved to your Corner Card. It's there next time doubt shows up.</p>`:it.length?`<button class="btn gold" style="margin-top:14px" data-act="applyEv">Save to my Corner Card</button>`:""}`;break;
+  case "alignment":body=it.length?`<div class="g2" style="margin-top:10px">${it.map(i=>`<div class="card" style="padding:14px;font-size:14px">${e(i)}</div>`).join("")}</div>`:"";break;
+  case "review":body=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" data-act="logWeek">Summarize my week</button><button class="btn line" data-act="tab" data-t="brief">Walk-in Brief</button></div>`;break;
+ }
+ const moveDue=f.output==="move-today"?0:null;
+ return `<div class="card" style="padding:24px;margin-top:12px"><div class="lbl">You walk away with ${e(f.outputLabel.charAt(0).toLowerCase()+f.outputLabel.slice(1))}</div><div style="margin-top:10px">${body}</div>
+  <div style="border-top:1px solid var(--ln);margin-top:18px;padding-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b style="color:var(--gold)">Your move: </b>${e(o.move)}</span>${f.output==="goal"?"":lock(moveDue===0?"Make it today's move":"Lock it in",moveDue)}</div></div>`}
 function fwrun(){
  const r=V.run,f=FW.find(x=>x.id===r.fw),i=r.answers.length,q=f.q[i];
  return `<div class="rise"><button class="sub" data-act="tab" data-t="fws">← Frameworks</button>
  <p style="margin:30px 0 8px"><span class="pill">${e(LENSES[f.lens])}</span></p><h1 style="font-size:clamp(32px,4.5vw,42px)">${e(f.name)}</h1><p class="sub">${e(f.d)}</p>
+ ${i===0&&!r.out?`<p style="font-size:14px;margin:4px 0 0"><span class="muted">You walk away with </span>${e(f.outputLabel.charAt(0).toLowerCase()+f.outputLabel.slice(1))}. <button style="color:var(--gold)" data-act="ex" data-id="${f.id}">See an example</button></p>`:""}
  <div class="prog">${f.q.map((_,j)=>`<span class="${j<i||r.out?"on":j===i?"cur":""}"></span>`).join("")}</div>
  ${r.answers.map((a,j)=>`<div style="border-left:1px solid var(--ln);padding-left:14px;margin-top:16px"><div class="muted" style="font-size:13px">${e(f.q[j])}</div><div class="sub">${e(a)}</div></div>`).join("")}
  ${q&&V.busy!=="fw"?`<div class="rise" style="margin-top:34px"><div class="k">Question ${i+1} of ${f.q.length}</div><h2 style="font-size:clamp(26px,3.6vw,32px);margin-top:10px">${e(q)}</h2>
   <textarea id="ans" rows="4" class="serif" style="font-size:18px;margin-top:20px" placeholder="Speak or type">${e(V.answer)}</textarea><div style="display:flex;justify-content:space-between;margin-top:10px">${micBtn("ans")||"<span></span>"}<button class="btn gold" data-act="fwNext">${i+1===f.q.length?"Finish":"Next"}</button></div></div>`:""}
  ${V.busy==="fw"?think("Your corner is reading your answers…"):""}${errBox()}${!q&&!r.out&&V.busy!=="fw"?`<button class="btn gold" style="margin-top:20px" data-act="fwReflect">Get your corner's reflection</button>`:""}
- ${r.out?`<div class="hl rise" style="margin-top:34px;padding:24px"><div class="lbl">What you worked out</div><p class="serif" style="font-size:20px;line-height:1.35">${e(r.out.summary)}</p><div class="k" style="margin-top:14px">Your corner noticed</div><p class="sub" style="font-style:italic;margin:6px 0 0">${e(r.out.insight)}</p></div>
-  <div class="card" style="padding:24px;margin-top:12px"><h2 style="font-size:28px">Make your move.</h2><p class="sub">${e(r.out.move)}</p><button class="btn gold" data-act="commitText" data-text="${e(r.out.move)}">Lock it in</button> ${f.id==="define-the-win"?`<button class="btn line" data-act="goalFromRun">Turn this into a goal</button>`:""}</div>`:""}</div>`;
+ ${r.out?`<div class="hl rise" style="margin-top:34px;padding:24px"><div class="lbl">What you worked out</div><p class="serif" style="font-size:20px;line-height:1.35">${e(r.out.summary)}</p><div class="k" style="margin-top:14px">Your corner noticed</div><p class="sub" style="font-style:italic;margin:6px 0 0">${e(r.out.insight)}</p></div>${takeaway(f,r)}${offerNudge("course",`Go deeper on ${LENSES[f.lens]} with Clifford's Fighter's Formula course.`)}`:""}</div>`;
 }
 
 function sparSetup(){
  const s=S.entries.find(x=>x.id===V.id);
- if(!s)return `<div class="rise"><button class="sub" data-act="tab" data-t="fws">← Frameworks</button><h1 style="font-size:44px;margin:24px 0 10px">Which conversation?</h1><p class="sub">Pick the situation it's about.</p>${S.entries.map(x=>`<button class="card item" data-act="sparNew" data-id="${x.id}"><span class="serif" style="font-size:20px">${e(x.title)}</span><p class="muted" style="font-size:13px;margin:4px 0 0">${e(x.stuck)}</p></button>`).join("")}</div>`;
+ if(!s)return `<div class="rise"><button class="sub" data-act="tab" data-t="fws">← Frameworks</button><p class="lbl" style="margin-top:24px">Spar</p><h1 style="font-size:44px;margin:10px 0 10px">Rehearse the conversation you keep putting off.</h1>
+ <div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px">${[["1","Say who and what","Who it's with, and what you want from it."],["2","Three short rounds","They push back like a real person. Notes from your corner between rounds."],["3","Walk out with a plan","Your opening line, what to expect, and your move."]].map(([n,t,d])=>`<div class="card" style="padding:16px"><span class="serif" style="color:var(--gd)">${n}</span><div style="font-weight:600;margin-top:6px">${t}</div><p class="sub" style="font-size:13px;margin:4px 0 0">${d}</p></div>`).join("")}</div>
+ <p style="margin:12px 0 0"><button style="color:var(--gold);font-size:14px" data-act="ex" data-id="spar">See an example</button></p>
+ <div class="sh">Start a new one</div><div class="card" style="padding:22px"><label class="fl" style="margin-top:0"><span>Who is it with?</span><input id="pn" placeholder="e.g. Daniel, my co-founder"></label><label class="fl"><span>What's it about?</span><textarea id="pa" rows="2" placeholder="e.g. Telling him we're hiring a VP of Engineering above him"></textarea></label>${errBox()}<button class="btn gold" style="margin-top:16px" data-act="sparStart">Set it up →</button></div>
+ <div class="sh">Or pick something you've already talked through</div>${S.entries.map(x=>`<button class="card item" data-act="sparNew" data-id="${x.id}"><span class="serif" style="font-size:20px">${e(x.title)}</span><p class="muted" style="font-size:13px;margin:4px 0 0">${e(x.stuck)}</p></button>`).join("")}</div>`;
  const old=S.spars.find(x=>x.sit===s.id);
  return `<div class="rise"><button class="sub" data-act="entry" data-id="${s.id}">← ${e(s.title)}</button>
  ${old?`<button class="card item" style="margin-top:20px" data-act="sparOpen" data-id="${old.id}">See your last Spar with ${e(old.name)} →</button>`:""}
  <p class="lbl" style="margin-top:30px">Spar · Setup</p><h1 style="font-size:44px;margin:10px 0 8px">Who are you facing?</h1><p class="sub">Your counterpart pushes back like a real person.</p>
- <div class="g2"><label class="fl"><span>Their name</span><input id="sn"></label><label class="fl"><span>Their role</span><select id="sr">${["Co-founder","Board member","Direct report","Investor","Business partner","Key client","Spouse / partner (work-life)"].map(a=>`<option>${a}</option>`).join("")}</select></label></div>
+ <p class="sub" style="font-size:14px;margin-top:14px"><b style="color:var(--fg)">About:</b> ${e(s.summary)}</p><div class="g2"><label class="fl"><span>Their name</span><input id="sn" value="${e(V.pname||"")}"></label><label class="fl"><span>Their role</span><select id="sr">${["Co-founder","Board member","Direct report","Investor","Business partner","Key client","Spouse / partner (work-life)"].map(a=>`<option>${a}</option>`).join("")}</select></label></div>
  <label class="fl"><span>Their likely position</span><textarea id="ss" rows="2"></textarea></label>
  <label class="fl"><span>What do you want from this conversation?</span><textarea id="so" rows="2"></textarea></label>
  <p class="sub" style="font-size:13px;margin:18px 0 8px">Difficulty</p><div class="chips" style="grid-template-columns:repeat(3,1fr)" id="sd">${["Moderate","Challenging","High pressure"].map((d,i)=>`<button data-act="diff" data-d="${d}" class="${i===1?"on":""}">${d}</button>`).join("")}</div>
@@ -434,17 +517,35 @@ function spar(){
  ${!sp.done&&cur?.notes&&!V.busy?(cur.n===sp.total?`<button class="btn gold" data-act="fight">Get your Fight Review</button>`:`<button class="btn gold" data-act="nextRound">🔔 Enter round ${cur.n+1}</button>`):""}
  ${sp.review?`<div class="round" style="margin-top:50px">Fight Review</div><div class="hl"><div class="lbl">Your opening line</div><p class="serif" style="font-size:24px;line-height:1.3;margin:10px 0 0">“${e(sp.review.open)}”</p></div>
   <div class="card" style="margin-top:12px">${[["Hold this point",sp.review.hold],["Expect",sp.review.expect],["When it comes, say",sp.review.say],["Avoid",sp.review.avoid],["Protect",sp.review.protect]].map(([k,v])=>`<div class="rv"><span class="k">${k}</span><span>${e(v)}</span></div>`).join("")}</div>
-  <div class="card" style="padding:24px;margin-top:20px"><h2 style="font-size:28px">Make your move.</h2><p class="sub">${e(sp.review.move)}</p><button class="btn gold" data-act="commitText" data-text="${e(sp.review.move)}">Lock in the real conversation</button></div>`:""}</div></div>`;
+  <div class="card" style="padding:24px;margin-top:20px"><h2 style="font-size:28px">Make your move.</h2><p class="sub">${e(sp.review.move)}</p><button class="btn gold" data-act="commitText" data-text="${e(sp.review.move)}">Lock in the real conversation</button></div>${offerNudge("training-room","Want to train this one live? Members rehearse real conversations with Clifford every week.")}`:""}</div></div>`;
 }
 
+function moves(){
+ const open=S.moves.filter(m=>m.status==="open").sort((a,b)=>a.due.localeCompare(b.due)),done=S.moves.filter(m=>m.status!=="open").reverse();
+ const L={completed:"✓ Done",partial:"Partly",not_completed:"Didn't happen",changed_plan:"Changed the plan"};
+ return `<div class="rise"><button class="sub" data-act="tab" data-t="me">← Me</button><p class="lbl" style="margin-top:24px">Follow-through</p><h1 style="font-size:44px;margin:10px 0 10px">Your moves</h1><p class="sub">The specific things you said you'd do, with a date. Tick them off when they're done.</p>
+ <div class="sh">Open</div>${open.length?`<div class="rows" style="display:block">${open.map(moveRow).join("")}</div>`:'<p class="muted">Nothing open. Lock in a move from a summary or a framework.</p>'}
+ <div class="sh">History</div><div class="rows">${done.map(m=>`<div><span style="flex:1">${e(m.d)}<br><span class="muted" style="font-size:12px">${L[m.status]||m.status}${m.rb?" · "+e(m.rb):""}</span></span></div>`).join("")||'<div class="muted">Nothing yet.</div>'}</div></div>`;
+}
 function me(){
+ const r=S.rem||{on:false,m:"07:30",ev:"20:30"},open=S.moves.filter(m=>m.status==="open").length;
  return `<div class="rise"><p class="lbl">${e(S.name)}</p><h1 style="font-size:44px;margin:10px 0 26px">Me</h1>
- <div class="sh" style="margin-top:0">Moves</div><div class="rows">${S.moves.map(m=>`<${m.status==="open"?"button":"div"} ${m.status==="open"?`data-act="report" data-id="${m.id}"`:""}><span style="flex:1">${e(m.d)}<br><span class="muted" style="font-size:12px">${m.status==="open"?"Due "+rel(m.due)+" · tap to report back":"✓ "+e(m.status.replace("_"," "))+(m.rb?" · "+e(m.rb):"")}</span></span></${m.status==="open"?"button":"div"}>`).join("")}</div>
+ <div class="rows"><button data-act="tab" data-t="moves"><span style="flex:1">Your moves</span><span class="muted">${open} open →</span></button><button data-act="tab" data-t="brief"><span style="flex:1">Walk-in Brief</span><span class="muted">→</span></button><button data-act="tab" data-t="clifford"><span style="flex:1;color:var(--gold)">Work with Clifford</span><span class="muted">→</span></button></div>
+ <div class="sh">Check-in reminders</div><div class="card" style="padding:20px">
+  <label class="tgl"><span><b style="font-weight:500">Remind me to check in</b><br><span class="muted" style="font-size:13px">The check-in shows on Today at these times, and stays out of the way otherwise.</span></span><input type="checkbox" id="remOn" ${r.on?"checked":""} style="width:22px;height:22px;accent-color:var(--gold)"></label>
+  <div class="g2" style="margin-top:12px"><label class="fl"><span>Morning</span><input type="time" id="remM" value="${r.m}"></label><label class="fl"><span>Evening</span><input type="time" id="remE" value="${r.ev}"></label></div>
+  <p class="muted" style="font-size:12px;margin:10px 0 0">Weekly check-in comes on Sunday at the evening time. In the Mac app, these can also be system notifications.</p></div>
  <div class="sh">Your Corner Card</div>
  ${S.props.map(p=>`<div style="border:1px dashed var(--gd);border-radius:18px;padding:18px;margin-bottom:12px"><span class="pill">${e(p.cat)}</span><p class="serif" style="font-size:19px;margin:10px 0 4px">${e(p.c)}</p><p class="muted" style="font-size:13px;margin:0">Based on: “${e(p.ev)}”</p><div style="margin-top:12px;display:flex;gap:8px"><button class="btn gold" data-act="accept" data-id="${p.id}">✓ Add to card</button><button class="btn ghost" data-act="dismiss" data-id="${p.id}">Dismiss</button></div></div>`).join("")}
  <div class="rows">${S.card.map((c,i)=>`<div><span class="tag2" style="width:110px">${e(c[0])}</span><span style="flex:1">${e(c[1])}</span><button class="muted" data-act="delCard" data-i="${i}" aria-label="Delete">✕</button></div>`).join("")}</div>
- <div class="sh">Walk-in Brief</div><button class="card item" data-act="tab" data-t="brief">Prepare for the next live session →</button>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div></div>`;
+}
+function clifford(){
+ return `<div class="rise"><p class="lbl">Work with Clifford</p><h1 style="font-size:clamp(38px,5vw,50px);margin:10px 0 12px">Your corner is the practice. <em>Clifford is the coach.</em></h1>
+ <p class="sub" style="font-size:17px">This app keeps you sharp between rounds. When you want Clifford himself in your corner, here's how.</p>
+ <div style="display:flex;gap:16px;align-items:center;margin:26px 0"><img src="public/images/clifford-avatar.jpg" alt="Clifford Starks" style="width:64px;height:64px;border-radius:50%;object-fit:cover;filter:grayscale(1);border:1px solid var(--gd)"><p class="sub" style="font-size:14px;margin:0">Former UFC &amp; Bellator fighter. NCAA Division I wrestler. Author of The Fighter's Formula. Coach to founders and CEOs.</p></div>
+ ${OFFERS.map((o,i)=>`<a class="ocard" href="${o.url}" target="_blank" rel="noopener noreferrer" style="${i===0?"border-color:var(--gd);background:linear-gradient(135deg,rgba(233,185,73,.1),var(--sf))":""}"><span class="pill">${e(o.kind)}</span><span class="serif" style="display:block;font-size:${i===0?28:22}px;margin-top:12px">${e(o.name)}</span><p class="sub" style="font-size:14px;margin:6px 0 0">${e(o.line)}</p><span style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:13px"><span class="muted">${e(o.detail)}</span><b style="color:var(--gold)">${e(o.cta)} ↗</b></span></a>`).join("")}
+ <p class="muted" style="font-size:12px;margin-top:14px">Links open Clifford's own pages. Nothing from your notebook is shared.</p></div>`;
 }
 function brief(){
  const t=V.briefTab==="coach"?S.brief.coach:S.brief.room;
@@ -455,7 +556,7 @@ function brief(){
 }
 
 const TABS=[["today","Today","today"],["goals","Goals","goals"],["log","Log","log"],["fws","Frameworks","fw"],["me","Me","me"]];
-const PARENT={entry:"log",goal:"goals",fwrun:"fws",sparSetup:"fws",spar:"fws",brief:"log"};
+const PARENT={entry:"log",goal:"goals",fwrun:"fws",sparSetup:"fws",spar:"fws",brief:"log",moves:"me",clifford:"me"};
 function render(){
  const app=location.hash==="#app";
  document.getElementById("landing").style.display=app?"none":"";
@@ -463,10 +564,10 @@ function render(){
  document.getElementById("barDemo").style.display=app?"":"none";
  if(!app)return;
  const act=t=>V.tab===t||PARENT[V.tab]===t;
- const due=S.moves.filter(m=>m.status==="open"&&m.due<=day()).length;
+ const due=S.moves.filter(m=>m.status==="open"&&m.due<day()).length;
  document.getElementById("nav").innerHTML=TABS.map(([t,l,ic])=>`<button class="nv ${act(t)?"on":""}" data-act="tab" data-t="${t}">${svg(ic)}${l}${t==="me"&&(due+S.props.length)?`<span class="cnt">${due+S.props.length}</span>`:""}</button>`).join("");
  document.getElementById("bot").innerHTML=TABS.map(([t,l,ic])=>`<button class="${act(t)?"on":""}" data-act="tab" data-t="${t}">${svg(ic)}${l}</button>`).join("");
- const fn={today,entry,goals,goal,log,fws,fwrun,sparSetup,spar,me,brief}[V.tab]||today;
+ const fn={today,entry,goals,goal,log,fws,fwrun,sparSetup,spar,me,brief,moves,clifford}[V.tab]||today;
  document.getElementById("view").innerHTML=fn();
 }
 
@@ -475,8 +576,14 @@ function openDlg(h){dlg.innerHTML=h;ov.style.display="flex";dlg.querySelector("t
 function closeDlg(){ov.style.display="none"}
 ov.addEventListener("mousedown",ev=>{if(ev.target===ov)closeDlg()});
 addEventListener("keydown",ev=>{if(ev.key==="Escape")closeDlg()});
-function commitDlg(text){openDlg(`<h2 style="font-size:28px">Make your move.</h2><p class="sub">What specifically will you do, and by when?</p><label class="fl"><span>The move</span><textarea id="cm" rows="2" class="serif" style="font-size:18px">${e(text)}</textarea></label><label class="fl"><span>By</span><input id="cd" type="date" value="${day(3)}" min="${day()}"></label><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:22px"><button class="btn ghost" data-act="close">Not yet</button><button class="btn gold" data-act="lock">Lock it in</button></div>`)}
-function goalDlg(pre={}){openDlg(`<h2 style="font-size:28px">Set a goal</h2><label class="fl"><span>The goal</span><input id="gt" value="${e(pre.t||"")}" placeholder="e.g. Double ARR in 18 months"></label><label class="fl"><span>Why it matters</span><textarea id="gw" rows="2">${e(pre.w||"")}</textarea></label><label class="fl"><span>How you'll know you've won</span><input id="gm" value="${e(pre.m||"")}"></label><label class="fl"><span>Target date (optional)</span><input id="gd" type="date"></label><label class="fl"><span>Milestones (one per line)</span><textarea id="gms" rows="3"></textarea></label><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:22px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn gold" data-act="saveGoal">Set goal</button></div>`)}
+function commitDlg(text,days=3){openDlg(`<h2 style="font-size:28px">Make your move.</h2><p class="sub">What specifically will you do, and by when?</p><label class="fl"><span>The move</span><textarea id="cm" rows="2" class="serif" style="font-size:18px">${e(text)}</textarea></label><label class="fl"><span>By</span><input id="cd" type="date" value="${day(days)}" min="${day()}"></label><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:22px"><button class="btn ghost" data-act="close">Not yet</button><button class="btn gold" data-act="lock">Lock it in</button></div>`)}
+function goalDlg(pre={}){V.gt="number";openDlg(`<h2 style="font-size:28px">Set a goal</h2><label class="fl"><span>The goal</span><input id="gt" value="${e(pre.t||"")}" placeholder="e.g. Double ARR in 18 months"></label><label class="fl"><span>Why it matters</span><textarea id="gw" rows="2">${e(pre.w||"")}</textarea></label>
+ <p class="sub" style="font-size:13px;margin:18px 0 8px">How will you track it?</p><div class="chips" style="grid-template-columns:repeat(3,1fr)" id="gtc">${[["number","A number"],["milestones","Milestones"],["habit","Weekly habit"]].map(([k,l],i)=>`<button data-act="gtype" data-k="${k}" class="${i===0?"on":""}">${l}</button>`).join("")}</div>
+ <div id="gtf">${gtFields("number",pre)}</div><label class="fl"><span>Target date (optional)</span><input id="gd" type="date"></label>
+ <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:22px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn gold" data-act="saveGoal">Set goal</button></div>`)}
+function gtFields(k,pre={}){if(k==="number")return `<div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="fl"><span>Start</span><input id="ns" type="number" step="any" value="0"></label><label class="fl"><span>Target</span><input id="nt" type="number" step="any"></label><label class="fl"><span>Unit</span><input id="nu" placeholder="$M ARR"></label></div><p class="muted" style="font-size:12px;margin:6px 0 0">${pre.m?"You said you'll know you've won when: "+e(pre.m):"Revenue, pounds, deals, hours: anything you can count."}</p>`;
+ if(k==="habit")return `<div class="g2"><label class="fl"><span>Times per week</span><input id="hp" type="number" min="1" max="14" value="4"></label><label class="fl"><span>What counts</span><input id="hl" placeholder="dinners at home"></label></div>`;
+ return `<label class="fl"><span>Milestones, in order (one per line)</span><textarea id="gms" rows="4"></textarea></label>`}
 function crisis(){openDlg(`<h2 style="font-size:28px">Let's pause here.</h2><p class="sub">What you're describing deserves real human support, not an AI exercise. If you may be in immediate danger, call 911 now. In Canada or the US you can call or text 988 for the Suicide Crisis Helpline. If you can, reach out to someone you trust.</p><p class="muted" style="font-size:12px">Nobody has been notified. This app never contacts anyone on your behalf.</p><button class="btn line" data-act="close" style="width:100%">Close</button>`)}
 
 const val=id=>document.getElementById(id)?.value??"";
@@ -499,59 +606,79 @@ async function endRound(sp){const cur=sp.rounds.at(-1);V.busy="notes";render();
 const H={
  tab:b=>go(b.dataset.t),
  reset:()=>{S=seed();save();V.typing=false;V.draft="";if(location.hash==="#app")go("today");else render()},
- talk:()=>{V.typing=true;V.err=null;if(voiceOK())startVoice("cap");else{V.err="Voice needs Chrome or the Claude desktop app in this preview. Type instead.";render();document.getElementById("cap")?.focus()}},
- type:()=>{V.typing=true;render();document.getElementById("cap")?.focus()},
- cancelCap:()=>{if(V2.on)stopVoice();V.typing=false;V.draft="";V.err=null;render()},
+ talk:()=>{V.err=null;V.draft="";if(voiceOK()){V.stage="listening";render();startVoice("cap")}else{V.stage="typing";V.err="Voice needs Chrome or the Claude desktop app in this preview. Type instead.";render();document.getElementById("capT")?.focus()}},
+ type:()=>{V.stage="typing";render();document.getElementById("capT")?.focus()},
+ cancelCap:()=>{if(V2.on)stopVoice();V.stage=null;V.draft="";V.err=null;render()},
+ capDone:async()=>{if(V.busy)return;V.busy="synth";render();await stopVoice();V.busy=null;const t=V.draft.trim();if(!t){V.stage=null;V.err="I didn't catch anything. Try again, or type instead.";return render()}await synthText(t)},
  voice:b=>{if(V2.on){stopVoice();return}syncDraft(b.dataset.t);startVoice(b.dataset.t)},
- synth:async()=>{const t=val("cap").trim();V.draft=t;if(!t)return;if(CRISIS.test(t)){V.typing=false;V.draft="";render();return crisis()}
+ synth:async()=>{const t=val("capT").trim();V.draft=t;if(!t)return;await synthText(t)},
+};
+async function synthText(t){if(CRISIS.test(t)){V.stage=null;V.draft="";render();return crisis()}
   V.busy="synth";V.err=null;render();
   try{const o=await askJSON(`Turn the member's raw input into a short summary. Fields, one or two sentences each, in their words where possible: title (3-6 words), summary, stakes, stuck, question (a blind spot phrased as a question), lens (one or two lens ids that genuinely fit), move (one practical move doable this week), goal (id of the member's goal it clearly relates to, or null), scope ("crisis" if any sign of self-harm, else "ok"). Shape: {"title":"","summary":"","stakes":"","stuck":"","question":"","lens":[""],"move":"","goal":null,"scope":"ok"}`,`MEMBER: ${memo()}\nINPUT: """${t}"""`);
-   if(o.scope==="crisis"){V.busy=null;V.typing=false;render();return crisis()}
+   if(o.scope==="crisis"){V.busy=null;V.stage=null;render();return crisis()}
    const s={id:uid(),t:new Date().toISOString(),goal:S.goals.some(g=>g.id===o.goal)?o.goal:null,title:o.title,summary:o.summary,stakes:o.stakes,stuck:o.stuck,q:o.question,lens:(o.lens||[]).filter(l=>LENSES[l]).slice(0,2),move:o.move,text:t};
-   S.entries.push(s);save();V.typing=false;V.draft="";go("entry",{id:s.id,fresh:true})}
-  catch(er){if(!samp){const s={id:uid(),t:new Date().toISOString(),goal:null,title:t.split(/\s+/).slice(0,5).join(" ")+"…",summary:"Saved to your log. In the real app your corner turns this into a summary on your Mac.",stakes:"Generated in the real app.",stuck:"Generated in the real app.",q:"In the real app, your corner asks the question you might be missing.",lens:[],move:"Open the real app to get your summary and next move.",text:t};S.entries.push(s);save();V.typing=false;V.draft="";go("entry",{id:s.id})}else{V.busy=null;V.err=er.message;render()}}},
- checkin:b=>{const a=val("ci").trim();if(!a)return;S.checkins.push({id:uid(),t:new Date().toISOString(),kind:b.dataset.k,q:CHECKIN().q,a});V.ci="";save();if(CRISIS.test(a))crisis();render()},
+   S.entries.push(s);save();V.draft="";go("entry",{id:s.id,fresh:true})}
+  catch(er){if(!samp){const s={id:uid(),t:new Date().toISOString(),goal:null,title:t.split(/\s+/).slice(0,5).join(" ")+"…",summary:"Saved to your log. In the real app your corner turns this into a summary on your Mac.",stakes:"Generated in the real app.",stuck:"Generated in the real app.",q:"In the real app, your corner asks the question you might be missing.",lens:[],move:"Open the real app to get your summary and next move.",text:t};S.entries.push(s);save();V.draft="";go("entry",{id:s.id})}else{V.busy=null;V.err=er.message;render()}}}
+Object.assign(H,{
+ snooze:b=>{S.snooze=S.snooze||{};S.snooze[b.dataset.k]=Date.now()+3600e3;save();render()},
+ checkin:b=>{const a=val("ci").trim();if(!a)return;S.checkins.push({id:uid(),t:new Date().toISOString(),kind:b.dataset.k,q:CK[b.dataset.k].q,a});V.ci="";save();if(CRISIS.test(a))crisis();render()},
  entry:b=>go("entry",{id:b.dataset.id,fresh:false}),
  goal:b=>go("goal",{id:b.dataset.id}),
  newGoal:()=>goalDlg(),
- saveGoal:()=>{const t=val("gt").trim();if(!t)return;const g={id:uid(),title:t,why:val("gw").trim(),measure:val("gm").trim(),target:val("gd"),p:0,pin:S.goals.filter(x=>x.pin&&x.status==="active").length<3,status:"active",ms:val("gms").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>[x,0])};S.goals.push(g);save();closeDlg();go("goal",{id:g.id})},
- goalCheck:()=>{const g=S.goals.find(x=>x.id===V.id),p=+val("pr"),a=val("ans").trim();if(CRISIS.test(a))return crisis();S.checkins.push({id:uid(),t:new Date().toISOString(),kind:"goal",q:"Goal check-in",a:a||"Updated progress",goal:g.id});if(p!==g.p){g.p=p;S.ups.push({t:new Date().toISOString(),goal:g.id,p,note:a})}if(p>=100)g.status="achieved";V.answer="";save();render()},
- ms:b=>{const g=S.goals.find(x=>x.id===V.id),m=g.ms[+b.dataset.i];m[1]=m[1]?0:1;const imp=Math.round(g.ms.filter(x=>x[1]).length/g.ms.length*100);if(imp>g.p){g.p=imp;S.ups.push({t:new Date().toISOString(),goal:g.id,p:imp,note:"Milestone: "+m[0]})}save();render()},
+ gtype:b=>{V.gt=b.dataset.k;document.querySelectorAll("#gtc button").forEach(x=>x.classList.toggle("on",x===b));document.getElementById("gtf").innerHTML=gtFields(V.gt)},
+ saveGoal:()=>{const t=val("gt").trim();if(!t)return;const k=V.gt||"number";const g={id:uid(),title:t,why:val("gw").trim(),target:val("gd"),track:k,pin:S.goals.filter(x=>x.pin&&x.status==="active").length<3,status:"active",ms:[]};
+  if(k==="number"){const tg=parseFloat(val("nt"));if(isNaN(tg))return;const st=parseFloat(val("ns"))||0;g.num={start:st,target:tg,cur:st,unit:val("nu").trim()||"units"}}
+  if(k==="habit")g.habit={per:Math.max(1,+val("hp")||1),label:val("hl").trim()||"times",logs:[]};
+  if(k==="milestones")g.ms=val("gms").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>[x,0]);
+  if(V.run&&V.run.goal===undefined)V.run.goal=g.id;S.goals.push(g);save();closeDlg();go("goal",{id:g.id})},
+ numUp:()=>{const g=S.goals.find(x=>x.id===V.id),v=parseFloat(val("nv"));if(isNaN(v))return;g.num.cur=v;S.ups.push({t:new Date().toISOString(),goal:g.id,x:`${fnum(v)} ${g.num.unit}`});if(prog(g)>=100)g.status="achieved";save();render()},
+ habitLog:()=>{const g=S.goals.find(x=>x.id===V.id);g.habit.logs.push(new Date().toISOString());S.ups.push({t:new Date().toISOString(),goal:g.id,x:`${hCount(g)} of ${g.habit.per} ${g.habit.label} this week`});save();render()},
+ habitUndo:()=>{const g=S.goals.find(x=>x.id===V.id),i=g.habit.logs.map(t=>wk(new Date(t))===wk()).lastIndexOf(true);if(i>=0)g.habit.logs.splice(i,1);save();render()},
+ manUp:()=>{const g=S.goals.find(x=>x.id===V.id);g.p=+val("pr");S.ups.push({t:new Date().toISOString(),goal:g.id,p:g.p});save();render()},
+ ms:b=>{const g=S.goals.find(x=>x.id===V.id),m=g.ms[+b.dataset.i];m[1]=m[1]?0:1;if(m[1])S.ups.push({t:new Date().toISOString(),goal:g.id,x:"Milestone: "+m[0]});save();render()},
  pin:()=>{const g=S.goals.find(x=>x.id===V.id);g.pin=!g.pin;save();render()},
- achieve:()=>{const g=S.goals.find(x=>x.id===V.id);g.p=100;g.status="achieved";S.ups.push({t:new Date().toISOString(),goal:g.id,p:100,note:"Achieved"});save();render()},
+ achieve:()=>{const g=S.goals.find(x=>x.id===V.id);g.status="achieved";S.ups.push({t:new Date().toISOString(),goal:g.id,x:"Achieved"});save();render()},
  logTab:b=>{V.logTab=b.dataset.t;render()},
  sum:async b=>{const k=b.dataset.k,isDay=V.logTab==="day";V.busy=k;V.err=null;V.errKey=null;render();
   const from=new Date(k+"T00:00"),to=new Date(from);to.setDate(to.getDate()+(isDay?1:7));const inR=t=>new Date(t)>=from&&new Date(t)<to;
-  const recs=[...S.entries.filter(x=>inR(x.t)).map(x=>`[entry] ${x.title}: ${x.summary}`),...S.checkins.filter(c=>inR(c.t)).map(c=>`[check-in] ${c.q} → ${c.a}`),...S.ups.filter(u=>inR(u.t)).map(u=>`[progress] ${gTitle(u.goal)} → ${u.p}% ${u.note||""}`),...S.runs.filter(r=>inR(r.t)).map(r=>`[framework] ${FW.find(f=>f.id===r.fw)?.name}: ${r.out?.summary||""}`)].join("\n");
+  const recs=[...S.entries.filter(x=>inR(x.t)).map(x=>`[entry] ${x.title}: ${x.summary}`),...S.checkins.filter(c=>inR(c.t)).map(c=>`[check-in] ${c.q} → ${c.a}`),...S.ups.filter(u=>inR(u.t)).map(u=>`[progress] ${gTitle(u.goal)} → ${u.x||u.p+"%"} ${u.note||""}`),...S.runs.filter(r=>inR(r.t)).map(r=>`[framework] ${FW.find(f=>f.id===r.fw)?.name}: ${r.out?.summary||""}`)].join("\n");
   try{const o=await askJSON(`Write the member's ${isDay?"daily":"weekly"} log summary, second person, grounded ONLY in the records. summary (${isDay?"2-3":"3-5"} sentences), wins (up to ${isDay?2:4}, empty if none), themes (up to 3, tentative), next (one sentence: the most useful focus for ${isDay?"tomorrow":"next week"}). Shape: {"summary":"","wins":[""],"themes":[""],"next":""}`,recs);
    S.logs[`${V.logTab}:${k}`]=o;save()}catch(er){V.err=er.message;V.errKey=k}
   V.busy=null;render()},
- fw:b=>{const f=FW.find(x=>x.id===b.dataset.id);if(f.spar){go("sparSetup",{id:V.tab==="entry"?V.id:null});return}go("fwrun",{run:{id:uid(),fw:f.id,answers:[],out:null,t:new Date().toISOString(),goal:V.tab==="goal"?V.id:null}})},
+ fw:b=>{closeDlg();const f=FW.find(x=>x.id===b.dataset.id);if(f.spar){go("sparSetup",{id:V.tab==="entry"?V.id:null,pname:""});return}go("fwrun",{run:{id:uid(),fw:f.id,answers:[],out:null,t:new Date().toISOString(),goal:V.tab==="goal"?V.id:null}})},
  fwNext:async()=>{const a=val("ans").trim();if(!a)return;if(CRISIS.test(a))return crisis();const r=V.run;r.answers.push(a);V.answer="";const f=FW.find(x=>x.id===r.fw);if(r.answers.length>=f.q.length)await H.fwReflect();else render()},
  fwReflect:async()=>{const r=V.run,f=FW.find(x=>x.id===r.fw);V.busy="fw";V.err=null;render();
-  try{r.out=await askJSON(`The member just worked through the "${f.name}" exercise (${f.d}). Reflect it back like a cornerman: summary (2-4 sentences, their words), insight (one sharp question or hypothesis they may not have seen), move (one specific next move with timing). Never add facts. Shape: {"summary":"","insight":"","move":""}`,f.q.map((q,i)=>`Q: ${q}\nA: ${r.answers[i]||""}`).join("\n\n"));
+  try{r.out=await askJSON(`The member just worked through the "${f.name}" exercise (${f.d}). Reflect it back like a cornerman: summary (2-4 sentences, their words), insight (one sharp question or hypothesis they may not have seen), move (one specific next move with timing)${f.itemsAre?`, items (${f.itemsAre}, drawn only from their answers)`:""}. Never add facts. Shape: {"summary":"","insight":"","move":""${f.itemsAre?',"items":[""]':""}}`,f.q.map((q,i)=>`Q: ${q}\nA: ${r.answers[i]||""}`).join("\n\n"));
    r.t=new Date().toISOString();S.runs.push(r);save()}catch(er){V.err=er.message}
   V.busy=null;render()},
- goalFromRun:()=>{const r=V.run;goalDlg({t:r.answers[0],w:r.answers[1],m:r.answers[2]})},
- commitText:b=>commitDlg(b.dataset.text),
+ goalFromRun:()=>{const r=V.run;r.goal=undefined;goalDlg({t:r.answers[0],w:r.answers[1],m:r.answers[2]})},
+ commitText:b=>commitDlg(b.dataset.text,b.dataset.days!=null?+b.dataset.days:3),
+ ex:b=>exDlg(b.dataset.id),
+ applyMs:()=>{const r=V.run,id=val("tg"),it=r.out.items||[];if(id==="new"){const g={id:uid(),title:r.answers[0]||"New goal",why:"",track:"milestones",pin:false,status:"active",ms:it.map(x=>[x,0])};S.goals.push(g);r.applied=g.id}else{const g=S.goals.find(x=>x.id===id);for(const x of it)if(!g.ms.some(m=>m[0]===x))g.ms.push([x,0]);if(trk(g)==="manual")g.track="milestones";r.applied=g.id}save();render()},
+ applyEv:()=>{const r=V.run;for(const x of r.out.items||[])S.card.push(["Evidence",x]);r.applied=true;save();render()},
+ logWeek:()=>go("log",{logTab:"week"}),
+ done:b=>{const m=S.moves.find(x=>x.id===b.dataset.id);m.status="completed";m.doneAt=new Date().toISOString();save();render()},
+ mvMenu:b=>{const m=S.moves.find(x=>x.id===b.dataset.id);V.rep={id:m.id,o:null};
+  openDlg(`<h2 style="font-size:26px">Update this move</h2><p class="serif" style="font-size:19px">${e(m.d)}</p><div class="chips">${[["completed","Done"],["partial","Partly done"],["not_completed","Didn't happen"],["changed_plan","Changed the plan"]].map(([k,l])=>`<button data-act="oc" data-o="${k}">${l}</button>`).join("")}</div><label class="fl"><span>Anything worth noting? (optional)</span><textarea id="rh" rows="2"></textarea></label><label class="fl"><span>Or move the date</span><input id="rd" type="date" value="${m.due}"></label><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn gold" data-act="logRep">Save</button></div>`)},
  close:closeDlg,
  lock:()=>{const d=val("cm").trim();if(!d)return;S.moves.push({id:uid(),d,due:val("cd")||day(3),status:"open"});save();
-  dlg.innerHTML=`<div style="text-align:center;padding:24px 0"><div style="width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;margin:0 auto;color:var(--gold);font-size:22px">✓</div><h2 style="font-size:28px;margin-top:16px">Locked in.</h2><p class="sub">Report back when it's done.</p></div>`;setTimeout(()=>{closeDlg();render()},1100)},
- report:b=>{const m=S.moves.find(x=>x.id===b.dataset.id);V.rep={id:m.id,o:null};
-  openDlg(`<h2 style="font-size:28px">Time to report back.</h2><p class="serif" style="font-size:19px">${e(m.d)}</p><div class="chips">${[["completed","Done"],["partial","Partly"],["not_completed","Didn't happen"],["changed_plan","Changed the plan"]].map(([k,l])=>`<button data-act="oc" data-o="${k}">${l}</button>`).join("")}</div><label class="fl"><span>What happened, and what did you learn?</span><textarea id="rh" rows="3"></textarea></label><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px"><button class="btn ghost" data-act="close">Later</button><button class="btn gold" data-act="logRep">Log it</button></div>`)},
+  dlg.innerHTML=`<div style="text-align:center;padding:24px 0"><div style="width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;margin:0 auto;color:var(--gold);font-size:22px">✓</div><h2 style="font-size:28px;margin-top:16px">Locked in.</h2><p class="sub">It's on Today. Tick it off when it's done.</p></div>`;setTimeout(()=>{closeDlg();render()},1100)},
  oc:b=>{V.rep.o=b.dataset.o;dlg.querySelectorAll(".chips button").forEach(x=>x.classList.toggle("on",x===b))},
- logRep:()=>{if(!V.rep.o)return;const txt=val("rh"),m=S.moves.find(x=>x.id===V.rep.id);m.status=V.rep.o;m.rb=txt;save();closeDlg();if(CRISIS.test(txt))return crisis();render()},
+ logRep:()=>{const txt=val("rh"),m=S.moves.find(x=>x.id===V.rep.id),d=val("rd");if(V.rep.o){m.status=V.rep.o;m.rb=txt}else if(d)m.due=d;save();closeDlg();if(CRISIS.test(txt))return crisis();render()},
  accept:b=>{const p=S.props.find(x=>x.id===b.dataset.id);S.card.push([p.cat,p.c]);S.props=S.props.filter(x=>x!==p);save();render()},
  dismiss:b=>{S.props=S.props.filter(x=>x.id!==b.dataset.id);save();render()},
  delCard:b=>{S.card.splice(+b.dataset.i,1);save();render()},
  btab:b=>{V.briefTab=b.dataset.t;render()},
  copy:b=>{navigator.clipboard?.writeText(val("bt")).then(()=>{b.textContent="Copied"}).catch(()=>{b.textContent="Select and copy"})},
  rebuild:async()=>{V.busy="brief";V.err=null;render();
-  try{const o=await askJSON(`Write the member's Walk-in Brief for the next live session, first person, grounded ONLY in the records. coach: for Clifford, short headings on their own lines (Where I am / Moves I made / Moves I didn't make / What I learned / Pattern I'm noticing / What I want from you), "- " bullets, max 200 words. room: read aloud in under 60 seconds, max 80 words, no names of other people (use roles). Shape: {"coach":"","room":""}`,`GOALS: ${S.goals.map(g=>`${g.title} ${g.p}%`).join("; ")}\nENTRIES: ${S.entries.map(x=>x.title+": "+x.summary).join("\n")}\nCHECK-INS: ${S.checkins.slice(-8).map(c=>c.a).join("\n")}\nMOVES: ${S.moves.map(m=>`${m.d} (${m.status})${m.rb?" "+m.rb:""}`).join("\n")}`);
+  try{const o=await askJSON(`Write the member's Walk-in Brief for the next live session, first person, grounded ONLY in the records. coach: for Clifford, short headings on their own lines (Where I am / Moves I made / Moves I didn't make / What I learned / Pattern I'm noticing / What I want from you), "- " bullets, max 200 words. room: read aloud in under 60 seconds, max 80 words, no names of other people (use roles). Shape: {"coach":"","room":""}`,`GOALS: ${S.goals.map(g=>`${g.title}: ${stat(g)}`).join("; ")}\nENTRIES: ${S.entries.map(x=>x.title+": "+x.summary).join("\n")}\nCHECK-INS: ${S.checkins.slice(-8).map(c=>c.a).join("\n")}\nMOVES: ${S.moves.map(m=>`${m.d} (${m.status})${m.rb?" "+m.rb:""}`).join("\n")}`);
    S.brief={coach:o.coach,room:o.room};save()}catch(er){V.err=er.message}
   V.busy=null;render()},
- sparNew:b=>go("sparSetup",{id:b.dataset.id||V.id}),
- sparOpen:b=>go("spar",{id:b.dataset.id}),
+ sparNew:b=>go("sparSetup",{id:b.dataset.id||V.id,pname:""}),
+ sparStart:()=>{const n=val("pn").trim(),a=val("pa").trim();if(!n||!a){V.err="Say who it's with and what it's about.";return render()}if(CRISIS.test(a))return crisis();
+  const s={id:uid(),t:new Date().toISOString(),goal:null,title:a.split(/\s+/).slice(0,6).join(" "),summary:a,stakes:"",stuck:"",q:"",lens:["game-plan"],move:"",text:a};S.entries.push(s);save();go("sparSetup",{id:s.id,pname:n.split(",")[0].trim()})},
+ sparOpen:b=>{closeDlg();go("spar",{id:b.dataset.id})},
  diff:b=>{diff=b.dataset.d;document.querySelectorAll("#sd button").forEach(x=>x.classList.toggle("on",x===b))},
  sparGo:async()=>{const n=val("sn").trim(),st=val("ss").trim(),o=val("so").trim();if(!n||!st||!o){V.err="Add their name, their position and what you want.";return render()}
   const sp={id:uid(),sit:V.id,name:n,role:val("sr"),stance:st,obj:o,diff,total:3,rounds:[{n:1,x:[]}],done:false};S.spars.push(sp);save();go("spar",{id:sp.id});await counterTurn(sp)},
@@ -563,11 +690,12 @@ const H={
   try{sp.review=await askJSON(`The rehearsal is over. Write a short Fight Review for the REAL conversation: open (exact first 1-2 sentences, owning the decision), hold, expect (likely pushback), say (a grounded response), avoid (one thing, from what leaked), move (a specific real-world move with timing), protect. Shape: {"open":"","hold":"","expect":"","say":"","avoid":"","move":"","protect":""}`,`OBJECTIVE: ${sp.obj}\n${sp.rounds.map(r=>r.x.map(([w,t])=>`${w==="m"?"MEMBER":sp.name.toUpperCase()}: ${t}`).join("\n")).join("\n")}`);
    sp.done=true;save()}catch(er){V.err=er.message}
   V.busy=null;render()},
-};
+});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const h=H[b.dataset.act];if(h){if(b.tagName!=="A")ev.preventDefault();h(b)}});
-document.addEventListener("input",ev=>{const t=ev.target;if(["cap","ans","ci"].includes(t.id))syncDraft(t.id);if(t.id==="bt"){S.brief[V.briefTab]=t.value;save()}if(t.id==="pr"){const pv=document.getElementById("pv");if(pv)pv.textContent=t.value+"%"}});
-document.addEventListener("change",ev=>{if(ev.target.id==="eg"){const s=S.entries.find(x=>x.id===V.id);if(s){s.goal=ev.target.value||null;save()}}});
+document.addEventListener("input",ev=>{const t=ev.target;if(["ans","ci"].includes(t.id))syncDraft(t.id);if(t.id==="capT")V.draft=t.value;if(t.id==="bt"){S.brief[V.briefTab]=t.value;save()}if(t.id==="pr"){const pv=document.getElementById("pv");if(pv)pv.textContent=t.value+"%"}});
+document.addEventListener("change",ev=>{const id=ev.target.id;if(["remOn","remM","remE"].includes(id)){S.rem={on:val("remOn")!==undefined&&document.getElementById("remOn").checked,m:val("remM")||"07:30",ev:val("remE")||"20:30"};save();return}if(ev.target.id==="eg"){const s=S.entries.find(x=>x.id===V.id);if(s){s.goal=ev.target.value||null;save()}}});
 document.addEventListener("keydown",ev=>{if(ev.target.id==="nm"&&ev.key==="Enter"&&ev.target.value.trim()){const g=S.goals.find(x=>x.id===V.id);g.ms.push([ev.target.value.trim(),0]);save();render()}});
+setInterval(()=>{if(location.hash==="#app"&&V.tab==="today"&&!V.stage&&!V.busy&&!document.activeElement?.closest?.("#view")){const had=!!document.getElementById("ci"),now=!!dueCheckin();if(had!==now)render()}},60e3);
 addEventListener("hashchange",()=>{if(location.hash==="#top")history.replaceState(null,"",location.pathname);render();scrollTo(0,0)});
 render();
 }

@@ -199,37 +199,44 @@ export async function seedDemo() {
 
   /* ---------- goals, check-ins, logs, frameworks ---------- */
   const gArr: Goal = {
-    ...base(60), updatedAt: daysAgo(1), title: "Double ARR to $24M in 18 months", why: "Prove this company can be a category leader, and give the early team the outcome they bet on.",
-    measure: "$24M ARR, with gross margin above 75%", targetDate: today(480), progress: 35, pinned: true, status: "active",
-    milestones: [
-      { id: uid(), text: "Board approves one-quarter operating plan", done: true },
-      { id: uid(), text: "Close 3 enterprise deals", done: true },
-      { id: uid(), text: "Hire a VP of Engineering", done: false },
-      { id: uid(), text: "Launch the self-serve tier", done: false },
-    ],
+    ...base(60), updatedAt: daysAgo(3), title: "Double ARR to $24M in 18 months", why: "Prove this company can be a category leader, and give the early team the outcome they bet on.",
+    measure: "24 $M ARR", targetDate: today(480), progress: 35, pinned: true, status: "active", track: "number",
+    number: { start: 12, target: 24, current: 16.2, unit: "$M ARR" },
+    milestones: [],
   };
   const gHome: Goal = {
     ...base(45), updatedAt: daysAgo(1), title: "Home for dinner four nights a week", why: "My kids are 9 and 12. I don't get these years back.",
-    measure: "Four dinners a week, three weeks in a row", targetDate: today(30), progress: 60, pinned: true, status: "active",
-    milestones: [{ id: uid(), text: "Block 5:30–8pm on weekdays", done: true }, { id: uid(), text: "Standard reply for evening call requests", done: false }],
+    measure: "4 dinners at home a week", targetDate: today(30), progress: 25, pinned: true, status: "active", track: "habit",
+    habit: { perWeek: 4, label: "dinners at home" }, milestones: [],
   };
   const gTeam: Goal = {
     ...base(40), updatedAt: daysAgo(2), title: "A leadership team that runs without me", why: "If everything routes through me, we cap out at my bandwidth.",
-    measure: "I can take a full week off without being called", targetDate: today(270), progress: 25, pinned: true, status: "active",
-    milestones: [{ id: uid(), text: "Have the CTO conversation", done: false }, { id: uid(), text: "Weekly exec meeting without me running it", done: false }],
+    measure: "4 milestones done", targetDate: today(270), progress: 25, pinned: true, status: "active", track: "milestones",
+    milestones: [
+      { id: uid(), text: "Write the VP Engineering role", done: true },
+      { id: uid(), text: "Have the CTO conversation with Daniel", done: false },
+      { id: uid(), text: "Hire a VP of Engineering", done: false },
+      { id: uid(), text: "Weekly exec meeting runs without me", done: false },
+    ],
   };
   sCofounder.goalId = gTeam.id; sBoard.goalId = gArr.id; sLate.goalId = gHome.id; sSales.goalId = gArr.id;
 
   const goalUpdates: GoalUpdate[] = [
-    { ...base(30, 18), goalId: gArr.id, progress: 20, note: "Closed the second enterprise deal.", source: "checkin" },
-    { ...base(9, 17), goalId: gArr.id, progress: 30, note: "Third enterprise deal signed. Sales conversation went well.", source: "checkin" },
-    { ...base(3, 16), goalId: gArr.id, progress: 35, note: "Board agreed to the operating plan with hiring triggers.", source: "checkin" },
-    { ...base(14, 21), goalId: gHome.id, progress: 25, note: "Two dinners this week.", source: "checkin" },
-    { ...base(6, 21), goalId: gHome.id, progress: 45, note: "Blocked the evenings. Three dinners.", source: "checkin" },
-    { ...base(1, 21), goalId: gHome.id, progress: 60, note: "Three nights again. One investor call slipped through.", source: "checkin" },
-    { ...base(10, 8), goalId: gTeam.id, progress: 20, note: "Wrote down what the VP Engineering role needs.", source: "manual" },
-    { ...base(2, 20), goalId: gTeam.id, progress: 25, note: "Rehearsed the Daniel conversation.", source: "manual" },
+    { ...base(45, 18), goalId: gArr.id, progress: 10, value: 13.2, note: "Two enterprise renewals.", source: "manual" },
+    { ...base(30, 18), goalId: gArr.id, progress: 21, value: 14.5, note: "Closed the second enterprise deal.", source: "manual" },
+    { ...base(9, 17), goalId: gArr.id, progress: 30, value: 15.6, note: "Third enterprise deal signed.", source: "manual" },
+    { ...base(3, 16), goalId: gArr.id, progress: 35, value: 16.2, note: "Expansion from two accounts.", source: "manual" },
+    { ...base(10, 8), goalId: gTeam.id, progress: 25, note: "Milestone done: Write the VP Engineering role", source: "manual" },
   ];
+  // dinners at home, by week (oldest first): 2, 3, 4, 3, 3, then 1 so far this week
+  [[35, 2], [28, 3], [21, 4], [14, 3], [7, 3], [0, 1]].forEach(([wAgo, n]) => {
+    for (let i = 0; i < n; i++) {
+      const d = new Date(); d.setDate(d.getDate() - (wAgo as number)); d.setHours(19, 0, 0, 0);
+      const ref = new Date(d); ref.setDate(ref.getDate() - ((ref.getDay() + 6) % 7) + i); ref.setHours(19, 30, 0, 0);
+      const t = (wAgo as number) === 0 ? new Date(Math.min(Date.now() - 3600_000, ref.getTime())).toISOString() : ref.toISOString();
+      goalUpdates.push({ id: uid(), createdAt: t, updatedAt: t, goalId: gHome.id, progress: 0, note: "+1 dinners at home", source: "habit" });
+    }
+  });
 
   const ck = (n: number, h: number, kind: Checkin["kind"], prompt: string, answer: string, goalId?: string): Checkin => {
     const b = base(n, h);
@@ -244,7 +251,6 @@ export async function seedDemo() {
     ck(2, 21, "evening", "How did today go? What did you learn?", "Rehearsed it. The hedging is the problem. I still haven't booked it."),
     ck(1, 7, "morning", "What's the one move that would make today a win?", "Book 45 minutes with Daniel. Today, not tomorrow."),
     ck(1, 21, "evening", "How did today go? What did you learn?", "Didn't book it. Took a 7:30 investor call instead. Pattern."),
-    ck(1, 21, "goal", "Where's “Home for dinner four nights a week” at?", "Three nights this week. One call slipped.", gHome.id),
   ];
 
   const lastWeek = (() => { const d = new Date(); d.setDate(d.getDate() - 7); return weekKey(d); })();

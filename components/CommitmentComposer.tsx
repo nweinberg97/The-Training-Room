@@ -8,10 +8,10 @@ import type { Commitment } from "@/lib/types";
 
 /** Every commitment is shown to the member and only saved when they approve it. */
 export function CommitmentComposer({
-  open, onClose, move, context, situationId, source, onSaved,
+  open, onClose, move, context, situationId, source, onSaved, defaultDays, goalId,
 }: {
   open: boolean; onClose: () => void; move: string; context: string; situationId?: string;
-  source: Commitment["source"]; onSaved?: (id: string) => void;
+  source: Commitment["source"]; onSaved?: (id: string) => void; defaultDays?: number; goalId?: string;
 }) {
   const [desc, setDesc] = useState(move);
   const [done, setDone] = useState("");
@@ -21,7 +21,7 @@ export function CommitmentComposer({
 
   useEffect(() => {
     if (!open) return;
-    setDesc(move); setDone(""); setDue(today(3)); setLocked(false);
+    setDesc(move); setDone(""); setDue(today(defaultDays ?? 3)); setLocked(false);
     if (!move) return;
     let live = true;
     setDrafting(true);
@@ -29,13 +29,13 @@ export function CommitmentComposer({
       if (!live) return;
       setDesc((cur) => (cur === move ? d.description : cur));
       setDone((cur) => cur || d.doneDefinition);
-      setDue(today(d.daysFromNow || 3));
+      setDue(today(defaultDays ?? (d.daysFromNow || 3)));
     }).finally(() => live && setDrafting(false));
     return () => { live = false; };
-  }, [open, move, context]);
+  }, [open, move, context, defaultDays]);
 
   async function save() {
-    const id = await addCommitment({ description: desc.trim(), doneDefinition: done.trim(), dueDate: due, situationId, source });
+    const id = await addCommitment({ description: desc.trim(), doneDefinition: done.trim(), dueDate: due, situationId, source, goalId });
     setLocked(true);
     setTimeout(() => { onSaved?.(id); onClose(); }, 900);
   }

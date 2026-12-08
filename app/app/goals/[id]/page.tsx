@@ -3,17 +3,17 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, Check, Pin, PinOff, Plus, Trash2 } from "lucide-react";
-import { db, now, uid } from "@/lib/db";
-import { logProgress } from "@/lib/actions";
-import { CheckinCard, ProgressBar } from "@/components/Checkin";
+import { ArrowLeft, Check, Minus, Pin, PinOff, Plus, Trash2 } from "lucide-react";
+import { db, now, uid, weekKey } from "@/lib/db";
+import { computeProgress, fmtNum, habitCount, logHabit, logNumber, setMilestones, statusLine, toggleMilestone, trackOf, undoHabit } from "@/lib/goals";
+import { ProgressBar } from "@/components/Checkin";
 import { Dialog, Pill, Section, cx, fmtDate } from "@/components/ui";
-import { checkins, frameworks } from "@/config/coach.config";
+import { frameworks } from "@/config/coach.config";
+import type { Goal, GoalUpdate } from "@/lib/types";
 
 export default function GoalPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const [newMs, setNewMs] = useState("");
   const [del, setDel] = useState(false);
 
   const data = useLiveQuery(async () => {
@@ -27,24 +27,18 @@ export default function GoalPage() {
       d.frameworkRuns.filter((r) => r.goalId === id).toArray(),
     ]);
     const timeline = [
-      ...ups.map((u) => ({ t: u.createdAt, kind: "Progress", text: `${u.progress}%${u.note ? ` · ${u.note}` : ""}`, href: undefined as string | undefined })),
+      ...ups.filter((u) => u.source !== "habit").map((u) => ({ t: u.createdAt, kind: "Progress", text: u.value !== undefined ? `${fmtNum(u.value)} ${g.number?.unit ?? ""}${u.note ? ` · ${u.note}` : ""}` : u.note || `${u.progress}%`, href: undefined as string | undefined })),
       ...sits.map((s) => ({ t: s.createdAt, kind: "Entry", text: s.title, href: `/app/situations/${s.id}` })),
-      ...checks.filter((c) => !ups.some((u) => Math.abs(new Date(u.createdAt).getTime() - new Date(c.createdAt).getTime()) < 5000)).map((c) => ({ t: c.createdAt, kind: "Check-in", text: c.answer, href: undefined })),
+      ...checks.map((c) => ({ t: c.createdAt, kind: "Check-in", text: c.answer, href: undefined })),
       ...runs.map((r) => ({ t: r.updatedAt, kind: "Framework", text: `${frameworks.find((f) => f.id === r.frameworkId)?.name}${r.output ? ` · ${r.output.move}` : ""}`, href: `/app/frameworks/${r.frameworkId}?run=${r.id}` })),
     ].sort((a, b) => b.t.localeCompare(a.t));
-    return { g, timeline };
+    return { g, ups, timeline };
   }, [id]);
   if (!data) return null;
   if (!data.g) return <p className="py-20 text-center text-sub">Goal not found. <Link className="text-gold" href="/app/goals">Back to goals</Link></p>;
-  const { g, timeline = [] } = data;
-
-  const toggleMs = async (msId: string) => {
-    const milestones = g.milestones.map((m) => (m.id === msId ? { ...m, done: !m.done } : m));
-    await db().goals.update(id, { milestones, updatedAt: now() });
-    const doneCount = milestones.filter((m) => m.done).length;
-    const implied = Math.round((doneCount / milestones.length) * 100);
-    if (implied > g.progress) await logProgress(id, implied, `Milestone: ${g.milestones.find((m) => m.id === msId)?.text}`, "manual");
-  };
+  const { g, ups = [], timeline = [] } = data;
+  const track = trackOf(g);
+  const progress = computeProgress(g, ups);
 
   return (
     <div className="animate-rise">
@@ -55,51 +49,33 @@ export default function GoalPage() {
         {g.targetDate && <span className="text-[13px] text-muted">Target {fmtDate(g.targetDate, { month: "long", day: "numeric", year: "numeric" })}</span>}
       </div>
       <h1 className="h-display mt-3 text-[38px] md:text-[48px]">{g.title}</h1>
+      {g.why && <p className="mt-3 text-lg text-sub">{g.why}</p>}
 
       <div className="mt-8 rounded-2xl border border-gold-deep/60 bg-gold/[0.04] p-6">
-        <div className="flex items-end justify-between"><span className="label">Progress</span><span className="font-serif text-[44px] leading-none text-gold tabular-nums">{g.progress}%</span></div>
-        <ProgressBar value={g.progress} className="mt-4 h-2" />
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="label">{track === "habit" ? "This week" : "Where it stands"}</span>
+            <p className="mt-2 font-serif text-[30px] leading-tight">{statusLine(g, ups)}</p>
+          </div>
+          <span className="font-serif text-[40px] leading-none text-gold tabular-nums">{progress}%</span>
+        </div>
+        <ProgressBar value={progress} className="mt-5 h-2" />
+        {g.status === "active" && <div className="mt-6 border-t border-line pt-6"><Tracker g={g} ups={ups} /></div>}
       </div>
 
-      {(g.why || g.measure) && (
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {g.why && <div className="card p-5"><p className="text-[12px] font-semibold uppercase tracking-label text-muted">Why it matters</p><p className="mt-2 leading-relaxed">{g.why}</p></div>}
-          {g.measure && <div className="card p-5"><p className="text-[12px] font-semibold uppercase tracking-label text-muted">You&apos;ll know you&apos;ve won when</p><p className="mt-2 leading-relaxed">{g.measure}</p></div>}
-        </div>
-      )}
-
-      {g.status === "active" && <Section title="Check in on this goal"><CheckinCard prompt={checkins[3]} goal={g} /></Section>}
-
-      <Section title="Milestones">
-        <ul className="divide-y divide-line rounded-2xl border border-line">
-          {g.milestones.map((m) => (
-            <li key={m.id} className="flex items-center gap-3 px-5 py-3.5">
-              <button onClick={() => toggleMs(m.id)} aria-pressed={m.done} aria-label={m.done ? "Mark not done" : "Mark done"}
-                className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-md border", m.done ? "border-gold bg-gold text-[#14110A]" : "border-line hover:border-gold-deep")}>
-                {m.done && <Check className="h-4 w-4" />}
-              </button>
-              <span className={cx("flex-1 text-[15px]", m.done && "text-muted line-through")}>{m.text}</span>
-              <button aria-label="Remove milestone" className="p-1 text-muted hover:text-bad" onClick={() => db().goals.update(id, { milestones: g.milestones.filter((x) => x.id !== m.id), updatedAt: now() })}><Trash2 className="h-4 w-4" /></button>
-            </li>
-          ))}
-          <li className="flex items-center gap-2 px-3 py-2">
-            <input value={newMs} onChange={(e) => setNewMs(e.target.value)} placeholder="Add a milestone" className="min-h-[44px] flex-1 bg-transparent px-2 text-[15px] placeholder:text-muted focus:outline-none"
-              onKeyDown={async (e) => { if (e.key === "Enter" && newMs.trim()) { await db().goals.update(id, { milestones: [...g.milestones, { id: uid(), text: newMs.trim(), done: false }], updatedAt: now() }); setNewMs(""); } }} />
-            <button aria-label="Add milestone" className="btn-ghost px-3" disabled={!newMs.trim()} onClick={async () => { await db().goals.update(id, { milestones: [...g.milestones, { id: uid(), text: newMs.trim(), done: false }], updatedAt: now() }); setNewMs(""); }}><Plus className="h-4 w-4" /></button>
-          </li>
-        </ul>
-      </Section>
+      {track === "milestones" && <Milestones g={g} />}
+      {track !== "milestones" && g.milestones.length > 0 && <Milestones g={g} />}
 
       <Section title="Go deeper">
         <div className="flex flex-wrap gap-2">
           <Link href={`/app/frameworks/game-plan?goal=${g.id}`} className="btn-line text-[14px]">Build the Game Plan</Link>
-          <Link href={`/app/frameworks/evidence-file?goal=${g.id}`} className="btn-line text-[14px]">Evidence File</Link>
-          <Link href={`/app/frameworks/define-the-win?goal=${g.id}`} className="btn-ghost text-[14px]">Define the Win</Link>
+          <Link href={`/app/frameworks/one-action-forward?goal=${g.id}`} className="btn-line text-[14px]">One Action Forward</Link>
+          <Link href={`/app/frameworks/evidence-file?goal=${g.id}`} className="btn-ghost text-[14px]">Evidence File</Link>
         </div>
       </Section>
 
       <Section title="History">
-        {timeline.length === 0 ? <p className="text-[14px] text-muted">Check-ins, progress and related entries will show up here.</p> : (
+        {timeline.length === 0 ? <p className="text-[14px] text-muted">Updates, related entries and frameworks will show up here.</p> : (
           <ol className="relative space-y-5 border-l border-line pl-5">
             {timeline.map((t, i) => (
               <li key={i} className="relative">
@@ -115,16 +91,100 @@ export default function GoalPage() {
       <div className="mt-12 flex flex-wrap gap-2 border-t border-line pt-6">
         <button className="btn-ghost text-[14px]" onClick={() => db().goals.update(id, { pinned: !g.pinned, updatedAt: now() })}>{g.pinned ? <><PinOff className="h-4 w-4" /> Unpin</> : <><Pin className="h-4 w-4" /> Pin to Today</>}</button>
         {g.status === "active"
-          ? <><button className="btn-ghost text-[14px]" onClick={() => logProgress(id, 100, "Achieved", "manual")}>Mark achieved</button><button className="btn-ghost text-[14px]" onClick={() => db().goals.update(id, { status: "paused", pinned: false, updatedAt: now() })}>Pause</button></>
+          ? <><button className="btn-ghost text-[14px]" onClick={() => db().goals.update(id, { status: "achieved", updatedAt: now() })}>Mark achieved</button><button className="btn-ghost text-[14px]" onClick={() => db().goals.update(id, { status: "paused", pinned: false, updatedAt: now() })}>Pause</button></>
           : <button className="btn-ghost text-[14px]" onClick={() => db().goals.update(id, { status: "active", updatedAt: now() })}>Reactivate</button>}
         <button className="btn-ghost text-[14px] text-bad" onClick={() => setDel(true)}>Delete</button>
       </div>
 
       <Dialog open={del} onClose={() => setDel(false)} title="Delete this goal?">
-        <p className="text-sub">Its progress history goes with it. Entries linked to it stay in your log.</p>
+        <p className="text-sub">Its tracking history goes with it. Entries linked to it stay in your log.</p>
         <div className="mt-6 flex justify-end gap-2"><button className="btn-ghost" onClick={() => setDel(false)}>Cancel</button>
           <button className="btn bg-bad text-white" onClick={async () => { await db().transaction("rw", db().goals, db().goalUpdates, async () => { await db().goals.delete(id); await db().goalUpdates.where("goalId").equals(id).delete(); }); router.push("/app/goals"); }}>Delete</button></div>
       </Dialog>
     </div>
+  );
+}
+
+/** The one action that moves the bar, specific to how the goal is tracked. */
+function Tracker({ g, ups }: { g: Goal; ups: GoalUpdate[] }) {
+  const track = trackOf(g);
+  const [val, setVal] = useState("");
+  const [note, setNote] = useState("");
+
+  if (track === "number" && g.number) {
+    return (
+      <div>
+        <p className="text-[13px] text-sub">Log where it is now <span className="text-muted">(started at {fmtNum(g.number.start)}, target {fmtNum(g.number.target)} {g.number.unit})</span></p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-[150px_1fr_auto]">
+          <input inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value)} placeholder={String(g.number.current)} className="input" aria-label={`Current ${g.number.unit}`} />
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What moved it? (optional)" className="input" />
+          <button className="btn-gold" disabled={val === "" || isNaN(Number(val))} onClick={async () => { await logNumber(g, Number(val), note); setVal(""); setNote(""); }}>Update</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (track === "habit" && g.habit) {
+    const count = habitCount(ups);
+    const weeks = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(); d.setDate(d.getDate() - 7 * (5 - i));
+      const wk = weekKey(d);
+      return { wk, n: ups.filter((u) => u.source === "habit" && weekKey(new Date(u.createdAt)) === wk).length };
+    });
+    return (
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex items-center gap-3">
+          <button className="btn-gold h-14 px-6 text-[16px]" onClick={() => logHabit(g)}><Plus className="h-5 w-5" /> Log one</button>
+          {count > 0 && <button className="btn-ghost px-3" onClick={() => undoHabit(g)} aria-label="Undo last"><Minus className="h-4 w-4" /></button>}
+        </div>
+        <div aria-label="Last six weeks">
+          <p className="mb-2 text-right text-[11px] uppercase tracking-[0.1em] text-muted">Last 6 weeks</p>
+          <div className="flex items-end gap-1.5">
+            {weeks.map((w) => {
+              const hit = w.n >= g.habit!.perWeek;
+              return <div key={w.wk} title={`${w.n} of ${g.habit!.perWeek}`} className={cx("w-6 rounded-sm", hit ? "bg-gold" : "bg-gold-deep/50")} style={{ height: 8 + Math.min(1, w.n / g.habit!.perWeek) * 32 }} />;
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (track === "milestones") return <p className="text-[14px] text-sub">Tick milestones below as you hit them. Progress updates on its own.</p>;
+
+  return (
+    <div>
+      <p className="text-[13px] text-sub">This goal was set up before tracking types. Pick how to track it:</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button className="btn-line text-[14px]" onClick={() => db().goals.update(g.id, { track: "milestones", updatedAt: now() })}>Milestones</button>
+        <button className="btn-line text-[14px]" onClick={() => db().goals.update(g.id, { track: "habit", habit: { perWeek: 3, label: "times" }, updatedAt: now() })}>Weekly habit</button>
+      </div>
+    </div>
+  );
+}
+
+function Milestones({ g }: { g: Goal }) {
+  const [text, setText] = useState("");
+  const add = async () => { if (!text.trim()) return; await setMilestones(g, [...g.milestones, { id: uid(), text: text.trim(), done: false }]); setText(""); };
+  return (
+    <Section title="Milestones">
+      <ul className="divide-y divide-line rounded-2xl border border-line">
+        {g.milestones.map((m) => (
+          <li key={m.id} className="flex items-center gap-3 px-5 py-3.5">
+            <button onClick={() => toggleMilestone(g, m.id)} aria-pressed={m.done} aria-label={m.done ? "Mark not done" : "Mark done"}
+              className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-md border", m.done ? "border-gold bg-gold text-[#14110A]" : "border-line hover:border-gold-deep")}>
+              {m.done && <Check className="h-4 w-4" />}
+            </button>
+            <span className={cx("flex-1 text-[15px]", m.done && "text-muted line-through")}>{m.text}</span>
+            <button aria-label="Remove milestone" className="p-1 text-muted hover:text-bad" onClick={() => setMilestones(g, g.milestones.filter((x) => x.id !== m.id))}><Trash2 className="h-4 w-4" /></button>
+          </li>
+        ))}
+        <li className="flex items-center gap-2 px-3 py-2">
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a milestone" onKeyDown={(e) => e.key === "Enter" && add()}
+            className="min-h-[44px] flex-1 bg-transparent px-2 text-[15px] placeholder:text-muted focus:outline-none" />
+          <button aria-label="Add milestone" className="btn-ghost px-3" disabled={!text.trim()} onClick={add}><Plus className="h-4 w-4" /></button>
+        </li>
+      </ul>
+    </Section>
   );
 }

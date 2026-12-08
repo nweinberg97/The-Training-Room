@@ -1,12 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowRight, Pin, Plus } from "lucide-react";
+import { ArrowRight, BellRing, Pin, Plus } from "lucide-react";
 import { db, today } from "@/lib/db";
 import { Capture } from "@/components/Capture";
 import { CheckinCard, ProgressBar } from "@/components/Checkin";
-import { Section, relDue } from "@/components/ui";
-import { checkinFor } from "@/config/coach.config";
+import { Section } from "@/components/ui";
+import { MoveRow } from "@/components/MoveRow";
+import { OfferNudge } from "@/components/Offers";
+import { isDemo } from "@/lib/db";
+import { computeProgress, statusLine } from "@/lib/goals";
+import { dueCheckin, snooze } from "@/lib/reminders";
+import { useEffect, useState } from "react";
 
 function greeting(name?: string) {
   const h = new Date().getHours();
@@ -15,21 +20,25 @@ function greeting(name?: string) {
 }
 
 export default function Today() {
-  const prompt = checkinFor();
+  const [clock, setClock] = useState(0);
+  useEffect(() => { const i = setInterval(() => setClock((x) => x + 1), 60000); return () => clearInterval(i); }, []);
   const data = useLiveQuery(async () => {
     const d = db();
     const t = today();
-    const [profile, goals, open, todays, recent] = await Promise.all([
+    const [profile, goals, open, todays, recent, settings] = await Promise.all([
       d.profiles.get("me"),
       d.goals.where("status").equals("active").toArray(),
       d.commitments.where("status").equals("open").sortBy("dueDate"),
       d.checkins.where("date").equals(t).toArray(),
       d.situations.orderBy("createdAt").reverse().limit(3).toArray(),
+      d.settings.get("settings"),
     ]);
-    return { profile, pinned: goals.filter((g) => g.pinned), due: open.filter((c) => c.dueDate <= t), answered: todays.find((c) => c.promptId === prompt.id), recent };
-  }, [prompt.id]);
+    const ups = await d.goalUpdates.toArray();
+    return { profile, pinned: goals.filter((g) => g.pinned), ups, moves: open.slice(0, 5), prompt: dueCheckin(settings, todays), recent };
+  }, [clock]);
+  const [hidden, setHidden] = useState(false);
   if (!data) return null;
-  const { profile, pinned, due, answered, recent } = data;
+  const { profile, pinned, ups, moves, prompt, recent } = data;
 
   return (
     <div className="animate-rise">
@@ -37,7 +46,14 @@ export default function Today() {
 
       <Capture />
 
-      <Section title="Check in"><CheckinCard prompt={prompt} done={answered?.answer} /></Section>
+      {prompt && !hidden && (
+        <Section title="Reminder" action={<button className="text-[13px] text-muted hover:text-sub" onClick={() => { snooze(prompt); setHidden(true); }}>Later</button>}>
+          <div className="relative">
+            <BellRing className="absolute right-5 top-5 h-4 w-4 text-gold-deep" aria-hidden />
+            <CheckinCard prompt={prompt} />
+          </div>
+        </Section>
+      )}
 
       <Section title="Your goals" action={pinned.length ? <Link href="/app/goals" className="text-[13px] text-gold hover:text-gold-hi">All goals</Link> : undefined}>
         {pinned.length === 0 ? (
@@ -50,30 +66,20 @@ export default function Today() {
               <Link key={g.id} href={`/app/goals/${g.id}`} className="card group block p-5 transition hover:border-gold-deep">
                 <div className="flex items-start justify-between gap-4">
                   <p className="font-serif text-[20px] leading-snug"><Pin className="mr-2 inline h-3.5 w-3.5 -translate-y-0.5 text-gold-deep" />{g.title}</p>
-                  <span className="shrink-0 font-semibold tabular-nums text-gold">{g.progress}%</span>
+                  <span className="shrink-0 font-semibold tabular-nums text-gold">{computeProgress(g, ups.filter((u) => u.goalId === g.id))}%</span>
                 </div>
-                <ProgressBar value={g.progress} className="mt-4" />
-                {g.targetDate && <p className="mt-2 text-[12px] text-muted">Target {new Date(g.targetDate + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>}
+                <ProgressBar value={computeProgress(g, ups.filter((u) => u.goalId === g.id))} className="mt-4" />
+                <p className="mt-2 text-[12px] text-muted">{statusLine(g, ups.filter((u) => u.goalId === g.id))}</p>
               </Link>
             ))}
           </div>
         )}
       </Section>
 
-      {due.length > 0 && (
-        <Section title="Report back">
-          <div className="space-y-3">
-            {due.map((c) => (
-              <Link key={c.id} href={`/app/commitments?report=${c.id}`} className="group flex items-center gap-4 rounded-2xl border border-gold-deep/70 bg-gold/[0.06] p-5 transition hover:border-gold">
-                <span className="h-10 w-1 shrink-0 rounded-full bg-gold" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{c.description}</p>
-                  <p className="mt-1 text-[13px] text-sub">Due {relDue(c.dueDate).toLowerCase()} · Did you make the move?</p>
-                </div>
-                <ArrowRight className="h-5 w-5 text-gold" />
-              </Link>
-            ))}
-          </div>
+      {moves.length > 0 && (
+        <Section title="Your moves" action={<Link href="/app/commitments" className="text-[13px] text-gold hover:text-gold-hi">All moves</Link>}>
+          <div className="divide-y divide-line rounded-2xl border border-line">{moves.map((c) => <MoveRow key={c.id} c={c} />)}</div>
+          <p className="mt-2 text-[12px] text-muted">Tick a move when it&apos;s done. That&apos;s how your corner knows what happened.</p>
         </Section>
       )}
 
@@ -91,6 +97,10 @@ export default function Today() {
           </ul>
         </Section>
       )}
+
+      {isDemo()
+        ? <OfferNudge id="training-room" text="Want Clifford in your corner live, every week? The Training Room is where this all started." />
+        : <OfferNudge id="course" text="Go deeper on the six phases with The Fighter's Formula course." />}
     </div>
   );
 }

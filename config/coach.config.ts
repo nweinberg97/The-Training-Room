@@ -191,13 +191,46 @@ export const coachConfig = {
   brand: {
     defaultTheme: "dark" as "dark" | "light",
   },
+
+  /** What the coach sells. Shown inside the app as "Work with Clifford". Links are the coach's public pages. */
+  offers: [
+    {
+      id: "training-room", kind: "membership", name: "Join The Training Room",
+      line: "Train your real decisions and conversations live, every week, with Clifford and other founders and CEOs.",
+      detail: "60 minutes weekly · $12,000 for 12 months", cta: "Book a conversation",
+      url: "https://calendly.com/cliffordstarks/30min",
+    },
+    {
+      id: "course", kind: "course", name: "The Fighter's Formula course",
+      line: "Six steps to master your mind, heart and skills, and turn pressure into power. Go deeper on each phase.",
+      detail: "6 sections · 12 lessons · $299", cta: "See the course",
+      url: "https://thegreatdiscovery.com/courses/the-fighters-formula-winning-the-game-of-life",
+    },
+    {
+      id: "book", kind: "book", name: "The Fighter's Formula, Elite Edition",
+      line: "The book behind the method: the six phases, mindset tools and real stories.",
+      detail: "Kindle and paperback", cta: "Get the book",
+      url: "https://www.amazon.ca/Fighters-Formula-Winning-Life-Elite-ebook/dp/B0FF8FFBN6",
+    },
+    {
+      id: "podcast", kind: "podcast", name: "A Fighter's Journey to Success",
+      line: "Clifford's podcast. Free.", detail: "Spotify", cta: "Listen",
+      url: "https://open.spotify.com/show/0T1DZxgfYEy5maMntUd6jS",
+    },
+  ],
 } as const;
 
 
 export type FrameworkStep = { q: string; hint?: string };
+export type FrameworkOutput = "goal" | "milestones" | "move-today" | "evidence" | "reset" | "ownership" | "alignment" | "review" | "rehearsal";
 export type Framework = {
   id: string; name: string; lens: string; minutes: number; when: string; description: string;
   steps: FrameworkStep[]; status: typeof DRAFT | "confirmed"; kind?: "questions" | "spar";
+  /** What the member walks away with, shown before they start. */
+  output: FrameworkOutput; outputLabel: string;
+  /** What "items" means in the AI reflection for this exercise (e.g. milestones, evidence). */
+  itemsAre?: string;
+  example?: { answers: string[]; summary: string; insight: string; move: string; items?: string[] };
 };
 
 /**
@@ -216,7 +249,9 @@ export const frameworks: Framework[] = [
       { q: "How will you know you've won? What can you see, count or point to?" },
       { q: "What are you not willing to sacrifice to get there?", hint: "Family, health, integrity, your people." },
       { q: "On a scale of 1–10, how committed are you? What would make it a 10?" },
-    ], status: DRAFT,
+    ], output: "goal", outputLabel: "A goal with a clear finish line, ready to track",
+    example: {"answers": ["$24M ARR in 18 months, and I'm still home for dinner most nights.", "The early team bet their careers on this. I want them to get the outcome they were promised.", "$24M ARR on the dashboard, gross margin above 75%, and four dinners a week.", "My evenings with my kids. My health.", "8. A 10 would be a plan that doesn't depend on me working nights."], "summary": "You defined the win as $24M ARR in 18 months without giving up your evenings, driven by what you owe the early team.", "insight": "Your commitment is capped by a plan that depends on you working nights. Is the real constraint the team around you?", "move": "Turn this into a goal, then list the three decisions only you can make this month, by Friday."},
+    status: DRAFT,
   },
   {
     id: "game-plan", name: "Build the Game Plan", lens: "game-plan", minutes: 10,
@@ -227,7 +262,9 @@ export const frameworks: Framework[] = [
       { q: "What's most likely to knock you off course?" },
       { q: "What's your counter when that happens?" },
       { q: "What's the first move you'll make in the next 48 hours?" },
-    ], status: DRAFT,
+    ], output: "milestones", outputLabel: "Milestones added to your goal", itemsAre: "the 3 to 5 milestones (short, concrete, in order) that get them to the goal",
+    example: {"answers": ["Double ARR to $24M in 18 months.", "Land 6 enterprise deals, launch self-serve, cut churn below 1%.", "Hiring before the operating system is fixed, and me becoming the bottleneck.", "Hiring triggers tied to cycle time, and a VP Eng so I'm not in every decision.", "Send the board the one-page operating plan with the triggers."], "summary": "Your plan runs through three moves (enterprise deals, self-serve, churn), with your own bandwidth as the biggest risk.", "insight": "Two of your three counters are about removing yourself from decisions. That might be the real game plan.", "move": "Send the board the operating plan by Thursday.", "items": ["Board approves one-quarter operating plan", "Hire a VP of Engineering", "Close 6 enterprise deals", "Launch the self-serve tier", "Churn below 1% monthly"]},
+    status: DRAFT,
   },
   {
     id: "pressure-into-power", name: "Pressure into Power", lens: "self-mastery", minutes: 5,
@@ -237,7 +274,9 @@ export const frameworks: Framework[] = [
       { q: "What's in your control here, and what isn't?" },
       { q: "How do you want to show up in the next hour?" },
       { q: "What's one move that turns this pressure into fuel?" },
-    ], status: DRAFT,
+    ], output: "reset", outputLabel: "A reset: how you'll show up in the next hour",
+    example: {"answers": ["Board call in 20 minutes and Richard is going to push on hiring again.", "In control: my position, my numbers, my tone. Not: what Richard thinks.", "Calm, clear, and not defensive. Short answers.", "Open with the operating numbers before he can frame it."], "summary": "The pressure is the board call; you've separated what you control from what you don't.", "insight": "You said 'not defensive'. What's the first sign you're getting defensive, and what will you do when you notice it?", "move": "Open the call with the cycle-time numbers, in your first two minutes."},
+    status: DRAFT,
   },
   {
     id: "extreme-responsibility", name: "Extreme Responsibility Audit", lens: "extreme-responsibility", minutes: 8,
@@ -248,7 +287,9 @@ export const frameworks: Framework[] = [
       { q: "What part of this is yours to own, even if it's small?" },
       { q: "If nothing about the other person changed, what would you do differently?" },
       { q: "What will you do, and by when?" },
-    ], status: DRAFT,
+    ], output: "ownership", outputLabel: "An ownership statement and your move",
+    example: {"answers": ["Two of my execs heard about the CTO decision before Daniel did.", "That I had to check with them first, so it's fine.", "I chose the order. I could have gone to Daniel first.", "I'd tell him myself, first, even before I had every detail figured out.", "Tell Daniel this week and own the order in the first two minutes."], "summary": "You've stopped calling the order 'necessary' and named it as a choice you made.", "insight": "Is the discomfort about the decision itself, or about admitting the order to Daniel?", "move": "Tell Daniel this week, and say 'you should have heard it from me first' early."},
+    status: DRAFT,
   },
   {
     id: "evidence-file", name: "Unshakable Faith: Evidence File", lens: "unshakable-faith", minutes: 6,
@@ -258,7 +299,9 @@ export const frameworks: Framework[] = [
       { q: "What hard thing have you already done that proves you can handle this?" },
       { q: "Who believes in you, and what would they say right now?" },
       { q: "What's the next small action that would prove the doubt wrong?" },
-    ], status: DRAFT,
+    ], output: "evidence", outputLabel: "Your Evidence File, saved to reread when doubt hits", itemsAre: "3 to 5 pieces of concrete evidence from their own answers that they can handle this",
+    example: {"answers": ["I'm not the right CEO for the next stage.", "Grew the company from 0 to $12M. Held the line with the board last month.", "Priya. She'd say I always figure it out, just later than I should.", "Send the operating plan this week."], "summary": "Your doubt is about scale; your record says you've handled every stage so far.", "insight": "The doubt shows up loudest right before a hard conversation. Is it about being the CEO, or about this conversation?", "move": "Send the operating plan by Thursday.", "items": ["Grew the company from zero to $12M", "Held my position with the board on hiring", "Priya: 'You always figure it out'", "Closed three enterprise deals this year"]},
+    status: DRAFT,
   },
   {
     id: "one-action-forward", name: "One Action Forward", lens: "passionate-action", minutes: 4,
@@ -267,7 +310,9 @@ export const frameworks: Framework[] = [
       { q: "What's the big move that's freaking you out right now?" },
       { q: "What's the smallest version of it you could do today?" },
       { q: "What's the one action that will actually move you forward? When will you do it?" },
-    ], status: DRAFT,
+    ], output: "move-today", outputLabel: "One move for today, on your list",
+    example: {"answers": ["Telling Daniel we're hiring a VP of Engineering.", "Send him a calendar invite for this week.", "Send the invite before my 10am call, titled 'Engineering, next 12 months'."], "summary": "The big move is the conversation; the action that gets it moving is just the invite.", "insight": "You don't have to be ready for the conversation to send the invite. Which part are you actually avoiding?", "move": "Send Daniel the invite before 10am today."},
+    status: DRAFT,
   },
   {
     id: "mind-heart-skill", name: "Mind · Heart · Skill Check", lens: "self-mastery", minutes: 6,
@@ -277,7 +322,9 @@ export const frameworks: Framework[] = [
       { q: "Heart: what do you actually care about here? Is it driving you or pulling against you?" },
       { q: "Skill: what skill or capability is this situation asking of you?" },
       { q: "Which of the three is out of line, and what would bring it back?" },
-    ], status: DRAFT,
+    ], output: "alignment", outputLabel: "An alignment snapshot: Mind, Heart, Skill", itemsAre: "exactly three short lines, starting with Mind:, Heart:, Skill:, each saying where that one stands",
+    example: {"answers": ["That if I tell Daniel, I'll lose him.", "The early team, and Daniel. It's pulling against me.", "Delivering hard news clearly and kindly.", "Heart. I care so much about the relationship I'm avoiding the conversation that protects it."], "summary": "Your skill isn't the gap; your heart is pulling against the move.", "insight": "What if caring about Daniel is the reason to have the conversation, not the reason to delay it?", "move": "Write the first two sentences you'll say to Daniel, tonight.", "items": ["Mind: telling yourself the conversation ends the relationship", "Heart: care for Daniel is pulling against the move", "Skill: you can deliver hard news; you've done it"]},
+    status: DRAFT,
   },
   {
     id: "weekly-film-review", name: "Weekly Film Review", lens: "self-mastery", minutes: 10,
@@ -288,12 +335,15 @@ export const frameworks: Framework[] = [
       { q: "Which moves did you make, and which did you avoid?" },
       { q: "What will you change next week?" },
       { q: "What do you want to bring to the live session?" },
-    ], status: DRAFT,
+    ], output: "review", outputLabel: "Your week on tape, feeding your log and Walk-in Brief",
+    example: {"answers": ["Board accepted the operating plan.", "Avoided Daniel again.", "Made the board move. Avoided the CTO one.", "Book hard conversations within 24 hours of deciding.", "How to stop over-preparing."], "summary": "Your biggest win was holding your position with the board; the point you left on the table was the Daniel conversation.", "insight": "You act fast when the stakes are business, and slow when they're personal.", "move": "Book the Daniel conversation within 24 hours."},
+    status: DRAFT,
   },
   {
     id: "spar", name: "Spar a Hard Conversation", lens: "game-plan", minutes: 12, kind: "spar",
     when: "There's a conversation you keep putting off.", description: "Rehearse it in three rounds with a realistic counterpart. Notes from your corner between rounds.",
-    steps: [], status: DRAFT,
+    steps: [], output: "rehearsal", outputLabel: "Your opening line, the pushback to expect, and a move",
+    status: DRAFT,
   },
 ];
 

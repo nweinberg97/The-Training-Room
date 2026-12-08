@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowRight, FileText, IdCard, Settings2, Target } from "lucide-react";
+import { ArrowRight, FileText, IdCard, Settings2, Target, Handshake } from "lucide-react";
 import { db } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { coachConfig as C } from "@/config/coach.config";
@@ -14,6 +14,7 @@ export default function Me() {
     { href: "/app/commitments", icon: Target, title: "Moves", body: due ? `${due} waiting for a report-back` : "Commitments and report-backs" },
     { href: "/app/card", icon: IdCard, title: "Your Corner Card", body: pending ? `${pending} suggestion${pending > 1 ? "s" : ""} to review` : "What your corner knows about you" },
     { href: "/app/brief", icon: FileText, title: "Walk-in Brief", body: "Prepare for the next session" },
+    { href: "/app/clifford", icon: Handshake, title: "Work with Clifford", body: "The Training Room, the course, the book" },
     { href: "/app/settings", icon: Settings2, title: "Settings", body: "Local AI, privacy, demo" },
   ];
   return (

@@ -66,7 +66,7 @@ const MemoryIn = z.object({ cornerCard: card, interaction: txt(12000) });
 const BriefIn = z.object({ weekly: txt(24000), cornerCard: card, memberName: txt(100) });
 const CommitIn = z.object({ context: txt(), move: txt(600) });
 const LogIn = z.object({ period: z.enum(["day", "week"]), label: txt(80), records: txt(20000), cornerCard: card });
-const FrameIn = z.object({ name: txt(120), description: txt(400), qa: txt(12000), cornerCard: card });
+const FrameIn = z.object({ name: txt(120), description: txt(400), qa: txt(12000), cornerCard: card, itemsAre: z.string().max(300).default("") });
 
 const difficultyLine = (d: string) => C.spar.difficulties.find((x) => x.id === d)?.line ?? "";
 
@@ -292,9 +292,10 @@ Do not invent progress. Do not pad.`,
         `TASK: The member just worked through the "${i.name}" exercise (${i.description}). Reflect it back like a cornerman.
 - summary: 2-4 sentences in second person, using their own words, capturing what they worked out.
 - insight: one sharp observation or question they may not have seen (a hypothesis, not a verdict).
-- move: one specific next move with timing, drawn from their answers.
+- move: one specific next move with timing, drawn from their answers.${i.itemsAre ? `
+- items: ${i.itemsAre}.` : ""}
 Never add facts they didn't give.`,
-        jsonRule(`{"summary":"","insight":"","move":""}`),
+        jsonRule(i.itemsAre ? `{"summary":"","insight":"","move":"","items":[""]}` : `{"summary":"","insight":"","move":""}`),
       ].join("\n\n"),
       user: `CORNER CARD:\n${i.cornerCard || "(none)"}\n\nTHEIR ANSWERS:\n${i.qa}`,
     }),

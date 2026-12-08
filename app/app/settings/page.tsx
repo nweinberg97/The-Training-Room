@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CheckCircle2, CircleAlert, Copy, Cpu, Database, Download, FlaskConical, Loader2, Moon, Sun, Trash2, Upload } from "lucide-react";
-import { db, defaultSettings, isDemo, saveSettings, setDemo, DEMO_DB } from "@/lib/db";
+import { db, defaultReminders, defaultSettings, isDemo, saveSettings, setDemo, DEMO_DB } from "@/lib/db";
 import { exportAll, parseImport, applyImport, deleteEverything } from "@/lib/export";
 import { coachConfig as C } from "@/config/coach.config";
 import { Dialog, ErrorNote, PageHeader, Pill, Section, cx, fmtDate } from "@/components/ui";
@@ -185,6 +185,11 @@ export default function Settings() {
         {impErr && <div className="mt-3"><ErrorNote message={impErr} /></div>}
       </Section>
 
+      {/* Reminders */}
+      <Section title="Check-in reminders">
+        <Reminders r={settings?.reminders ?? defaultReminders} />
+      </Section>
+
       {/* Appearance */}
       <Section title="Appearance">
         <div className="flex gap-2">
@@ -242,6 +247,37 @@ export default function Settings() {
           </div>
         </div>
       </Dialog>
+    </div>
+  );
+}
+
+function Reminders({ r }: { r: typeof defaultReminders }) {
+  const [perm, setPerm] = useState<string>(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
+  const set = (patch: Partial<typeof defaultReminders>) => saveSettings({ reminders: { ...r, ...patch } });
+  return (
+    <div className="rounded-2xl border border-line p-5">
+      <div className="flex items-center justify-between gap-4">
+        <div><p className="text-[15px]">Remind me to check in</p><p className="text-[13px] text-muted">A short prompt on Today at the times you choose. Nothing in between.</p></div>
+        <button role="switch" aria-checked={r.enabled} aria-label="Check-in reminders" onClick={() => set({ enabled: !r.enabled })}
+          className={cx("relative h-7 w-12 shrink-0 rounded-full transition", r.enabled ? "bg-gold" : "bg-line")}>
+          <span className={cx("absolute top-1 h-5 w-5 rounded-full bg-ink transition", r.enabled ? "left-6" : "left-1")} />
+        </button>
+      </div>
+      {r.enabled && (
+        <>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <label className="block"><span className="mb-1.5 block text-[13px] text-sub">Morning</span><input type="time" value={r.morning} onChange={(e) => set({ morning: e.target.value })} className="input" /></label>
+            <label className="block"><span className="mb-1.5 block text-[13px] text-sub">Evening</span><input type="time" value={r.evening} onChange={(e) => set({ evening: e.target.value })} className="input" /></label>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            {perm === "granted"
+              ? <button className="btn-line text-[14px]" onClick={() => set({ notify: !r.notify })}>{r.notify ? "Notifications on · turn off" : "Turn on notifications"}</button>
+              : perm === "unsupported" ? <span className="text-[13px] text-muted">This browser can&apos;t show notifications.</span>
+              : <button className="btn-line text-[14px]" onClick={async () => { const p = await Notification.requestPermission(); setPerm(p); if (p === "granted") set({ notify: true }); }}>Also send a notification</button>}
+          </div>
+          <p className="mt-3 text-[12px] text-muted">Notifications show while The Training Room is open in a tab or installed as an app. Background reminders on your phone come with the native app.</p>
+        </>
+      )}
     </div>
   );
 }

@@ -12,15 +12,17 @@ The flow is deliberately simple: **speak → summary → goals → log → check
 
 | | |
 |---|---|
-| **Today** | A big mic button (typing is one tap away), today's check-in prompt, pinned goals with progress, moves due for report-back, and recent entries. |
-| **Voice** | Transcribed privately on your Mac with MLX Whisper. If that isn't installed, the browser's own dictation is used as a fallback, and the app says so. |
+| **Today** | A big mic button (typing is one tap away), pinned goals with real status lines, your open moves as check-offs, recent entries, and a check-in card only when a reminder is due. |
+| **Voice** | Tap the mic and talk. The mic stays on and your words appear live as you speak (MLX Whisper transcribes 6-second segments on your Mac while you keep talking). Tap stop and you land on the summary, with no edit box in between. The browser's own dictation is a disclosed fallback. |
 | **Summary** | Every entry becomes: what's happening, what's at stake, where you're stuck, your corner's question, and your next move. It's auto-linked to a goal when one clearly fits. |
-| **Goals** | Pinned to Today. Progress bar, milestones, check-ins that move the bar, and a history of everything related. |
+| **Goals** | Each goal is tracked by something real: **a number** (start → target, e.g. 16.2 of 24 $M ARR), **milestones** (checklist), or **a weekly habit** (e.g. 3 of 4 dinners at home this week, with a 6-week chart). Progress is calculated, never guessed. |
+| **Moves** | The specific things you said you'd do, with a date. Tick the circle when it's done; use … for "didn't happen", "changed the plan" or a new date. |
 | **Log** | Daily and weekly views of entries, check-ins and progress, with on-demand AI summaries (wins, themes, next focus). The Walk-in Brief for the live session is one tap away. |
-| **Check-ins** | Morning ("the one move that makes today a win"), evening, weekly, and per-goal prompts. Answer by voice or typing. |
-| **Frameworks** | Clifford's exercises, one question at a time: Define the Win, Build the Game Plan, One Action Forward, Pressure into Power, Extreme Responsibility Audit, Evidence File, Mind · Heart · Skill Check, Weekly Film Review, and Spar (rehearse a hard conversation over three rounds with coaching notes). |
-| **Me** | Moves and report-backs, Corner Card (transparent memory you approve), Walk-in Brief, settings, privacy, export and delete. |
-| **Demo** | `/app?demo=1`: Marcus Bell (fictional founder) with goals, check-ins, logs and a completed Spar. The banner has **Reset demo**, **Exit demo** and **Back to site**. |
+| **Check-in reminders** | Morning and evening times (default 7:30 am / 8:30 pm) in Settings, weekly on Sunday evening. The card appears on Today at that time, with **Later** to snooze, and can raise a system notification while the app is open. |
+| **Frameworks** | Built on the six phases Clifford teaches in his book and course; the questions are drafts for his review. Each shows what you walk away with and has a worked example. Results become something concrete: Define the Win → a tracked goal; Game Plan → milestones added to a goal; One Action Forward → today's move; Evidence File → saved to the Corner Card; Mind · Heart · Skill → an alignment snapshot; Weekly Film Review → feeds the log and brief. **Spar** can start directly: say who and what, then three rounds with notes and a Fight Review. |
+| **Work with Clifford** | In-app upsell: demo banner "Book a call with Clifford", a sidebar card, a page with The Training Room membership, the Fighter's Formula course, the book and the podcast, and quiet nudges after frameworks, Spar and on Today. Links are in `config/coach.config.ts → offers`. |
+| **Me** | Moves, Corner Card (transparent memory you approve), Walk-in Brief, Work with Clifford, settings, privacy, export and delete. |
+| **Demo** | `/app?demo=1`: Marcus Bell (fictional founder) with typed goals, check-ins, logs and a completed Spar. The banner has **Reset demo**, **Exit demo** and **Back to site**. |
 
 ## Web preview
 

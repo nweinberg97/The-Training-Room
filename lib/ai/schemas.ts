@@ -68,5 +68,5 @@ export const LogOut = z.object({
 });
 export type LogOut = z.infer<typeof LogOut>;
 
-export const FrameworkOut = z.object({ summary: s(700), insight: s(400), move: s(240) });
+export const FrameworkOut = z.object({ summary: s(700), insight: s(400), move: s(240), items: z.array(s(200)).max(6).optional() });
 export type FrameworkOut = z.infer<typeof FrameworkOut>;

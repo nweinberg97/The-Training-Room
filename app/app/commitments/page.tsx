@@ -7,7 +7,8 @@ import { Plus, Pencil } from "lucide-react";
 import { db, now, stamp, today } from "@/lib/db";
 import { proposeMemory } from "@/lib/actions";
 import { CommitmentComposer } from "@/components/CommitmentComposer";
-import { Dialog, Empty, Field, PageHeader, Pill, Section, cx, fmtDate, relDue, useCrisis } from "@/components/ui";
+import { Dialog, Empty, Field, PageHeader, Pill, Section, cx, fmtDate, useCrisis } from "@/components/ui";
+import { MoveRow } from "@/components/MoveRow";
 import { screenText } from "@/lib/safety";
 import type { Commitment, ReportBack } from "@/lib/types";
 
@@ -35,56 +36,23 @@ export default function Commitments() {
     return { all, reports, situations };
   }, []);
   if (!data) return null;
-  const t = today();
   const open = data.all.filter((c) => c.status === "open").sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-  const due = open.filter((c) => c.dueDate <= t);
-  const upcoming = open.filter((c) => c.dueDate > t);
   const history = data.all.filter((c) => c.status !== "open").sort((a, b) => (b.completedAt ?? b.updatedAt).localeCompare(a.completedAt ?? a.updatedAt));
   const sitTitle = (id?: string) => data.situations.find((s) => s.id === id)?.title;
   const reporting = data.all.find((c) => c.id === reportId);
 
   return (
     <div className="animate-rise">
-      <PageHeader label="Act · Report" title="Your moves"><button className="btn-line" onClick={() => setNewOpen(true)}><Plus className="h-4 w-4" /> New move</button></PageHeader>
+      <PageHeader label="Follow-through" title="Your moves"><button className="btn-line" onClick={() => setNewOpen(true)}><Plus className="h-4 w-4" /> New move</button></PageHeader>
+      <p className="-mt-6 mb-10 max-w-xl text-sub">A move is one specific thing you committed to doing, with a date. Tick it off when it&apos;s done. Your log and your brief for Clifford pick it up from there.</p>
 
       {open.length === 0 && history.length === 0 && (
         <Empty title="No moves yet." body="Every situation can end in one specific move with a date. Lock one in from a situation, a review or a spar." />
       )}
 
-      {due.length > 0 && (
-        <Section title="Needs report-back" className="mt-0">
-          <div className="space-y-3">
-            {due.map((c) => (
-              <div key={c.id} className="rounded-2xl border border-gold-deep/70 bg-gold/[0.05] p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="font-serif text-[20px] leading-snug">{c.description}</p>
-                    <p className="mt-1 text-[13px] text-sub">Due {relDue(c.dueDate).toLowerCase()}{sitTitle(c.situationId) ? ` · ${sitTitle(c.situationId)}` : ""}</p>
-                  </div>
-                  <button aria-label="Edit move" className="btn-ghost px-2" onClick={() => setEdit(c)}><Pencil className="h-4 w-4" /></button>
-                </div>
-                <button className="btn-gold mt-4" onClick={() => setReportId(c.id)}>Report back</button>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {upcoming.length > 0 && (
-        <Section title="Upcoming">
-          <ul className="divide-y divide-line rounded-2xl border border-line">
-            {upcoming.map((c) => (
-              <li key={c.id} className="flex items-center gap-4 px-5 py-4">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px]">{c.description}</p>
-                  {c.doneDefinition && <p className="mt-0.5 text-[13px] text-muted">Done: {c.doneDefinition}</p>}
-                </div>
-                <span className="shrink-0 text-[13px] text-sub">{relDue(c.dueDate)}</span>
-                <button aria-label="Edit move" className="btn-ghost px-2" onClick={() => setEdit(c)}><Pencil className="h-4 w-4" /></button>
-                <button className="shrink-0 text-[13px] font-semibold text-gold" onClick={() => setReportId(c.id)}>Report</button>
-              </li>
-            ))}
-          </ul>
+      {open.length > 0 && (
+        <Section title="Open" className="mt-0">
+          <div className="divide-y divide-line rounded-2xl border border-line">{open.map((c) => <MoveRow key={c.id} c={c} onEdit={setEdit} />)}</div>
         </Section>
       )}
 

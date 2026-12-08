@@ -90,7 +90,8 @@ export function stamp<T extends object>(o: T) {
   return { id: uid(), createdAt: t, updatedAt: t, ...o };
 }
 
-export const defaultSettings: Settings = { id: "settings", theme: "dark", keepTranscripts: true, maxRecordingSeconds: 300 };
+export const defaultReminders = { enabled: true, morning: "07:30", evening: "20:30", notify: false };
+export const defaultSettings: Settings = { id: "settings", theme: "dark", keepTranscripts: true, maxRecordingSeconds: 300, reminders: defaultReminders };
 
 export async function getSettings(): Promise<Settings> {
   return (await db().settings.get("settings")) ?? defaultSettings;

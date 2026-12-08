@@ -4,6 +4,7 @@ import { ai, compactCard, lensName, situationText } from "./client";
 import type { SituationOut, MemoryOut, CommitmentDraftOut, LogOut, FrameworkOut } from "./ai/schemas";
 import type { Checkin, Commitment, CornerCardItem, Goal, Situation } from "./types";
 import { frameworks } from "@/config/coach.config";
+import { computeProgress } from "./goals";
 
 export async function saveCapture(text: string, type: "voice" | "text", quick: boolean) {
   const c = stamp({ type, text, quick, status: quick ? ("inbox" as const) : ("draft" as const) });
@@ -90,13 +91,17 @@ export function dueIn(days: number) {
 
 /* ---------- goals ---------- */
 
-export async function addGoal(g: Pick<Goal, "title" | "why" | "measure" | "targetDate"> & { milestones?: string[] }) {
+export async function addGoal(g: Pick<Goal, "title" | "why" | "measure" | "targetDate"> & {
+  milestones?: string[]; track?: Goal["track"]; number?: Goal["number"]; habit?: Goal["habit"];
+}) {
   const pinnedCount = await db().goals.filter((x) => x.pinned && x.status === "active").count();
+  const milestones = (g.milestones ?? []).filter(Boolean).map((text) => ({ id: uid(), text, done: false }));
   const rec: Goal = {
     ...stamp({}), title: g.title, why: g.why, measure: g.measure, targetDate: g.targetDate || undefined,
-    progress: 0, pinned: pinnedCount < 3, status: "active",
-    milestones: (g.milestones ?? []).filter(Boolean).map((text) => ({ id: uid(), text, done: false })),
+    progress: 0, pinned: pinnedCount < 3, status: "active", milestones,
+    track: g.track ?? (milestones.length ? "milestones" : "manual"), number: g.number, habit: g.habit,
   };
+  if (rec.track === "number" && rec.number) rec.progress = computeProgress(rec);
   await db().goals.add(rec);
   return rec.id;
 }
@@ -170,7 +175,7 @@ export async function reflectFramework(runId: string) {
   const fw = frameworks.find((f) => f.id === run?.frameworkId);
   if (!run || !fw) return;
   const qa = fw.steps.map((s, i) => `Q: ${s.q}\nA: ${run.answers[i] ?? ""}`).join("\n\n");
-  const out = await ai<FrameworkOut>("frameworkReflection", { name: fw.name, description: fw.description, qa, cornerCard: await compactCard() }, qa);
+  const out = await ai<FrameworkOut>("frameworkReflection", { name: fw.name, description: fw.description, qa, cornerCard: await compactCard(), itemsAre: fw.itemsAre ?? "" }, qa);
   await d.frameworkRuns.update(runId, { output: out, status: "completed", updatedAt: now() });
   void proposeMemory(`Completed the "${fw.name}" exercise.\n${qa}\nReflection: ${out.summary} Move: ${out.move}`, runId, "manual");
   return out;

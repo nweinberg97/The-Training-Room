@@ -36,11 +36,11 @@ export default function Landing() {
             <Link href="/app?demo=1" className="inline-flex min-h-[54px] items-center border border-line px-6 text-[15px] transition hover:border-gold">Try the demo</Link>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-[420px]">
-          <div className="relative border border-line bg-[radial-gradient(circle_at_50%_40%,rgba(233,185,73,0.12),transparent_65%)] px-9 pb-16 pt-10">
+        <div className="relative mx-auto w-full max-w-[360px]">
+          <div className="relative border border-line bg-[radial-gradient(circle_at_50%_40%,rgba(233,185,73,0.12),transparent_65%)] px-10 pb-16 pt-10">
             <div className="rotate-[3deg] border-[3px] border-gold shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] transition duration-500 hover:rotate-[1.5deg]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="block aspect-[3/4] w-full object-cover object-top" />
+              <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="photo-duo block aspect-[424/600] w-full object-cover object-top" />
             </div>
             <div className="absolute -bottom-6 left-6 right-6 border border-line bg-surface/95 px-5 py-4 backdrop-blur">
               <p className="font-serif text-xl">Clifford Starks</p>
@@ -74,16 +74,23 @@ export default function Landing() {
 
       <section className="border-t border-line bg-surface/40">
         <div className="mx-auto grid max-w-[1160px] items-center gap-14 px-6 py-24 md:grid-cols-2 md:px-10 md:py-28">
-          <div className="grid grid-cols-[1.1fr_1fr] gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/clifford-cage.jpg" alt="Clifford Starks in the cage before a professional fight" className="photo-duo aspect-[2/3] w-full border border-line object-cover" />
-            <div className="flex flex-col gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/clifford-strike.jpg" alt="Clifford Starks throwing a punch during a fight" className="photo-duo aspect-square w-full border border-line object-cover" />
-              <div className="flex flex-1 flex-col justify-end border border-line bg-ink p-5">
-                <p className="font-serif text-[40px] leading-none text-gold">&lt;1 yr</p>
-                <p className="mt-2 text-[13px] leading-snug text-sub">From setting the goal to fighting in the UFC.</p>
-              </div>
+          <div>
+            <div className="grid grid-cols-3 gap-3 sm:max-w-[420px]">
+              {[
+                ["/images/clifford-cage.jpg", "Clifford Starks in the cage before a professional fight", "In the cage"],
+                ["/images/clifford-strike.jpg", "Clifford Starks throwing a punch during a fight", "UFC & Bellator"],
+                ["/images/clifford-portrait.jpg", "Portrait of Clifford Starks", "Pro 2009–2017"],
+              ].map(([src, alt, cap]) => (
+                <figure key={src} className="m-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt={alt} className="photo-duo aspect-square w-full max-w-[112px] border border-line object-cover" />
+                  <figcaption className="mt-2 text-[12px] text-muted">{cap}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden border border-line bg-line sm:max-w-[420px]">
+              <div className="bg-ink p-5"><p className="font-serif text-[40px] leading-none text-gold">&lt;1 yr</p><p className="mt-2 text-[13px] leading-snug text-sub">From setting the goal to fighting in the UFC.</p></div>
+              <div className="bg-ink p-5"><p className="font-serif text-[40px] leading-none text-gold">D1</p><p className="mt-2 text-[13px] leading-snug text-sub">NCAA wrestler at Arizona State.</p></div>
             </div>
           </div>
           <div>

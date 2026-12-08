@@ -9,6 +9,9 @@ import { CrisisProvider, cx } from "@/components/ui";
 import { Onboarding } from "@/components/Onboarding";
 import { Wordmark } from "@/components/Wordmark";
 import { registerSW } from "@/lib/sw";
+import { OfferSidebar } from "@/components/Offers";
+import { coachConfig as C } from "@/config/coach.config";
+import { dueCheckin, notifyOnce } from "@/lib/reminders";
 
 const NAV = [
   { href: "/app", label: "Today", icon: Home, exact: true },
@@ -57,6 +60,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [ready]);
   const pending = useLiveQuery(() => (ready ? db().memoryProposals.where("status").equals("pending").count() : 0), [ready]);
 
+  // Check-in reminders: a system notification at the member's times, while the app is open.
+  useEffect(() => {
+    if (!ready) return;
+    const tick = async () => {
+      const d = db();
+      const [settings, todays] = await Promise.all([d.settings.get("settings"), d.checkins.where("date").equals(new Date().toLocaleDateString("en-CA")).toArray()]);
+      if (!settings?.reminders?.notify) return;
+      const p = dueCheckin(settings, todays);
+      if (p) notifyOnce(p);
+    };
+    void tick();
+    const i = setInterval(tick, 60000);
+    return () => clearInterval(i);
+  }, [ready]);
+
   const active = (href: string, exact?: boolean) => (exact ? path === href : path === href || path.startsWith(href + "/"));
 
   if (!ready || profile === null) {
@@ -73,6 +91,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <button className="underline underline-offset-2" onClick={async () => { const { default: Dexie } = await import("dexie"); await Dexie.delete(DEMO_DB); window.location.href = "/app?demo=1"; }}>Reset demo</button>
               <button className="underline underline-offset-2" onClick={() => { setDemo(false); window.location.href = "/app"; }}>Exit demo</button>
               <button className="underline underline-offset-2" onClick={() => { window.location.href = "/"; }}>Back to site</button>
+              <a className="rounded-full bg-[#14110A] px-3 py-0.5 text-gold no-underline" href={C.offers[0].url} target="_blank" rel="noopener noreferrer">Book a call with Clifford ↗</a>
             </span>
           </div>
         )}
@@ -102,7 +121,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Link href="/" className="mt-auto mb-3 flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-[13px] text-muted hover:text-sub">← Back to site</Link>
+          <div className="mt-auto" />
+          <OfferSidebar />
+          <Link href="/" className="mb-3 flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-[13px] text-muted hover:text-sub">← Back to site</Link>
           <div className="flex items-center gap-3 rounded-xl border border-line p-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/clifford-avatar.jpg" alt="" className="h-9 w-9 rounded-full object-cover grayscale" />
