@@ -33,7 +33,7 @@ export const ollama: LocalLLMProvider = {
   id: "ollama",
   label: "Ollama",
   endpoint: base,
-  defaultModel: () => process.env.OLLAMA_MODEL || "qwen3:8b",
+  defaultModel: () => process.env.OLLAMA_MODEL || "gemma4:12b",
 
   async listModels(timeoutMs = 2500): Promise<LocalModel[]> {
     let res: Response;

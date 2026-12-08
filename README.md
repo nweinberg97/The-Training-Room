@@ -24,6 +24,14 @@ The flow is deliberately simple: **speak → summary → goals → log → check
 | **Me** | Moves, About you (transparent memory you approve), Session prep, Work with Clifford, settings, privacy, export and delete. |
 | **Demo** | `/app?demo=1`: Marcus Bell (fictional founder) with typed goals, check-ins, logs and a completed Spar. The banner has **Reset demo**, **Exit demo** and **Back to site**. |
 
+### Which AI model, and why
+
+- **Mac app (default):** Google's **Gemma 4 E4B**, quantization-aware 4-bit MLX build (`mlx-community/gemma-4-E4B-it-qat-4bit`, about 3 GB, Apache 2.0). With Ollama: `gemma4:12b` (16 GB+ RAM) or `gemma4:e4b`. Override with `MLX_MODEL` / `OLLAMA_MODEL`.
+- **Web preview (GitHub Pages):** "Turn on private AI" downloads **Gemma 4 E2B** (about 1.5 GB, once) and runs it in the browser on the device's GPU with Transformers.js and WebGPU. Nothing leaves the device.
+- **Claude artifact preview:** summaries run through Claude.
+- **No AI available:** a rules-based quick summary, clearly labelled, with a button to get the real one.
+- Safety does not rest on the model alone: official checkpoints only (no "abliterated" builds), a crisis screen before any model call, one narrow task per prompt, JSON output validated against a schema, and all data kept on the device.
+
 ## Web preview
 
 Visit the GitHub Pages site (`index.html` at the repo root) to see the landing page and browse the demo. Live AI isn't available there because it runs on your Mac.
@@ -41,7 +49,7 @@ npm install
 cp .env.example .env.local
 
 npm run ai                      # terminal 1: starts mlx_lm.server on 127.0.0.1:8080
-                                # (first run downloads Qwen3-8B-4bit, ~4.7 GB; on 8 GB RAM set MLX_MODEL=mlx-community/Qwen3-4B-4bit)
+                                # (first run downloads Google's Gemma 4 E4B, QAT 4-bit, ~3 GB)
 npm run build && npm start      # terminal 2: http://127.0.0.1:3000
 ```
 

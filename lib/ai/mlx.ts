@@ -4,10 +4,10 @@ import { LocalAIError, loopback, netError, stripThink, thinkFilter, type ChatOpt
 /**
  * Apple MLX (open source) via `mlx_lm.server`, which serves an OpenAI-style
  * HTTP API on loopback. Start it with:
- *   mlx_lm.server --model mlx-community/Qwen3-8B-4bit --host 127.0.0.1 --port 8080
+ *   mlx_lm.server --model mlx-community/gemma-4-E4B-it-qat-4bit --host 127.0.0.1 --port 8080
  */
 const base = () => loopback(process.env.MLX_BASE_URL, "http://127.0.0.1:8080");
-const DEFAULT = () => process.env.MLX_MODEL || "mlx-community/Qwen3-8B-4bit";
+const DEFAULT = () => process.env.MLX_MODEL || "mlx-community/gemma-4-E4B-it-qat-4bit";
 
 async function post(o: ChatOpts, stream: boolean) {
   let res: Response;
@@ -15,7 +15,7 @@ async function post(o: ChatOpts, stream: boolean) {
     res = await fetch(`${base()}/v1/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      // Qwen3 and similar models think by default; ask the chat template to answer directly.
+      // Some models (Qwen3, Gemma 4 with <|think|>) can think first; ask the chat template to answer directly.
       body: JSON.stringify({ model: o.model, messages: o.messages, temperature: o.temperature, max_tokens: o.maxTokens, stream, chat_template_kwargs: { enable_thinking: false } }),
       signal: AbortSignal.timeout(o.timeoutMs ?? 240_000),
     });

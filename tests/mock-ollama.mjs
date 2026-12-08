@@ -43,7 +43,7 @@ http.createServer((req, res) => {
 http.createServer((req, res) => {
   if (req.url.startsWith("/v1/models")) {
     res.setHeader("Content-Type", "application/json");
-    return res.end(JSON.stringify({ object: "list", data: [{ id: "mlx-community/Qwen3-8B-4bit", object: "model" }] }));
+    return res.end(JSON.stringify({ object: "list", data: [{ id: "mlx-community/gemma-4-E4B-it-qat-4bit", object: "model" }] }));
   }
   let body = "";
   req.on("data", (c) => (body += c));

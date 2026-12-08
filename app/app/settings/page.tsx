@@ -134,12 +134,12 @@ export default function Settings() {
             {health.ai.backend === "mlx" ? (
               <>
                 {(!health.ai.running || !health.voice.binary || !health.voice.ffmpeg) && <div className="space-y-2"><p className="text-[13px] text-muted">1 · Install Apple MLX tools and ffmpeg</p><Cmd>brew install uv ffmpeg && uv tool install mlx-lm && uv tool install mlx-whisper</Cmd></div>}
-                {!health.ai.running && <div className="space-y-2"><p className="text-[13px] text-muted">2 · Start the local model server (first run downloads ~4.7 GB). Leave it running. On 8 GB RAM, use mlx-community/Qwen3-4B-4bit.</p><Cmd>{`mlx_lm.server --model ${health.ai.defaultModel} --host 127.0.0.1 --port 8080`}</Cmd><p className="text-[12px] text-muted">Or from the project folder: npm run ai</p></div>}
+                {!health.ai.running && <div className="space-y-2"><p className="text-[13px] text-muted">2 · Start the local model server (first run downloads ~3 GB of Google's Gemma 4). Leave it running.</p><Cmd>{`mlx_lm.server --model ${health.ai.defaultModel} --host 127.0.0.1 --port 8080`}</Cmd><p className="text-[12px] text-muted">Or from the project folder: npm run ai</p></div>}
               </>
             ) : (
               <>
                 {!health.ai.running && <div className="space-y-2"><p className="text-[13px] text-muted">Install and start Ollama</p><Cmd>brew install ollama && brew services start ollama</Cmd></div>}
-                {!models.length && <div className="space-y-2"><p className="text-[13px] text-muted">Download the model (~5 GB)</p><Cmd>ollama pull qwen3:8b</Cmd></div>}
+                {!models.length && <div className="space-y-2"><p className="text-[13px] text-muted">Download the model (~8 GB, Google's Gemma 4)</p><Cmd>ollama pull gemma4:12b</Cmd></div>}
                 {(!health.voice.binary || !health.voice.model) && <div className="space-y-2"><p className="text-[13px] text-muted">Voice</p><Cmd>brew install whisper-cpp ffmpeg && npm run setup:whisper</Cmd></div>}
               </>
             )}
