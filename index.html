@@ -318,8 +318,8 @@ const memo=()=>`Name: ${S.name}. Goals: ${S.goals.filter(g=>g.status==="active")
 let V2={on:false,target:null,base:"",live:"",rec:null,stopping:false,t0:0};let tick=null;
 function startVoice(target){
  const el=()=>document.getElementById(target);
- V2={on:true,target,base:target==="cap"?"":(el()?.value||"").trim(),live:"",rec:null,stopping:false,t0:Date.now()};
- const apply=()=>{const t=(V2.base+" "+V2.live).trim();if(target==="cap"){V.draft=t;const x=el();if(x){x.innerHTML=t?e(t):'<span class="muted">Listening… start talking.</span>';x.scrollTop=x.scrollHeight}return}const x=el();if(x)x.value=t;syncDraft(target)};
+ V2={on:true,target,base:target==="cap"?(V.draft||"").trim():(el()?.value||"").trim(),live:"",rec:null,stopping:false,t0:Date.now()};
+ const apply=()=>{const t=(V2.base+" "+V2.live).trim();if(target==="cap"){V.draft=t;if(V.stage==="review"&&!V.editing){render();return}const x=el();if(x){x.innerHTML=t?e(t):'<span class="muted">Listening… start talking.</span>';x.scrollTop=x.scrollHeight}return}const x=el();if(x)x.value=t;syncDraft(target)};
  clearInterval(tick);tick=setInterval(()=>{const x=document.getElementById("tmr");if(!V2.on){clearInterval(tick);return}if(x){const s=Math.floor((Date.now()-V2.t0)/1000);x.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}},500);
  if(dict){
   dict.onPartial(({text})=>{V2.live=text;apply()});
@@ -352,11 +352,19 @@ const moveRow=m=>`<div class="mv"><button class="circ" data-act="done" data-id="
 const offerNudge=(id,text)=>{const o=OFFERS.find(x=>x.id===id);return `<div class="offer"><span class="sub" style="flex:1;min-width:220px">${e(text||o.line)}</span><a href="${o.url}" target="_blank" rel="noopener noreferrer">${e(o.cta)} ↗</a></div>`};
 const goalCard=g=>`<button class="card item" data-act="goal" data-id="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span class="serif" style="font-size:20px">${e(g.title)}</span><b style="color:var(--gold)">${prog(g)}%</b></span>${barH(prog(g))}<span class="sub" style="font-size:13px;display:block;margin-top:8px">${e(stat(g))}</span></button>`;
 function capture(){
- if(V.busy==="synth")return think("Your corner is reviewing… finding what's at stake.");
+ if(V.busy==="synth")return think("Your corner is reviewing… finding what's at stake.")+(V.draft?`<p class="serif muted" style="font-style:italic;text-align:left;border-left:2px solid var(--ln);padding-left:14px;margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${e(V.draft)}</p>`:"");
  if(V.stage==="listening")return `<p class="lbl"><span class="dot"></span>Recording · <span id="tmr">0:00</span></p>
-  <button class="rec" data-act="capDone" aria-label="Stop and summarize"><i></i></button><p class="muted" style="font-size:13px;margin:6px 0 0">Tap to stop. Just keep talking; no need to edit yourself.</p>
+  <button class="rec" data-act="capStop" aria-label="Stop recording"><i></i></button>
   <div class="live" id="cap" aria-live="polite">${V.draft?e(V.draft):'<span class="muted">Listening… start talking.</span>'}</div>${errBox()}
-  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px"><button class="btn ghost" data-act="cancelCap">Cancel</button><button class="btn gold" data-act="capDone">Done · summarize</button></div>`;
+  <p class="muted" style="font-size:13px;margin:14px 0 0">${V.stopping?"Getting your last words…":"Tap the square when you're done. You'll see everything before anything happens."}</p>
+  <button class="muted" data-act="cancelCap" style="font-size:13px;margin-top:10px;text-decoration:underline">Discard</button>`;
+ if(V.stage==="review"){const t=V.draft.trim();
+  if(!t)return `<p class="serif" style="font-size:22px;margin:0">I didn't catch anything.</p><p class="sub" style="font-size:14px">Try again a little closer to the mic, or type instead.</p>${errBox()}<div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn ghost" data-act="type">⌨ Type instead</button><button class="btn gold" data-act="talk">🎙 Try again</button></div>`;
+  return `<div style="text-align:left"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="lbl" style="margin:0">Your words</p><span class="muted" style="font-size:12px">${t.split(/\s+/).length} words</span></div>
+  ${V.editing?`<textarea id="capE" rows="8" class="serif" style="font-size:19px;margin-top:14px">${e(t)}</textarea>`:`<div class="live" style="border:1px solid var(--ln);border-radius:16px;background:#0b0b0a;margin-top:14px;max-height:340px">${e(t)}</div>`}
+  <p class="muted" style="font-size:13px;margin:10px 0 0">Look right? Summarize it, or keep talking to add more.</p>${errBox()}
+  <div style="display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap-reverse"><span style="display:flex;gap:4px;flex-wrap:wrap">${V.sure?`<button class="btn ghost" style="color:var(--bad)" data-act="capDel">Delete for good</button><button class="btn ghost" data-act="capKeep">Keep it</button>`:`<button class="btn ghost" data-act="capAsk">🗑 Delete</button>${V.editing?"":`<button class="btn ghost" data-act="capEdit">✎ Fix a word</button>`}`}</span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" data-act="capMore">↺ Keep talking</button><button class="btn gold" data-act="capSum">Summarize</button></span></div></div>`}
  if(V.stage==="typing")return `<p class="lbl" style="text-align:left">Type it out</p>
   <textarea id="capT" rows="6" class="serif" style="font-size:19px;margin-top:12px" placeholder="What's on your mind? Start wherever you are.">${e(V.draft)}</textarea>${errBox()}
   <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-act="cancelCap">Cancel</button><button class="btn gold" data-act="synth">Summarize</button></div>`;
@@ -606,10 +614,15 @@ async function endRound(sp){const cur=sp.rounds.at(-1);V.busy="notes";render();
 const H={
  tab:b=>go(b.dataset.t),
  reset:()=>{S=seed();save();V.typing=false;V.draft="";if(location.hash==="#app")go("today");else render()},
- talk:()=>{V.err=null;V.draft="";if(voiceOK()){V.stage="listening";render();startVoice("cap")}else{V.stage="typing";V.err="Voice needs Chrome or the Claude desktop app in this preview. Type instead.";render();document.getElementById("capT")?.focus()}},
+ talk:()=>{V.err=null;V.draft="";V.editing=false;V.sure=false;if(voiceOK()){V.stage="listening";render();startVoice("cap")}else{V.stage="typing";V.err="Voice needs Chrome or the Claude desktop app in this preview. Type instead.";render();document.getElementById("capT")?.focus()}},
  type:()=>{V.stage="typing";render();document.getElementById("capT")?.focus()},
  cancelCap:()=>{if(V2.on)stopVoice();V.stage=null;V.draft="";V.err=null;render()},
- capDone:async()=>{if(V.busy)return;V.busy="synth";render();await stopVoice();V.busy=null;const t=V.draft.trim();if(!t){V.stage=null;V.err="I didn't catch anything. Try again, or type instead.";return render()}await synthText(t)},
+ capStop:async()=>{if(V.stopping)return;V.stopping=true;render();await stopVoice();V.stopping=false;V.sure=false;V.editing=false;V.stage="review";render()},
+ capMore:()=>{if(V.editing)V.draft=val("capE");V.editing=false;V.err=null;V.stage="listening";render();startVoice("cap")},
+ capEdit:()=>{V.editing=true;render();document.getElementById("capE")?.focus()},
+ capAsk:()=>{V.sure=true;render()},capKeep:()=>{V.sure=false;render()},
+ capDel:()=>{V.sure=false;V.editing=false;V.stage=null;V.draft="";render()},
+ capSum:async()=>{if(V.editing)V.draft=val("capE");V.editing=false;const t=V.draft.trim();if(t)await synthText(t)},
  voice:b=>{if(V2.on){stopVoice();return}syncDraft(b.dataset.t);startVoice(b.dataset.t)},
  synth:async()=>{const t=val("capT").trim();V.draft=t;if(!t)return;await synthText(t)},
 };
@@ -619,7 +632,7 @@ async function synthText(t){if(CRISIS.test(t)){V.stage=null;V.draft="";render();
    if(o.scope==="crisis"){V.busy=null;V.stage=null;render();return crisis()}
    const s={id:uid(),t:new Date().toISOString(),goal:S.goals.some(g=>g.id===o.goal)?o.goal:null,title:o.title,summary:o.summary,stakes:o.stakes,stuck:o.stuck,q:o.question,lens:(o.lens||[]).filter(l=>LENSES[l]).slice(0,2),move:o.move,text:t};
    S.entries.push(s);save();V.draft="";go("entry",{id:s.id,fresh:true})}
-  catch(er){if(!samp){const s={id:uid(),t:new Date().toISOString(),goal:null,title:t.split(/\s+/).slice(0,5).join(" ")+"…",summary:"Saved to your log. In the real app your corner turns this into a summary on your Mac.",stakes:"Generated in the real app.",stuck:"Generated in the real app.",q:"In the real app, your corner asks the question you might be missing.",lens:[],move:"Open the real app to get your summary and next move.",text:t};S.entries.push(s);save();V.draft="";go("entry",{id:s.id})}else{V.busy=null;V.err=er.message;render()}}}
+  catch(er){if(!samp){const s={id:uid(),t:new Date().toISOString(),goal:null,title:t.split(/\s+/).slice(0,5).join(" ")+"…",summary:"Saved to your log. In the real app your corner turns this into a summary on your Mac.",stakes:"Generated in the real app.",stuck:"Generated in the real app.",q:"In the real app, your corner asks the question you might be missing.",lens:[],move:"Open the real app to get your summary and next move.",text:t};S.entries.push(s);save();V.draft="";go("entry",{id:s.id})}else{V.busy=null;V.err=er.message;if(V.stage!=="typing")V.stage="review";render()}}}
 Object.assign(H,{
  snooze:b=>{S.snooze=S.snooze||{};S.snooze[b.dataset.k]=Date.now()+3600e3;save();render()},
  checkin:b=>{const a=val("ci").trim();if(!a)return;S.checkins.push({id:uid(),t:new Date().toISOString(),kind:b.dataset.k,q:CK[b.dataset.k].q,a});V.ci="";save();if(CRISIS.test(a))crisis();render()},

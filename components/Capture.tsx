@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Keyboard, Mic } from "lucide-react";
+import { Keyboard, Mic, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { useVoice } from "@/lib/voice";
 import { VoicePanel } from "./Voice";
 import { ErrorNote, Thinking, useCrisis } from "./ui";
@@ -10,11 +10,12 @@ import { AIError, CrisisSignal } from "@/lib/client";
 import { getSettings } from "@/lib/db";
 import { screenText } from "@/lib/safety";
 
-type Stage = "idle" | "listening" | "typing" | "synth" | "error";
+type Stage = "idle" | "listening" | "review" | "typing" | "synth" | "error";
 
 /**
- * Voice first. Tap the mic and talk: the mic stays on and your words appear as you speak.
- * Tap stop and you go straight to your summary. No editing step. Typing is a separate, explicit choice.
+ * Voice first: tap the mic and talk; the mic stays on and your words appear as you speak.
+ * Tap stop and you see the whole transcript, then choose: Summarize, Keep talking, or Delete.
+ * Typing is a separate, explicit choice.
  */
 export function Capture() {
   const router = useRouter();
@@ -25,6 +26,10 @@ export function Capture() {
   const [typed, setTyped] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [saved, setSaved] = useState<{ id: string; text: string } | null>(null);
+  const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [lastSynth, setLastSynth] = useState("");
+  const [sure, setSure] = useState(false);
 
   useEffect(() => { getSettings().then((s) => setMaxS(s.maxRecordingSeconds)); }, []);
 
@@ -34,7 +39,7 @@ export function Capture() {
     if (screenText(t) === "crisis") { await saveCapture(t, kind, true); crisis.show(); reset(); return; }
     const id = saved?.text === t ? saved.id : await saveCapture(t, kind, false); // saved BEFORE any AI call
     setSaved({ id, text: t });
-    setStage("synth"); setErr(null);
+    setLastSynth(t); setStage("synth"); setErr(null);
     try {
       const { situationId } = await processCapture(id);
       router.push(`/app/situations/${situationId}?new=1`);
@@ -47,11 +52,17 @@ export function Capture() {
 
   async function talk() {
     setErr(null);
-    const ok = await v.start((t) => summarize(t, "voice"));
+    const ok = await v.start(toReview, "");
+    if (ok) { setDraft(""); setEditing(false); setStage("listening"); }
+  }
+  function toReview(t: string) { setDraft(t.trim()); setSure(false); setStage("review"); }
+  async function keepTalking() {
+    setEditing(false);
+    const ok = await v.start(toReview, draft);
     if (ok) setStage("listening");
   }
 
-  function reset() { setTyped(""); setErr(null); setSaved(null); setStage("idle"); }
+  function reset() { setTyped(""); setDraft(""); setEditing(false); setErr(null); setSaved(null); setStage("idle"); }
 
   return (
     <div className="card relative overflow-hidden px-6 py-10 md:px-10 md:py-12">
@@ -72,7 +83,45 @@ export function Capture() {
         </div>
       )}
 
-      {stage === "listening" && <VoicePanel v={v} doneLabel="Done · summarize" onCancel={() => { v.cancel(); reset(); }} />}
+      {stage === "listening" && <VoicePanel v={v} onCancel={() => { v.cancel(); reset(); }} />}
+
+      {stage === "review" && (
+        <div className="animate-rise">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="label">Your words</p>
+            {draft && <p className="text-[12px] text-muted">{draft.split(/\s+/).length} words</p>}
+          </div>
+          {!draft ? (
+            <div className="mt-6 text-center">
+              <p className="font-serif text-[20px] text-sub">I didn&apos;t catch anything.</p>
+              <p className="mt-1 text-[14px] text-muted">Try again a little closer to the mic, or type instead.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button className="btn-ghost" onClick={() => setStage("typing")}><Keyboard className="h-4 w-4" /> Type instead</button>
+                <button className="btn-gold" onClick={talk}><Mic className="h-4 w-4" /> Try again</button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {editing
+                ? <textarea autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} rows={8} className="input mt-4 resize-y font-serif text-[19px] leading-relaxed" />
+                : <div className="mt-4 max-h-[340px] overflow-y-auto rounded-2xl border border-line bg-ink/60 p-5"><p className="whitespace-pre-wrap font-serif text-[19px] leading-relaxed">{draft}</p></div>}
+              <p className="mt-3 text-[13px] text-muted">Look right? Summarize it, or keep talking to add more.</p>
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap gap-1">
+                  {sure
+                    ? <span className="flex items-center gap-1"><button className="btn-ghost text-[14px] text-bad" onClick={() => { setSure(false); reset(); }}><Trash2 className="h-4 w-4" /> Delete for good</button><button className="btn-ghost text-[14px]" onClick={() => setSure(false)}>Keep it</button></span>
+                    : <button className="btn-ghost text-[14px] hover:text-bad" onClick={() => setSure(true)}><Trash2 className="h-4 w-4" /> Delete</button>}
+                  {!editing && <button className="btn-ghost text-[14px]" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" /> Fix a word</button>}
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <button className="btn-line" onClick={keepTalking}><RotateCcw className="h-4 w-4" /> Keep talking</button>
+                  <button className="btn-gold" onClick={() => summarize(draft, "voice")}>Summarize</button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {stage === "typing" && (
         <div className="animate-rise">
@@ -90,6 +139,7 @@ export function Capture() {
         <div className="flex flex-col items-center py-6 text-center">
           <Thinking lines={["Your corner is reviewing…", "Finding what's at stake…", "Looking for what you might be missing…"]} />
           <p className="text-[13px] text-muted">Running on your Mac. Your words are already saved.</p>
+          {lastSynth && <p className="mt-6 line-clamp-4 max-w-xl border-l-2 border-line pl-4 text-left font-serif italic text-muted">{lastSynth}</p>}
         </div>
       )}
 
