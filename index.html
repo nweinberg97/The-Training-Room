@@ -500,7 +500,8 @@ function capture(){
  return `<h2 style="font-size:clamp(38px,5vw,52px)">What's happening?</h2><p class="sub" style="margin:12px 0 0">Tap and talk. You'll see your words as you speak, then your summary.</p>
   <button class="mic" data-act="talk" aria-label="Start recording"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button class="btn ghost" data-act="type">⌨ Type instead</button>${errBox()}
-  <p class="muted" style="font-size:12px;margin:14px auto 0;max-width:400px">${dict?"Voice uses dictation in this preview. The real app transcribes privately on your Mac.":SR&&!inArtifact?"Voice uses your browser's dictation in this preview. The real app transcribes privately on your Mac.":"Voice needs Chrome or the Claude desktop app in this preview. You can type instead."}</p>`;
+  <p style="font-size:12px;margin:14px auto 0;max-width:420px">${{claude:'<span style="color:var(--ok)">●</span> AI: Claude',local:'<span style="color:var(--ok)">●</span> Private AI on this device',loading:'Downloading private AI… <span id="aipct">'+LOCAL.pct+'%</span>',none:'<span style="color:var(--gold)">●</span> Quick summaries only · <button data-act="tab" data-t="me" style="color:var(--gold);text-decoration:underline">Turn on AI</button>'}[aiMode()]}</p>
+  <p class="muted" style="font-size:12px;margin:8px auto 0;max-width:400px">${dict?"Voice uses dictation in this preview. The real app transcribes privately on your Mac.":SR&&!inArtifact?"Voice uses your browser's dictation in this preview. The real app transcribes privately on your Mac.":"Voice needs Chrome or the Claude desktop app in this preview. You can type instead."}</p>`;
 }
 function today(){
  const open=S.moves.filter(m=>m.status==="open").sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3),pinned=S.goals.filter(g=>g.pin&&g.status==="active");
@@ -518,6 +519,16 @@ function today(){
  ${offerNudge("training-room","Want Clifford in your corner live, every week? The Training Room is 60 minutes one-on-one with him.")}</div>`;
 }
 
+function aiMode(){if(samp)return "claude";if(LOCAL.state==="ready")return "local";if(LOCAL.state==="loading")return "loading";return "none"}
+function aiPanel(){
+ const m=aiMode();
+ if(m==="claude")return `<p style="margin:0"><b style="color:var(--ok)">●</b> <b>Claude</b> writes your summaries here.</p>`;
+ if(m==="local")return `<p style="margin:0"><b style="color:var(--ok)">●</b> <b>Private AI is on.</b> Google's Gemma 4 runs on this device; nothing you say leaves it.</p><button class="btn ghost" style="margin-top:10px" data-act="localoff">Turn off</button>`;
+ if(m==="loading")return `<p style="margin:0"><b>Downloading private AI… <span id="aipct">${LOCAL.pct}%</span></b></p><p class="muted" style="font-size:13px;margin:6px 0 0">One time, about 1.5 GB. Keep this tab open.</p>`;
+ if(canLocalAI())return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> Turn on private AI for real summaries: Google's open Gemma 4 model runs on this device, so nothing you say leaves it.</p><button class="btn gold" style="margin-top:12px" data-act="localai">Turn on private AI · 1.5 GB, one time</button>${LOCAL.state==="error"?`<p style="color:var(--bad);font-size:13px;margin:8px 0 0">Couldn't start it: ${e(LOCAL.err)}</p>`:""}`;
+ if(hostOK)return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> Private AI needs WebGPU, which is off in this browser.</p><p class="muted" style="font-size:13px;margin:8px 0 0">In Chrome: Settings → System → turn on "Use graphics acceleration when available", then restart Chrome. Or use a recent Edge or Safari on a computer.</p>`;
+ return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> AI can't run in this preview window.</p><p class="muted" style="font-size:13px;margin:8px 0 0">Open <a href="${PAGES_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the public preview ↗</a> to run Google's open model privately in your browser, or <a href="${CLAUDE_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the preview in Claude ↗</a>.</p>`;
+}
 function aiUpgrade(s){
  const box=(inner)=>`<div style="margin:16px 0 0;border:1px solid var(--gd);border-radius:14px;padding:14px 16px;font-size:13px;background:rgba(233,185,73,.05)">${inner}</div>`;
  if(V.busy==="resum")return box(`<b>Writing the AI summary…</b> <span class="muted">This takes a few seconds on your device.</span>`);
@@ -685,6 +696,7 @@ function me(){
  const r=S.rem||{on:false,m:"07:30",ev:"20:30"},open=S.moves.filter(m=>m.status==="open").length;
  return `<div class="rise"><p class="lbl">${e(S.name)}</p><h1 style="font-size:44px;margin:10px 0 26px">Me</h1>
  <div class="rows"><button data-act="tab" data-t="moves"><span style="flex:1">Next steps</span><span class="muted">${open} open →</span></button><button data-act="tab" data-t="brief"><span style="flex:1">Session prep</span><span class="muted">→</span></button><button data-act="tab" data-t="clifford"><span style="flex:1;color:var(--gold)">Work with Clifford</span><span class="muted">→</span></button></div>
+ <div class="sh">AI for summaries</div><div class="card" style="padding:20px">${aiPanel()}</div>
  <div class="sh">Check-in reminders</div><div class="card" style="padding:20px">
   <label class="tgl"><span><b style="font-weight:500">Remind me to check in</b><br><span class="muted" style="font-size:13px">The check-in shows on Today at these times, and stays out of the way otherwise.</span></span><input type="checkbox" id="remOn" ${r.on?"checked":""} style="width:22px;height:22px;accent-color:var(--gold)"></label>
   <div class="g2" style="margin-top:12px"><label class="fl"><span>Morning</span><input type="time" id="remM" value="${r.m}"></label><label class="fl"><span>Evening</span><input type="time" id="remE" value="${r.ev}"></label></div>
@@ -769,6 +781,7 @@ const H={
  capDel:()=>{V.sure=false;V.editing=false;V.stage=null;V.draft="";render()},
  localai:async()=>{const ok=await loadLocalAI();if(ok&&V.tab==="entry")resummarize(V.id)},
  resum:()=>resummarize(V.id),
+ localoff:()=>{try{localStorage.removeItem("tr.localai")}catch(_){}LOCAL.state="off";LOCAL.gen=null;render()},
  capSum:async()=>{if(V.editing)V.draft=val("capE");V.editing=false;const t=V.draft.trim();if(t)await synthText(t)},
  voice:b=>{if(V2.on){stopVoice();return}syncDraft(b.dataset.t);startVoice(b.dataset.t)},
  synth:async()=>{const t=val("capT").trim();V.draft=t;if(!t)return;await synthText(t)},
