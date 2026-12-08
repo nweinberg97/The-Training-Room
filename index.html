@@ -971,7 +971,7 @@ document.addEventListener("input",ev=>{const k=ev.target?.dataset?.pf;if(!k||!S.
 function prepAns(){const o={};for(const[k]of PREP_F())o[k]=(document.getElementById("pf-"+k)?.value??S.room.draft?.[k]??"").trim();return o}
 function prepDoc(o){const R=S.room,r=nextRoom();
  return `Mastermind prep · ${S.name} · ${fmt(r.key,{weekday:"short",month:"short",day:"numeric"})}
-${PREP_F(R.commit?.text).map(([k,q])=>`\n${q.toUpperCase()}\n${o[k]||"—"}`).join("\n")}`}
+${[["happened","WHAT HAPPENED"],["evidence","EVIDENCE ON MY COMMITMENT"+(R.commit?.text?`\n(${R.commit.text.replace(/[.\s]+$/,"")})`:"")],["bringing","WHAT I'M BRINGING TO THE SESSION"],["need","WHAT I NEED FROM THE GROUP"]].map(([k,h])=>`\n${h}\n${o[k]||"—"}`).join("\n")}`}
 function prepCollect(){const o=prepAns(),to=(document.getElementById("pto")?.value||"").trim();try{if(to)localStorage.setItem("tr.roomto",to)}catch(_){}return {o,to}}
 function prepMsg(t){const m=document.getElementById("pmsg");if(m){m.textContent=t;m.style.display=""}}
 function prepSaved(o){const r=nextRoom();S.room.preps=S.room.preps.filter(p=>p.room!==r.key);S.room.preps.push({room:r.key,t:new Date().toISOString(),...o});save()}
