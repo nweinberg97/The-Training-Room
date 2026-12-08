@@ -376,6 +376,7 @@ function seed(){
  const HF=[];[[4,2],[3,2],[2,3],[1,3]].forEach(([w,n])=>{for(let i=0;i<n;i++){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)-7*w+i*2);d.setHours(11,0,0,0);HF.push(d.toISOString())}});
  {const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));d.setHours(11,0,0,0);if(d<=new Date())HF.push(d.toISOString())}
  const G=[
+  {id:"g6",track:"milestones",title:"Hire a COO by June",why:"Operations still run through me, and it's capping how fast we can grow.",measure:"A COO signed and starting by June 30",target:(()=>{const d=new Date();d.setMonth(5,30);if(d<new Date())d.setFullYear(d.getFullYear()+1);return d.toLocaleDateString("en-CA")})(),p:0,pin:true,status:"active",ms:[["Write the COO scorecard",0],["Shortlist 5 candidates",0],["Final interviews",0],["Offer signed",0]]},
   {id:"g1",track:"number",num:{start:12,target:24,cur:16.2,unit:"$M ARR"},title:"Grow ARR from $12M to $24M in 18 months",why:"Prove this can be a category leader, and give the early team the outcome they bet on.",measure:"$24M ARR, gross margin above 75%, net revenue retention above 115%",target:day(480),p:35,pin:true,status:"active",ms:[["Board approves the efficiency-first operating plan",1],["Close 5 enterprise deals over $250K (3 of 5)",0],["8% price increase on renewals, churn under 2%",0],["Self-serve tier live with 200 paying teams",0]]},
   {id:"g4",track:"number",num:{start:18,target:40,cur:23,unit:"enterprise customers"},title:"Land 40 enterprise customers by end of 2027",why:"Enterprise logos make the next hundred easier to win, and they're 70% of our revenue.",measure:"40 customers over $100K ARR, pipeline at 3x coverage every quarter",target:day(390),p:23,pin:true,status:"active",ms:[["Hire 2 more enterprise AEs (1 of 2)",0],["Publish 3 customer case studies",0],["Referral asks to our top 10 customers",0],["Stop personally closing deals under $250K",0]]},
   {id:"g5",track:"habit",habit:{per:3,label:"direct feedback conversations",logs:HF},title:"Give direct feedback within 24 hours",why:"My team finds out what I think in performance reviews. By then it's too late to help them.",measure:"3 conversations a week for 6 weeks · team survey \"I know where I stand\" from 52% to 80%",target:day(42),p:45,pin:true,status:"active",ms:[["Use one format: what I saw, the impact, what I need",1],["Stop redoing other people's work",0],["Ask for feedback on my feedback in 1:1s",0]]},
@@ -414,6 +415,7 @@ const KEY="tr.sandbox.v5";
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(_){}
 if(!S||!S.goals)S=seed();
 if(!S.room)S.room=roomSeed();
+if(!S.goals.some(g=>g.id==="g6")){const g=seed().goals.find(x=>x.id==="g6");if(g){S.goals.unshift(g)}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
 
 /* ---------- AI + voice ---------- */
@@ -786,7 +788,7 @@ function goal(){
   <div class="statrow"><span class="serif" style="font-size:clamp(21px,5vw,26px);line-height:1.2">${e(stat(g))}</span><span class="serif big" style="font-size:40px;line-height:1;color:var(--gold);flex:none">${prog(g)}%</span></div>${barH(prog(g))}
   <div style="border-top:1px solid var(--ln);margin-top:20px;padding-top:18px">${tracker(g)}</div></div>
  ${g.measure?`<div class="card" style="padding:18px;margin-top:12px"><div class="k">You'll know you've won when</div><p style="margin:6px 0 0">${e(g.measure)}</p></div>`:""}
- <div class="sh">Go deeper</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" data-act="fw" data-id="game-plan">Build the Game Plan</button><button class="btn line" data-act="fw" data-id="one-action-forward">One Action Forward</button><button class="btn ghost" data-act="fw" data-id="evidence-file">Evidence File</button></div>
+ <div class="sh">Go deeper</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" data-act="fw" data-id="define-the-win">Define the Win</button><button class="btn line" data-act="fw" data-id="game-plan">Build the Game Plan</button><button class="btn line" data-act="fw" data-id="one-action-forward">One Action Forward</button><button class="btn ghost" data-act="fw" data-id="evidence-file">Evidence File</button></div>
  <div class="sh">History</div><div style="border-left:1px solid var(--ln);padding-left:18px">${hist.map(h=>`<div style="margin-bottom:16px"><div class="muted" style="font-size:12px">${fmt(h.t,{weekday:"short",month:"short",day:"numeric"})} · ${h.k}</div>${h.id?`<button data-act="entry" data-id="${h.id}" style="text-align:left">${e(h.x)}</button>`:`<div class="sub">${e(h.x)}</div>`}</div>`).join("")||'<p class="muted">Nothing yet.</p>'}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:36px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="pin">${g.pin?"Unpin":"Pin to Today"}</button>${g.status==="active"?`<button class="btn ghost" data-act="achieve">Mark achieved</button>`:""}</div></div>`;
 }
@@ -906,7 +908,7 @@ function me(){
  <div class="sh">About you</div>
  ${S.props.map(p=>`<div style="border:1px dashed var(--gd);border-radius:18px;padding:18px;margin-bottom:12px"><span class="pill">${e(p.cat)}</span><p class="serif" style="font-size:19px;margin:10px 0 4px">${e(p.c)}</p><p class="muted" style="font-size:13px;margin:0">Based on: “${e(p.ev)}”</p><div style="margin-top:12px;display:flex;gap:8px"><button class="btn gold" data-act="accept" data-id="${p.id}">✓ Add to card</button><button class="btn ghost" data-act="dismiss" data-id="${p.id}">Dismiss</button></div></div>`).join("")}
  <div class="rows">${S.card.map((c,i)=>`<div><span class="tag2" style="width:110px">${e(c[0])}</span><span style="flex:1">${e(c[1])}</span><button class="muted" data-act="delCard" data-i="${i}" aria-label="Delete">✕</button></div>`).join("")}</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · Free and member</p></div>`;
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · COO goal</p></div>`;
 }
 function clifford(){
  return `<div class="rise"><p class="lbl">Work with Clifford</p><h1 style="font-size:clamp(38px,5vw,50px);margin:10px 0 12px">This app is the practice. <em>Clifford is the coach.</em></h1>
