@@ -42,7 +42,7 @@ export default function Landing() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="photo-duo block aspect-[424/600] w-full object-cover object-top" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/paint.svg" alt="" aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-[48%] w-full opacity-[.96]" />
+              <img src="/images/walkout.jpg" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top mix-blend-screen" />
             </div>
             <div className="absolute -bottom-6 left-6 right-6 border border-line bg-surface/95 px-5 py-4 backdrop-blur">
               <p className="font-serif text-xl">Clifford Starks</p>
@@ -85,7 +85,7 @@ export default function Landing() {
               ].map(([src, alt, cap]) => (
                 <figure key={src} className="m-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={alt} className="photo-duo aspect-square w-full max-w-[112px] border border-line object-cover" />
+                  <img src={src} alt={alt} className="photo-duo aspect-square w-full border border-line object-cover" />
                   <figcaption className="mt-2 text-[12px] text-muted">{cap}</figcaption>
                 </figure>
               ))}
