@@ -40,7 +40,7 @@ export default function Landing() {
           <div className="relative border border-line bg-[radial-gradient(circle_at_50%_40%,rgba(233,185,73,0.12),transparent_65%)] px-10 pb-16 pt-10">
             <div className="rotate-[3deg] border-[3px] border-gold shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] transition duration-500 hover:rotate-[1.5deg]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="photo-duo block aspect-[424/600] w-full object-cover object-top" />
+              <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="photo-duo block aspect-[424/400] w-full object-cover object-top" />
             </div>
             <div className="absolute -bottom-6 left-6 right-6 border border-line bg-surface/95 px-5 py-4 backdrop-blur">
               <p className="font-serif text-xl">Clifford Starks</p>
@@ -89,8 +89,8 @@ export default function Landing() {
               ))}
             </div>
             <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden border border-line bg-line sm:max-w-[420px]">
-              <div className="bg-ink p-5"><p className="font-serif text-[40px] leading-none text-gold">&lt;1 yr</p><p className="mt-2 text-[13px] leading-snug text-sub">From setting the goal to fighting in the UFC.</p></div>
-              <div className="bg-ink p-5"><p className="font-serif text-[40px] leading-none text-gold">D1</p><p className="mt-2 text-[13px] leading-snug text-sub">NCAA wrestler at Arizona State.</p></div>
+              <div className="bg-ink p-5"><p className="font-serif text-[40px] leading-none text-gold">UFC</p><p className="mt-2 text-[13px] leading-snug text-sub">Made it to the UFC within a year of setting the goal.</p></div>
+              <div className="bg-ink p-5"><p className="font-serif text-[40px] leading-none text-gold">D1</p><p className="mt-2 text-[13px] leading-snug text-sub">NCAA Division I wrestler at Arizona State.</p></div>
             </div>
           </div>
           <div>
