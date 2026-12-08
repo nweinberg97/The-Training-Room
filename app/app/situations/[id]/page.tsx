@@ -120,11 +120,11 @@ export default function SituationPage() {
         <label className="flex items-center gap-3 rounded-2xl border border-line px-4 py-2">
           <Flag className="h-4 w-4 shrink-0 text-gold-deep" />
           <select value={s.goalId ?? ""} onChange={(e) => db().situations.update(id, { goalId: e.target.value || undefined, updatedAt: now() })}
-            className="min-h-[44px] flex-1 bg-transparent text-[15px] focus:outline-none" aria-label="Linked goal">
+            className="min-h-[44px] min-w-0 flex-1 truncate bg-transparent text-[15px] focus:outline-none" aria-label="Linked goal">
             <option value="">No goal</option>
             {goals.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
           </select>
-          {linked && <Link href={`/app/goals/${linked.id}`} className="text-[13px] text-gold">Open goal</Link>}
+          {linked && <Link href={`/app/goals/${linked.id}`} className="shrink-0 text-[13px] text-gold">Open</Link>}
         </label>
       </Section>
 

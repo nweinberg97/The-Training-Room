@@ -8,7 +8,7 @@ export default function WorkWithClifford() {
   return (
     <div className="animate-rise">
       <PageHeader label="Executive coach for leaders" title="Work with Clifford" />
-      <div className="-mt-4 flex items-center gap-4">
+      <div className="-mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/clifford-avatar.jpg" alt="Clifford Starks" className="h-16 w-16 rounded-full border border-line object-cover grayscale" />
         <p className="max-w-lg text-sub">This is your place between sessions with Clifford: say what's on your mind, see it organized, and keep doing the work on the goals that matter. Clifford is the coach in the room. Here&apos;s how to train with him directly.</p>

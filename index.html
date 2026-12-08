@@ -47,10 +47,21 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 <body>
 
 <style>
-.sbx{position:sticky;top:0;z-index:50;background:var(--gold);color:#14110a;font-size:12px;font-weight:600;text-align:center;padding:7px 14px;line-height:1.5}
-.sbx button,.sbx a{text-decoration:underline;font-weight:700;margin-left:10px}
+.sbx{position:sticky;top:0;z-index:50;background:var(--gold);color:#14110a;font-size:12px;font-weight:600;padding:6px 14px;line-height:1.4;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px}
+#barDemo{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+#barDemo button,#barDemo a{white-space:nowrap;text-decoration:underline;color:inherit;font:inherit}
+#barDemo .bd-cta{background:#14110a;color:var(--gold);text-decoration:none;border-radius:99px;padding:3px 12px}
+@media(max-width:700px){#barMode,.bd-who{display:none}.sbx{padding:6px 10px}#barDemo{gap:10px}}
+/* mobile layout fixes */
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.steps3{grid-template-columns:1fr}.ov{padding:12px}.dlg{padding:22px}
+ #dlg div[style*="justify-content:flex-end"]{flex-direction:column-reverse;align-items:stretch}#dlg div[style*="justify-content:flex-end"] .btn{width:100%;justify-content:center}
+ .nf3{grid-template-columns:1fr 1fr!important}.nf3 label:last-child{grid-column:1/-1}
+ .statrow .big{font-size:32px!important}}
+.statrow{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:8px}.statrow>span:first-child{min-width:0}
+.sbx button,.sbx a{text-decoration:underline;font-weight:700}
 </style>
-<div class="sbx" id="bar"><span id="barMode">Web preview. Browse the demo; live AI runs in the app on your Mac.</span><span id="barDemo"> Demo: Marcus Bell (fictional).<button data-act="reset">Reset demo</button><a href="#top">Back to site</a><a href="https://calendly.com/cliffordstarks/30min" target="_blank" rel="noopener noreferrer" style="background:#14110a;color:var(--gold);text-decoration:none;border-radius:99px;padding:3px 12px">Book a call with Clifford ↗</a></span></div>
+<div class="sbx" id="bar"><span id="barMode">Preview · AI summaries run in the app on your Mac</span><span id="barDemo"><span class="bd-who">Demo: Marcus Bell (fictional)</span><button data-act="reset">Reset</button><a href="#top">Back to site</a><a class="bd-cta" href="https://calendly.com/cliffordstarks/30min" target="_blank" rel="noopener noreferrer">Book a call with Clifford ↗</a></span></div>
 
 <!-- ================= LANDING ================= -->
 <style>
@@ -191,7 +202,7 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
 .prog{display:flex;gap:6px;margin-top:18px}.prog span{flex:1;height:4px;border-radius:4px;background:var(--ln)}.prog span.on{background:var(--gold)}.prog span.cur{background:rgba(233,185,73,.4)}
 .chk{width:24px;height:24px;border-radius:7px;border:1px solid var(--ln);flex:none;display:grid;place-items:center;font-size:14px}.chk.on{background:var(--gold);border-color:var(--gold);color:#14110a}
 .ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
-.dlg{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--rs);border:1px solid var(--ln);border-radius:18px;padding:28px}
+.dlg{width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;outline:none;background:var(--rs);border:1px solid var(--ln);border-radius:18px;padding:28px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chips button{min-height:46px;border:1px solid var(--ln);border-radius:12px;color:var(--sub);font-size:14px}.chips button.on{border-color:var(--gold);color:var(--gold);background:rgba(233,185,73,.1)}
 label.fl{display:block;margin-top:16px}label.fl span{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
@@ -304,7 +315,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
 /* ---------- AI + voice ---------- */
 let samp=null,dict=null;
 const inArtifact=!!window.claude?.use;
-if(inArtifact)document.getElementById("barMode").textContent="Sandbox preview. AI here runs through Claude; the real app runs on Apple MLX on your Mac.";
+if(inArtifact)document.getElementById("barMode").textContent="Preview · AI here runs through Claude";
 const sampReady=window.claude?.use?window.claude.use("sample").then(x=>samp=x).catch(()=>null):Promise.resolve(null);
 // On-device summary used when Claude isn't reachable. Extractive and honest: it only uses the member's own words.
 function localSummary(raw){
@@ -466,7 +477,7 @@ function goal(){
  <p style="margin:24px 0 6px">${g.status==="achieved"?'<span class="pill">Achieved</span>':g.pin?'<span class="pill">Pinned to Today</span>':""} ${g.target?`<span class="muted" style="font-size:13px">Target ${fmt(g.target,{month:"long",day:"numeric",year:"numeric"})}</span>`:""}</p>
  <h1 style="font-size:clamp(36px,5vw,48px)">${e(g.title)}</h1>${g.why?`<p class="sub" style="font-size:17px">${e(g.why)}</p>`:""}
  <div class="hl" style="margin-top:26px;padding:24px"><div class="lbl">${t==="habit"?"This week":t==="number"?"Where it stands":t==="milestones"?"Milestones":"Progress"}</div>
-  <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:8px"><span class="serif" style="font-size:26px;line-height:1.2">${e(stat(g))}</span><span class="serif" style="font-size:40px;line-height:1;color:var(--gold)">${prog(g)}%</span></div>${barH(prog(g))}
+  <div class="statrow"><span class="serif" style="font-size:clamp(21px,5vw,26px);line-height:1.2">${e(stat(g))}</span><span class="serif big" style="font-size:40px;line-height:1;color:var(--gold);flex:none">${prog(g)}%</span></div>${barH(prog(g))}
   <div style="border-top:1px solid var(--ln);margin-top:20px;padding-top:18px">${tracker(g)}</div></div>
  ${g.measure?`<div class="card" style="padding:18px;margin-top:12px"><div class="k">You'll know you've won when</div><p style="margin:6px 0 0">${e(g.measure)}</p></div>`:""}
  <div class="sh">Go deeper</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" data-act="fw" data-id="game-plan">Build the Game Plan</button><button class="btn line" data-act="fw" data-id="one-action-forward">One Action Forward</button><button class="btn ghost" data-act="fw" data-id="evidence-file">Evidence File</button></div>
@@ -539,7 +550,7 @@ function fwrun(){
 function sparSetup(){
  const s=S.entries.find(x=>x.id===V.id);
  if(!s)return `<div class="rise"><button class="sub" data-act="tab" data-t="fws">← Frameworks</button><p class="lbl" style="margin-top:24px">Practice a conversation</p><h1 style="font-size:44px;margin:10px 0 10px">Rehearse the conversation you keep putting off.</h1>
- <div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px">${[["1","Say who and what","Who it's with, and what you want from it."],["2","Three short rounds","They push back like a real person. Notes from your corner between rounds."],["3","Walk out with a plan","Your opening line, what to expect, and your move."]].map(([n,t,d])=>`<div class="card" style="padding:16px"><span class="serif" style="color:var(--gd)">${n}</span><div style="font-weight:600;margin-top:6px">${t}</div><p class="sub" style="font-size:13px;margin:4px 0 0">${d}</p></div>`).join("")}</div>
+ <div class="steps3" style="margin-top:20px">${[["1","Say who and what","Who it's with, and what you want from it."],["2","Three short rounds","They push back like a real person. Notes from your corner between rounds."],["3","Walk out with a plan","Your opening line, what to expect, and your move."]].map(([n,t,d])=>`<div class="card" style="padding:16px"><span class="serif" style="color:var(--gd)">${n}</span><div style="font-weight:600;margin-top:6px">${t}</div><p class="sub" style="font-size:13px;margin:4px 0 0">${d}</p></div>`).join("")}</div>
  <p style="margin:12px 0 0"><button style="color:var(--gold);font-size:14px" data-act="ex" data-id="spar">See an example</button></p>
  <div class="sh">Start a new one</div><div class="card" style="padding:22px"><label class="fl" style="margin-top:0"><span>Who is it with?</span><input id="pn" placeholder="e.g. Daniel, my co-founder"></label><label class="fl"><span>What's it about?</span><textarea id="pa" rows="2" placeholder="e.g. Telling him we're hiring a VP of Engineering above him"></textarea></label>${errBox()}<button class="btn gold" style="margin-top:16px" data-act="sparStart">Set it up →</button></div>
  <div class="sh">Or pick something you've already talked through</div>${S.entries.map(x=>`<button class="card item" data-act="sparNew" data-id="${x.id}"><span class="serif" style="font-size:20px">${e(x.title)}</span><p class="muted" style="font-size:13px;margin:4px 0 0">${e(x.stuck)}</p></button>`).join("")}</div>`;
@@ -620,7 +631,7 @@ function render(){
 }
 
 const ov=document.getElementById("ov"),dlg=document.getElementById("dlg");
-function openDlg(h){dlg.innerHTML=h;ov.style.display="flex";dlg.querySelector("textarea,input,button")?.focus()}
+function openDlg(h){dlg.innerHTML=h;ov.style.display="flex";dlg.scrollTop=0;const f=dlg.querySelector("textarea,input,select");if(f&&matchMedia("(min-width:700px)").matches)f.focus({preventScroll:true});else{dlg.tabIndex=-1;dlg.focus({preventScroll:true})}}
 function closeDlg(){ov.style.display="none"}
 ov.addEventListener("mousedown",ev=>{if(ev.target===ov)closeDlg()});
 addEventListener("keydown",ev=>{if(ev.key==="Escape")closeDlg()});
@@ -629,7 +640,7 @@ function goalDlg(pre={}){V.gt="number";openDlg(`<h2 style="font-size:28px">Set a
  <p class="sub" style="font-size:13px;margin:18px 0 8px">How will you track it?</p><div class="chips" style="grid-template-columns:repeat(3,1fr)" id="gtc">${[["number","A number"],["milestones","Milestones"],["habit","Weekly habit"]].map(([k,l],i)=>`<button data-act="gtype" data-k="${k}" class="${i===0?"on":""}">${l}</button>`).join("")}</div>
  <div id="gtf">${gtFields("number",pre)}</div><label class="fl"><span>Target date (optional)</span><input id="gd" type="date"></label>
  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:22px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn gold" data-act="saveGoal">Set goal</button></div>`)}
-function gtFields(k,pre={}){if(k==="number")return `<div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="fl"><span>Start</span><input id="ns" type="number" step="any" value="0"></label><label class="fl"><span>Target</span><input id="nt" type="number" step="any"></label><label class="fl"><span>Unit</span><input id="nu" placeholder="$M ARR"></label></div><p class="muted" style="font-size:12px;margin:6px 0 0">${pre.m?"You said you'll know you've won when: "+e(pre.m):"Revenue, pounds, deals, hours: anything you can count."}</p>`;
+function gtFields(k,pre={}){if(k==="number")return `<div class="g2 nf3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="fl"><span>Start</span><input id="ns" type="number" step="any" value="0"></label><label class="fl"><span>Target</span><input id="nt" type="number" step="any"></label><label class="fl"><span>Unit</span><input id="nu" placeholder="$M ARR"></label></div><p class="muted" style="font-size:12px;margin:6px 0 0">${pre.m?"You said you'll know you've won when: "+e(pre.m):"Revenue, pounds, deals, hours: anything you can count."}</p>`;
  if(k==="habit")return `<div class="g2"><label class="fl"><span>Times per week</span><input id="hp" type="number" min="1" max="14" value="4"></label><label class="fl"><span>What counts</span><input id="hl" placeholder="dinners at home"></label></div>`;
  return `<label class="fl"><span>Milestones, in order (one per line)</span><textarea id="gms" rows="4"></textarea></label>`}
 function crisis(){openDlg(`<h2 style="font-size:28px">Let's pause here.</h2><p class="sub">What you're describing deserves real human support, not an AI exercise. If you may be in immediate danger, call 911 now. In Canada or the US you can call or text 988 for the Suicide Crisis Helpline. If you can, reach out to someone you trust.</p><p class="muted" style="font-size:12px">Nobody has been notified. This app never contacts anyone on your behalf.</p><button class="btn line" data-act="close" style="width:100%">Close</button>`)}
@@ -754,6 +765,7 @@ document.addEventListener("keydown",ev=>{if(ev.target.id==="nm"&&ev.key==="Enter
 setInterval(()=>{if(location.hash==="#app"&&V.tab==="today"&&!V.stage&&!V.busy&&!document.activeElement?.closest?.("#view")){const had=!!document.getElementById("ci"),now=!!dueCheckin();if(had!==now)render()}},60e3);
 addEventListener("hashchange",()=>{if(location.hash==="#top")history.replaceState(null,"",location.pathname);render();scrollTo(0,0)});
 render();
+if(/[?&]test\b/.test(location.search))window.__t={go,V,H,render,goalDlg,exDlg,closeDlg,get S(){return S}};
 }
 </script>
 </body>

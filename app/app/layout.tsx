@@ -86,12 +86,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen bg-ink">
         {demo && (
           <div className="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-gold px-4 py-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#14110A]">
-            <span>Demo · Marcus Bell (fictional)</span>
-            <span className="flex gap-3">
-              <button className="underline underline-offset-2" onClick={async () => { const { default: Dexie } = await import("dexie"); await Dexie.delete(DEMO_DB); window.location.href = "/app?demo=1"; }}>Reset demo</button>
-              <button className="underline underline-offset-2" onClick={() => { setDemo(false); window.location.href = "/app"; }}>Exit demo</button>
-              <button className="underline underline-offset-2" onClick={() => { window.location.href = "/"; }}>Back to site</button>
-              <a className="rounded-full bg-[#14110A] px-3 py-0.5 text-gold no-underline" href={C.offers[0].url} target="_blank" rel="noopener noreferrer">Book a call with Clifford ↗</a>
+            <span className="hidden sm:inline">Demo · Marcus Bell (fictional)</span>
+            <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap">
+              <button className="underline underline-offset-2" onClick={async () => { const { default: Dexie } = await import("dexie"); await Dexie.delete(DEMO_DB); window.location.href = "/app?demo=1"; }}><span className="sm:hidden">Reset</span><span className="hidden sm:inline">Reset demo</span></button>
+              <button className="underline underline-offset-2" onClick={() => { setDemo(false); window.location.href = "/app"; }}><span className="sm:hidden">Exit</span><span className="hidden sm:inline">Exit demo</span></button>
+              <button className="hidden underline underline-offset-2 sm:inline" onClick={() => { window.location.href = "/"; }}>Back to site</button>
+              <a className="rounded-full bg-[#14110A] px-3 py-1 text-gold no-underline" href={C.offers[0].url} target="_blank" rel="noopener noreferrer">Book a call with Clifford ↗</a>
             </span>
           </div>
         )}

@@ -36,8 +36,8 @@ export default function Goals() {
 
       {done.length > 0 && <Section title="Achieved & paused"><div className="space-y-3">{done.map((g) => <GoalRow key={g.id} g={g} ups={ups.filter((u) => u.goalId === g.id)} />)}</div></Section>}
 
-      <Link href="/app/frameworks/define-the-win" className="mt-10 flex items-center gap-3 rounded-2xl border border-line p-5 text-[14px] text-sub hover:border-gold-deep">
-        <Sparkles className="h-4 w-4 text-gold" /> Not sure what winning looks like yet? Run <span className="text-fg">Define the Win</span> first.
+      <Link href="/app/frameworks/define-the-win" className="mt-10 flex items-start gap-3 rounded-2xl border border-line p-5 text-[14px] text-sub hover:border-gold-deep">
+        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold" /><span>Not sure what winning looks like yet? Run <span className="text-fg">Define the Win</span> first.</span>
       </Link>
 
       <NewGoal open={open} onClose={() => { setOpen(false); if (params.get("new")) router.replace("/app/goals"); }} onCreated={(id) => router.push(`/app/goals/${id}`)} />
