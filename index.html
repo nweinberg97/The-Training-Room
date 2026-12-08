@@ -428,26 +428,44 @@ const PAGES_URL="https://nweinberg97.github.io/The-Training-Room/",CLAUDE_URL="h
 const LOCAL={state:"off",pct:0,err:"",gen:null,eta:null,mb:null};
 const hostOK=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 const canLocalAI=()=>!!navigator.gpu&&hostOK&&!samp;
+const TJS_URL="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js",MODEL_ID="onnx-community/gemma-4-E2B-it-ONNX";
+function friendlyAIError(m){m=String(m||"");
+ if(/out of memory|OOM|allocat|Maximum call|device lost|DeviceLost/i.test(m))return "Your computer ran out of graphics memory. Close other tabs and apps and try again.";
+ if(/Failed to fetch|NetworkError|network|ERR_|aborted|timed? ?out/i.test(m))return "The download was interrupted. Check your connection and try again; finished parts are kept.";
+ if(/QuotaExceeded|quota|storage/i.test(m))return "Your browser is out of storage space for the model. Free up some disk space and try again.";
+ if(/adapter/i.test(m))return m;
+ return "Something went wrong starting the AI.";}
 async function loadLocalAI(){
  if(LOCAL.state==="loading"||LOCAL.state==="ready")return LOCAL.state==="ready";
- LOCAL.state="loading";LOCAL.pct=0;LOCAL.err="";render();
+ LOCAL.state="loading";LOCAL.pct=0;LOCAL.err="";LOCAL.eta=null;LOCAL.mb=null;LOCAL.log=[];render();
+ const log=m=>{LOCAL.log.push(`${new Date().toLocaleTimeString()} ${m}`)};
+ log(`Browser: ${navigator.userAgent}`);
  try{
-  const T=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4/dist/transformers.min.js");
-  const ID="onnx-community/gemma-4-E2B-it-ONNX",files={};
-  const t0=Date.now();
+  if(!navigator.gpu)throw new Error("WebGPU isn't available in this browser.");
+  const ad=await navigator.gpu.requestAdapter({powerPreference:"high-performance"});
+  if(!ad)throw new Error("Chrome couldn't access your graphics chip (no WebGPU adapter). Turn on Settings → System → Use graphics acceleration, then restart Chrome.");
+  const f16=ad.features.has("shader-f16");log(`GPU adapter ok · shader-f16: ${f16}`);
+  try{const est=await navigator.storage?.estimate?.();if(est)log(`Storage free: ${Math.round((est.quota-est.usage)/1e9)} GB`);await navigator.storage?.persist?.()}catch(_){}
+  log("Loading Transformers.js 4.3.2");
+  const T=await import(TJS_URL);T.env.allowLocalModels=false;
+  const files={},t0=Date.now();
   const cb=p=>{if(p.status==="progress"&&p.total){files[p.file]=[p.loaded,p.total];let l=0,t=0;for(const[a,b]of Object.values(files)){l+=a;t+=b}
-   LOCAL.pct=Math.min(99,Math.round(l/t*100));const el=(Date.now()-t0)/1000;LOCAL.eta=el>3&&l>0?Math.max(0,(t-l)/(l/el)):null;LOCAL.mb=[l/1048576,t/1048576];paintPrep()}};
-  const proc=await T.AutoProcessor.from_pretrained(ID,{progress_callback:cb});
-  const model=await T.Gemma4ForConditionalGeneration.from_pretrained(ID,{dtype:"q4f16",device:"webgpu",progress_callback:cb});
-  LOCAL.gen=async prompt=>{
-   const text=proc.apply_chat_template([{role:"user",content:[{type:"text",text:prompt}]}],{enable_thinking:false,add_generation_prompt:true});
-   const inputs=await proc(text,null,null,{add_special_tokens:false});
-   const out=await model.generate({...inputs,max_new_tokens:700,do_sample:false});
+   LOCAL.pct=Math.min(99,Math.round(l/t*100));const el=(Date.now()-t0)/1000;LOCAL.eta=el>3&&l>0?Math.max(0,(t-l)/(l/el)):null;LOCAL.mb=[l/1048576,t/1048576];paintPrep()}
+   else if(p.status==="done"&&p.file)log(`Got ${p.file}`)};
+  log("Downloading tokenizer");
+  const tok=await T.AutoTokenizer.from_pretrained(MODEL_ID,{progress_callback:cb});
+  log(`Downloading model (text only, ${f16?"q4f16":"q4"})`);
+  const model=await T.Gemma4ForCausalLM.from_pretrained(MODEL_ID,{dtype:f16?"q4f16":"q4",device:"webgpu",progress_callback:cb});
+  LOCAL.pct=99;paintPrep();log("Warming up on the GPU");
+  const gen=async(prompt,max=700)=>{
+   const inputs=tok.apply_chat_template([{role:"user",content:prompt}],{add_generation_prompt:true,enable_thinking:false});
+   const out=await model.generate({...inputs,max_new_tokens:max,do_sample:false});
    const n=inputs.input_ids.dims.at(-1);
-   return proc.batch_decode(out.slice(null,[n,null]),{skip_special_tokens:true})[0]};
-  LOCAL.pct=100;LOCAL.state="ready";try{localStorage.setItem("tr.localai","1")}catch(_){}
-  render();return true;
- }catch(er){LOCAL.state="error";LOCAL.err=String(er?.message||er).slice(0,160);render();return false}
+   return tok.batch_decode(out.slice(null,[n,null]),{skip_special_tokens:true})[0].trim()};
+  const hello=await gen("Reply with the single word: ready",4);log(`Warm-up reply: ${hello}`);
+  LOCAL.gen=gen;LOCAL.pct=100;LOCAL.state="ready";try{localStorage.setItem("tr.localai","1")}catch(_){}
+  log(`Ready in ${Math.round((Date.now()-t0)/1000)} s`);render();return true;
+ }catch(er){const raw=String(er?.message||er);log(`ERROR: ${raw}`);LOCAL.state="error";LOCAL.err=friendlyAIError(raw);LOCAL.raw=raw;render();return false}
 }
 const parseJSON=txt=>{const m=String(txt).replace(/```(json)?/g,"").match(/\{[\s\S]*\}/);if(!m)throw new Error("no json");return JSON.parse(m[0])};
 async function askJSON(task,data){
@@ -544,14 +562,14 @@ function paintPrep(){const r=document.getElementById("ring");if(!r)return;const 
  const p=document.getElementById("aipct");if(p)p.textContent=LOCAL.pct+"%";const t=document.getElementById("aieta");
  if(t)t.textContent=LOCAL.pct>=99?"Getting it ready on your device…":LOCAL.mb&&LOCAL.mb[1]>5?`${Math.round(LOCAL.mb[0])} of ${Math.round(LOCAL.mb[1])} MB · ${fmtEta(LOCAL.eta)}`:LOCAL.pct?fmtEta(LOCAL.eta):"Starting…"}
 function prepStage(){
- if(LOCAL.state==="error")return `<h2 style="font-size:32px">Private AI couldn't start</h2><p class="sub" style="font-size:14px">${e(LOCAL.err)}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn ghost" data-act="skipai">Use quick summaries</button><button class="btn gold" data-act="talk">Try again</button></div>`;
+ if(LOCAL.state==="error")return `<h2 style="font-size:32px">Private AI couldn't start</h2><p class="sub" style="font-size:15px">${e(LOCAL.err)}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn ghost" data-act="skipai">Use quick summaries</button><button class="btn gold" data-act="talk">Try again</button></div><button class="muted" data-act="ailog" style="font-size:13px;margin-top:14px;text-decoration:underline">Copy technical details</button> <a href="ai-check.html" target="_blank" rel="noopener" class="muted" style="font-size:13px;margin-left:12px">Run the AI check ↗</a><p class="muted" id="ailogok" style="font-size:12px;margin:6px 0 0"></p>`;
  if(LOCAL.state==="ready")return `<h2 style="font-size:clamp(30px,4vw,38px)">Your AI is ready.</h2><p class="sub" style="margin:8px 0 0">Tap and talk.</p>${ringHTML("done",'<button data-act="talk" aria-label="Start recording" style="width:100%;height:100%;display:grid;place-items:center;color:inherit"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>')}`;
  const cached=(()=>{try{return localStorage.getItem("tr.localai")==="1"}catch(_){return false}})();
  return `<h2 style="font-size:clamp(28px,4vw,36px)">${cached?"Waking up your AI":"Setting up your private AI"}</h2>
  <p class="sub" style="margin:8px auto 0;max-width:420px;font-size:15px">${cached?"It's already on this device. This takes a few seconds.":"One time only. After this, it starts in seconds."}</p>
  ${ringHTML("wait",'<span class="pct" id="aipct">'+LOCAL.pct+'%</span>')}
  <p class="muted" id="aieta" style="font-size:13px;margin:0">Starting…</p>
- ${cached?"":`<ul class="prep sub" style="list-style:none;padding:0;margin:20px auto 0;max-width:380px;font-size:14px"><li>Google's open Gemma 4 model, about 1.5 GB, downloads once and stays on this device.</li><li>It runs on your own computer, so nothing you say ever leaves it.</li><li>It turns rambling thoughts into clear points, a question to think about and your next step.</li></ul>`}
+ ${cached?"":`<ul class="prep sub" style="list-style:none;padding:0;margin:20px auto 0;max-width:380px;font-size:14px"><li>Google's open Gemma 4 model, about 1.5 to 2 GB, downloads once and stays on this device.</li><li>It runs on your own computer, so nothing you say ever leaves it.</li><li>It turns rambling thoughts into clear points, a question to think about and your next step.</li></ul>`}
  <button class="muted" data-act="skipai" style="font-size:13px;margin-top:20px;text-decoration:underline">Skip for now and use quick summaries</button>`;
 }
 /* ---------- Feedback: speak up to 5 minutes, then send as an email + a saved text file ---------- */
@@ -586,8 +604,8 @@ function aiPanel(){
  const m=aiMode();
  if(m==="claude")return `<p style="margin:0"><b style="color:var(--ok)">●</b> <b>Claude</b> writes your summaries here.</p>`;
  if(m==="local")return `<p style="margin:0"><b style="color:var(--ok)">●</b> <b>Private AI is on.</b> Google's Gemma 4 runs on this device; nothing you say leaves it.</p><button class="btn ghost" style="margin-top:10px" data-act="localoff">Turn off</button>`;
- if(m==="loading")return `<p style="margin:0"><b>Downloading private AI… <span id="aipct">${LOCAL.pct}%</span></b></p><p class="muted" style="font-size:13px;margin:6px 0 0">One time, about 1.5 GB. Keep this tab open.</p>`;
- if(canLocalAI())return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> Turn on private AI for real summaries: Google's open Gemma 4 model runs on this device, so nothing you say leaves it.</p><button class="btn gold" style="margin-top:12px" data-act="localai">Turn on private AI · 1.5 GB, one time</button>${LOCAL.state==="error"?`<p style="color:var(--bad);font-size:13px;margin:8px 0 0">Couldn't start it: ${e(LOCAL.err)}</p>`:""}`;
+ if(m==="loading")return `<p style="margin:0"><b>Downloading private AI… <span id="aipct">${LOCAL.pct}%</span></b></p><p class="muted" style="font-size:13px;margin:6px 0 0">One time, about 1.5 to 2 GB. Keep this tab open.</p>`;
+ if(canLocalAI())return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> Turn on private AI for real summaries: Google's open Gemma 4 model runs on this device, so nothing you say leaves it.</p><button class="btn gold" style="margin-top:12px" data-act="localai">Turn on private AI · one-time download</button>${LOCAL.state==="error"?`<p style="color:var(--bad);font-size:13px;margin:8px 0 0">Couldn't start it: ${e(LOCAL.err)}</p>`:""}<p style="font-size:13px;margin:10px 0 0"><a href="ai-check.html" target="_blank" rel="noopener" style="color:var(--gold)">Run the AI check ↗</a> <span class="muted">to test each step.</span></p>`;
  if(hostOK)return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> Private AI needs WebGPU, which is off in this browser.</p><p class="muted" style="font-size:13px;margin:8px 0 0">In Chrome: Settings → System → turn on "Use graphics acceleration when available", then restart Chrome. Or use a recent Edge or Safari on a computer.</p>`;
  return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> AI can't run in this preview window.</p><p class="muted" style="font-size:13px;margin:8px 0 0">Open <a href="${PAGES_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the public preview ↗</a> to run Google's open model privately in your browser, or <a href="${CLAUDE_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the preview in Claude ↗</a>.</p>`;
 }
@@ -596,7 +614,7 @@ function aiUpgrade(s){
  if(V.busy==="resum")return box(`<b>Writing the AI summary…</b> <span class="muted">This takes a few seconds on your device.</span>`);
  if(LOCAL.state==="loading")return box(`<b>Downloading private AI… <span id="aipct">${LOCAL.pct}%</span></b><div class="muted" style="margin-top:4px">One time, about 1.5 GB. It stays on this device for next time.</div>`);
  if(LOCAL.state==="ready"||samp)return box(`<b>This is a quick summary.</b> <button class="btn gold" style="margin-left:8px;padding:6px 14px;font-size:13px" data-act="resum">Write the AI summary</button>${V.err?`<div style="color:var(--bad);margin-top:6px">${e(V.err)}</div>`:""}`);
- if(canLocalAI())return box(`<b>This is a quick summary, made without AI.</b> For a real one, turn on private AI: Google's open Gemma 4 model runs on this device, so nothing you say leaves it.<div style="margin-top:10px"><button class="btn gold" style="padding:8px 16px;font-size:13px" data-act="localai">Turn on private AI · 1.5 GB, one time</button></div>${LOCAL.state==="error"?`<div style="color:var(--bad);margin-top:8px">Couldn't start it: ${e(LOCAL.err)}</div>`:""}`);
+ if(canLocalAI())return box(`<b>This is a quick summary, made without AI.</b> For a real one, turn on private AI: Google's open Gemma 4 model runs on this device, so nothing you say leaves it.<div style="margin-top:10px"><button class="btn gold" style="padding:8px 16px;font-size:13px" data-act="localai">Turn on private AI · one-time download</button></div>${LOCAL.state==="error"?`<div style="color:var(--bad);margin-top:8px">Couldn't start it: ${e(LOCAL.err)}</div>`:""}`);
  if(hostOK)return box(`<b>This is a quick summary, made without AI.</b> Private AI needs a browser with WebGPU, such as a recent Chrome, Edge or Safari on a computer.`);
  return box(`<b>This is a quick summary, made without AI.</b> AI can't run in this preview window. For the real summary, open <a href="${CLAUDE_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the preview in Claude ↗</a>, or <a href="${PAGES_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the public preview ↗</a> to run Google's open model privately in your browser.`);
 }
@@ -858,6 +876,7 @@ const H={
   location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent((d=>d.length>6000?d.slice(0,6000)+"\n\n[Long feedback: the full text is in the attached file. Drag it from Downloads into this email.]":d+"\n(Also saved as a file in your Downloads.)")(fbDoc()))}`;
   err.style.color="var(--ok)";err.textContent="Your email app should open now, ready to send. The file is in your Downloads."},
  skipai:()=>{V.skipAI=true;V.stage=null;render()},
+ ailog:()=>{const t=(LOCAL.log||[]).join("\n");navigator.clipboard?.writeText(t).then(()=>{const x=document.getElementById("ailogok");if(x)x.textContent="Copied. Paste it into the Feedback box or a message."}).catch(()=>{const x=document.getElementById("ailogok");if(x)x.textContent=t})},
  localoff:()=>{try{localStorage.removeItem("tr.localai")}catch(_){}LOCAL.state="off";LOCAL.gen=null;render()},
  capSum:async()=>{if(V.editing)V.draft=val("capE");V.editing=false;const t=V.draft.trim();if(t)await synthText(t)},
  voice:b=>{if(V2.on){stopVoice();return}syncDraft(b.dataset.t);startVoice(b.dataset.t)},

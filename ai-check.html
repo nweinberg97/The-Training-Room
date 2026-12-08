@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private AI check · The Training Room</title>
+<style>
+/* VOICE quiet diagnostic · IDEA a pre-flight checklist · PICTURE the checklist itself · COLOUR ink + gold · TYPE system sans */
+:root{color-scheme:dark;--bg:#0e0e0d;--ink:#f1ece2;--mu:#8f887a;--gold:#e9b949;--ok:#7bc58b;--bad:#e5735f;--ln:#2a2824}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Inter",Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px}
+h1{font:500 clamp(30px,5vw,40px)/1.1 Georgia,serif;margin:0 0 8px}
+p{color:#c9c2b4}
+button{font:600 15px/1 inherit;border:0;border-radius:12px;padding:14px 20px;background:var(--gold);color:#14110a;cursor:pointer;min-height:44px}
+button.ghost{background:none;border:1px solid var(--ln);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+ol{list-style:none;padding:0;margin:28px 0;border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+li{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-top:1px solid var(--ln)}li:first-child{border-top:0}
+.st{width:22px;flex:none;text-align:center;color:var(--mu)}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}.st.run{color:var(--gold)}
+.d{font-size:13px;color:var(--mu);margin-top:2px;overflow-wrap:anywhere}
+.bar{height:4px;background:var(--ln);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+pre{white-space:pre-wrap;background:#161512;border:1px solid var(--ln);border-radius:12px;padding:14px;font-size:13px;color:#d9d2c3;max-height:280px;overflow:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Private AI check</h1>
+  <p>This runs each step of the on-device AI one at a time, so we can see exactly where it works or stops. The first run downloads about 1.5 to 2 GB; later runs use the saved copy. Nothing you type leaves this device.</p>
+  <div class="row"><button id="go">Start the check</button><button class="ghost" id="copy" disabled>Copy results</button></div>
+  <ol id="steps"></ol>
+  <div id="out" hidden>
+    <p style="margin-bottom:6px"><b style="color:var(--ink)">Test summary</b> from a sample brain dump:</p>
+    <pre id="res"></pre>
+  </div>
+  <p style="font-size:13px;color:var(--mu)">Back to <a href="./" style="color:var(--gold)">The Training Room</a>.</p>
+</main>
+<script>
+{
+const TJS="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js",ID="onnx-community/gemma-4-E2B-it-ONNX";
+const STEPS=[["gpu","Graphics chip (WebGPU)"],["store","Storage space"],["lib","AI library"],["tok","Tokenizer"],["model","Model download"],["warm","First run on your GPU"],["test","Test summary"]];
+const $=id=>document.getElementById(id),log=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("steps").innerHTML=STEPS.map(([k,l])=>`<li id="s-${k}"><span class="st">○</span><div style="flex:1"><div>${l}</div><div class="d"></div>${k==="model"?'<div class="bar"><i id="pb"></i></div>':""}</div></li>`).join("");
+const set=(k,st,d)=>{const li=$("s-"+k);li.querySelector(".st").className="st "+st;li.querySelector(".st").textContent={ok:"✓",bad:"✕",run:"●"}[st]||"○";if(d!=null)li.querySelector(".d").textContent=d;log.push(`[${st}] ${k}: ${d??""}`)};
+const t=()=>performance.now(),secs=a=>((t()-a)/1000).toFixed(1)+" s";
+async function step(k,fn){set(k,"run","Working…");const a=t();try{const r=await fn();set(k,"ok",(r?r+" · ":"")+secs(a));return true}catch(e){set(k,"bad",String(e?.message||e));return false}}
+$("go").onclick=async()=>{
+ $("go").disabled=true;$("copy").disabled=false;log.length=0;log.push(navigator.userAgent);
+ let ad,f16,T,tok,model;
+ if(!await step("gpu",async()=>{if(!navigator.gpu)throw new Error("Not available. In Chrome: Settings → System → Use graphics acceleration, then restart.");ad=await navigator.gpu.requestAdapter({powerPreference:"high-performance"});if(!ad)throw new Error("No graphics adapter. Turn on graphics acceleration and restart Chrome.");f16=ad.features.has("shader-f16");const i=ad.info||{};return `${i.vendor||""} ${i.architecture||""} · half precision ${f16?"yes":"no"}`.trim()}))return done();
+ await step("store",async()=>{const e=await navigator.storage?.estimate?.();try{await navigator.storage?.persist?.()}catch(_){}if(!e)return "unknown";const free=(e.quota-e.usage)/1e9;if(free<2.5)throw new Error(`Only ${free.toFixed(1)} GB free for this site. Free up disk space.`);return `${free.toFixed(0)} GB free`});
+ if(!await step("lib",async()=>{T=await import(TJS);T.env.allowLocalModels=false;return "Transformers.js 4.3.2"}))return done();
+ if(!await step("tok",async()=>{tok=await T.AutoTokenizer.from_pretrained(ID);return "ok"}))return done();
+ const files={};
+ if(!await step("model",async()=>{model=await T.Gemma4ForCausalLM.from_pretrained(ID,{dtype:f16?"q4f16":"q4",device:"webgpu",progress_callback:p=>{if(p.status==="progress"&&p.total){files[p.file]=[p.loaded,p.total];let l=0,s=0;for(const[a,b]of Object.values(files)){l+=a;s+=b}$("pb").style.width=(l/s*100)+"%";$("s-model").querySelector(".d").textContent=`${Math.round(l/1048576)} of ${Math.round(s/1048576)} MB`}}});let s=0;for(const[,b]of Object.values(files))s+=b;return `${f16?"q4f16":"q4"} · ${Math.round(s/1048576)} MB`}))return done();
+ const gen=async(prompt,max)=>{const inputs=tok.apply_chat_template([{role:"user",content:prompt}],{add_generation_prompt:true,enable_thinking:false});const out=await model.generate({...inputs,max_new_tokens:max,do_sample:false});return tok.batch_decode(out.slice(null,[inputs.input_ids.dims.at(-1),null]),{skip_special_tokens:true})[0].trim()};
+ if(!await step("warm",async()=>`replied “${await gen("Reply with the single word: ready",4)}”`))return done();
+ await step("test",async()=>{const txt=await gen(`Summarize this leader's spoken brain dump. Return ONLY JSON: {"title":"3-6 words","points":["2-6 crisp bullets, max 12 words each, in their words, no filler"],"question":"one coaching question","move":"one next step this week"}\n\nINPUT: """okay I'm a leader and I'm working on my confidence I want to be a much better communicator and speak more confidently both in public settings but also in meetings that I'm running with clients or my team I feel like I'm too accommodating I want to build better boundaries and be more decisive and give feedback directly instead of avoiding it"""`,400);$("res").textContent=txt;$("out").hidden=false;return "done"});
+ done();
+};
+function done(){$("go").disabled=false;$("go").textContent="Run again"}
+$("copy").onclick=()=>{const txt=log.join("\n")+($("res").textContent?"\n\nTEST OUTPUT:\n"+$("res").textContent:"");navigator.clipboard.writeText(txt).then(()=>{$("copy").textContent="Copied"},()=>{$("res").textContent=txt;$("out").hidden=false})};
+}
+</script>
+</body>
+</html>
