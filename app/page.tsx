@@ -44,7 +44,7 @@ export default function Landing() {
               <div className="absolute inset-x-0 bottom-0 px-[22px] pb-6">
                 <span className="mb-3.5 block h-0.5 w-9 bg-gold" />
                 <p className="whitespace-nowrap font-serif text-[clamp(26px,9.4cqw,36px)] leading-none tracking-[-0.02em] text-fg [text-shadow:0_2px_18px_rgba(0,0,0,.85)]">Clifford <em className="italic text-gold">Starks</em></p>
-                <p className="mt-3 text-[10.5px] font-semibold uppercase leading-[1.7] tracking-[0.16em] text-sub">UFC &amp; Bellator fighter<br />Coach to founders &amp; CEOs</p>
+                <p className="mt-3 text-[10.5px] font-semibold uppercase leading-[1.7] tracking-[0.16em] text-sub">Executive coach</p>
               </div>
             </div>
           </div>
