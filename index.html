@@ -87,7 +87,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 .frame .ln{margin-top:12px;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--sub);line-height:1.7}
 .strip{border-block:1px solid var(--ln);padding:20px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;color:var(--sub);font-size:14px;letter-spacing:.06em}
 .strip i{color:var(--gold);font-style:normal}
-.sec{padding:96px 0}.sec h2{font-size:clamp(36px,5vw,54px)}
+.sec{padding-top:96px;padding-bottom:96px}.sec h2{font-size:clamp(36px,5vw,54px)}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);margin:56px 0 0;padding:0;list-style:none}
 .steps li{background:var(--ink);padding:28px}
 .steps .n{font-family:Newsreader,serif;color:var(--gd)}
@@ -100,8 +100,9 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;font-family:Newsreader,serif;font-size:clamp(24px,2.6vw,28px);line-height:1.25}
 .alt{background:rgba(22,21,19,.55);border-top:1px solid var(--ln)}
 .foot{border-top:1px solid var(--ln);padding:28px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--mu);font-size:13px}
-@media(max-width:900px){.hero,.about{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.steps{grid-template-columns:1fr}.hero{padding-top:44px}}
+@media(max-width:1180px){.steps{grid-template-columns:repeat(6,minmax(0,1fr))}.steps li{grid-column:span 2}.steps li:nth-child(4),.steps li:nth-child(5){grid-column:span 3}}
+@media(max-width:900px){.hero,.about{grid-template-columns:1fr}.about .tiles{max-width:none}.sec{padding-top:72px;padding-bottom:72px}}
+@media(max-width:600px){.steps{grid-template-columns:1fr}.steps li,.steps li:nth-child(4),.steps li:nth-child(5){grid-column:auto}.hero{padding-top:44px}}
 </style>
 <div id="landing">
   <div class="wrap">
@@ -122,7 +123,7 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
     <p class="lbl">How it works</p><h2 style="margin-top:18px;max-width:680px">Simple enough to use <em>in the moment.</em></h2>
     <ol class="steps">
       <li><span class="n">1</span><h3>Speak</h3><p class="sub" style="font-size:14px;margin:0">Open it and talk. Typing is there when you need it.</p></li>
-      <li><span class="n">2</span><h3>Get the summary</h3><p class="sub" style="font-size:14px;margin:0">What's at stake, where you're stuck, and your next move.</p></li>
+      <li><span class="n">2</span><h3>Get the summary</h3><p class="sub" style="font-size:14px;margin:0">Your words as clear bullet points, one question to think about, and your next step.</p></li>
       <li><span class="n">3</span><h3>Track your goals</h3><p class="sub" style="font-size:14px;margin:0">Pinned where you'll see them. Check in and watch them move.</p></li>
       <li><span class="n">4</span><h3>Review the log</h3><p class="sub" style="font-size:14px;margin:0">Daily and weekly summaries, ready for the live session.</p></li>
       <li><span class="n">5</span><h3>Do the deep work</h3><p class="sub" style="font-size:14px;margin:0">Clifford's frameworks walk you through, one question at a time.</p></li>
@@ -317,29 +318,84 @@ let samp=null,dict=null;
 const inArtifact=!!window.claude?.use;
 if(inArtifact)document.getElementById("barMode").textContent="Preview · AI here runs through Claude";
 const sampReady=window.claude?.use?window.claude.use("sample").then(x=>samp=x).catch(()=>null):Promise.resolve(null);
-// On-device summary used when Claude isn't reachable. Extractive and honest: it only uses the member's own words.
+// On-device summary for when Claude isn't reachable.
+// Cleans spoken filler, finds the leadership themes being discussed, and writes
+// tight bullets, a title, one coaching question and one next step.
+const THEMES=[
+ {id:"confidence",kw:/\b(confiden\w*|self-?doubt|imposter|insecur\w*|believe in myself|sure of myself)\b/gi,label:"Build confidence",title:"Building confidence as a leader",
+  q:"Where would acting with confidence this week make the biggest difference?",step:"Before your next meeting, write down the one point you'll make with conviction, and make it."},
+ {id:"boundaries",kw:/\b(accommodat\w*|people[- ]pleas\w*|boundar\w*|assertive\w*|say(ing)? no|pushover|too nice|overcommit\w*)\b/gi,label:"Set clearer boundaries",title:"Setting boundaries and being assertive",
+  q:"Where are you saying yes when you mean no, and what is it costing you?",step:"Say no to one request this week that doesn't serve your priorities."},
+ {id:"direct",kw:/\b(direct\w*|putting (it )?off|put(ting)? off|avoid\w*|the conversation|address(ing)? it|address(ing)? (the|a) problem|confront\w*|hard conversation\w*|difficult conversation\w*|feedback|painful|tell(ing)? (the person|him|her|them))\b/gi,label:"Be more direct",title:"Being more direct",
+  q:"Which conversation are you avoiding, and what happens if it waits another month?",step:"Pick one problem you've been avoiding and raise it with the person by Friday."},
+ {id:"presence",kw:/\b(public speaking|speaking engagement\w*|speak(ing)? confident\w*|present(ation|ing)\w*|leading meetings|lead(ing)? (the |a )?meeting\w*|energy|room|presence|stage|keynote)\b/gi,label:"Lead the room",title:"Leading the room with presence",
+  q:"What would change if you brought the energy to the room instead of waiting for it?",step:"Open your next meeting by stating the goal and your point of view in the first two minutes."},
+ {id:"decisive",kw:/\b(decisive\w*|indecisi\w*|decid\w*|decision\w*|second[- ]guess\w*|overthink\w*)\b/gi,label:"Decide faster",title:"Making decisions with conviction",
+  q:"What decision are you sitting on, and what would you decide if you had to today?",step:"Make one decision you've been sitting on, and tell the people it affects."},
+ {id:"delegate",kw:/\b(delegat\w*|bottleneck|routes? through me|bandwidth|micromanag\w*|let go of|do it myself)\b/gi,label:"Delegate more",title:"Getting out of the bottleneck",
+  q:"What are you holding onto that someone else on your team could own?",step:"Hand one recurring task to someone on your team this week, with a clear outcome."},
+ {id:"team",kw:/\b(hir(e|ing)|fire|firing|let (him|her|them) go|underperform\w*|performance|my team|the team|co-?founder|cto|vp)\b/gi,label:"Lead the team",title:"Leading the team",
+  q:"What does the team need from you that it isn't getting right now?",step:"Have one honest one-on-one this week about what's working and what isn't."},
+ {id:"board",kw:/\b(board|investor\w*|fundrais\w*|raise|vc)\b/gi,label:"Manage the board",title:"Working with the board",
+  q:"What does the board need to hear from you, said plainly?",step:"Write the one-page update you'd want to read if you were on the board."},
+ {id:"balance",kw:/\b(family|kids|dinner\w*|burn(ed|t)? ?out|exhaust\w*|tired|sleep|health|home|weekend\w*|vacation)\b/gi,label:"Protect your life outside work",title:"Protecting life outside work",
+  q:"What would you protect first if you treated your time at home like a board meeting?",step:"Block two evenings this week and treat them like meetings you can't move."},
+ {id:"growth",kw:/\b(revenue|arr|growth|grow|target\w*|quarter|strategy|priorit\w*|focus)\b/gi,label:"Focus on what moves the business",title:"Focusing on what moves the business",
+  q:"If you could only move one number this quarter, which one, and why?",step:"Write down your top three priorities for the quarter and share them with your team."},
+];
+const META=/\b(okay|ok|alright|all right)?,?\s*(so\s+)?(i'?m|i am) (just )?(going to|gonna) (test|try) (this|it) (out)?\b|\b(just )?(testing|test) (this|it) out\b|\b(that'?s|this is) (kind of |sort of )?(like )?(what i'?m thinking( about)?|all i('ve)? got)\b[^.]*|\bin terms of (just )?(like )?a brain ?dump( here)?\b|\b(just )?a brain ?dump( here)?\b|\bso yeah\b/gi;
+const FILL=/\b(um+|uh+|erm|you know|i mean|i guess|kind of|sort of|basically|essentially|literally|actually|honestly|really|just|like i said|or whatever|or something|and stuff|a little bit|a bit)\b/gi;
+function tidy(s){return s.replace(/\s+/g," ").replace(/\s+([,.!?])/g,"$1").replace(/^[\s,.;:-]+|[\s,;:-]+$/g,"").trim()}
+function cap(s){return s?s[0].toUpperCase()+s.slice(1):s}
+const THEME_FW={confidence:"evidence-file",boundaries:"extreme-responsibility",direct:"extreme-responsibility",presence:"pressure-into-power",decisive:"one-action-forward",delegate:"game-plan",team:"game-plan",board:"game-plan",balance:"mind-heart-skill",growth:"define-the-win"};
+function themeLens(ids){const out=[];for(const id of ids||[]){const f=FW.find(x=>x.id===THEME_FW[id]);if(f&&!out.includes(f.lens))out.push(f.lens)}return out.slice(0,2)}
 function localSummary(raw){
- const FILL=/\b(um+|uh+|erm|you know|i mean|kind of|sort of|basically|literally|actually|honestly|like i said|or whatever|or something|and stuff|right\?)\b/gi;
- let t=(" "+raw+" ").replace(/\s+/g," ");
- t=t.replace(/,?\s*\blike\b,?\s*(?=(i|it|we|he|she|they|the|a|this|that|so|just)\b)/gi," ").replace(FILL," ").replace(/\b(\w+)( \1\b)+/gi,"$1").replace(/\s+([,.!?])/g,"$1").replace(/\s+/g," ").trim();
- // split into clauses: punctuation first, then spoken joiners for unpunctuated dictation
- let parts=t.split(/(?<=[.!?])\s+/).flatMap(s=>s.split(/,?\s+(?:and then|but then|but|so then|and so|so|because|also|anyway|and|which)\s+(?=(?:i|i'm|we|he|she|they|the|every|it|my|our|this|that)\b)/i));
- parts=parts.flatMap(p=>p.split(/\s+(?=i (?:need to|should|have to|want to|will|am going to|'m going to)\b)/i));
- parts=parts.flatMap(p=>{const w=p.split(" ");if(w.length<=24)return [p];const out=[];let cur=[];for(const x of w){if(cur.length>=12&&/^(and|but|so|which|that|when|because|i)$/i.test(x)){out.push(cur.join(" "));cur=[]}cur.push(x)}if(cur.length)out.push(cur.join(" "));return out});
- const clean=p=>{p=p.replace(/^[,.;:\s]+|[,;:\s]+$/g,"").replace(/^(and|so|but|then|well|okay|ok|yeah|which)\s+/i,"").replace(/\s+(and|but|so|which|that|the|a|to|of)$/i,"").trim();if(!p)return "";p=p[0].toUpperCase()+p.slice(1);return /[.!?]$/.test(p)?p.replace(/[.!?]+$/,""):p};
- let cands=parts.map(clean).filter(p=>p.split(" ").length>=4);
- const seen=new Set();cands=cands.filter(p=>{const k=p.toLowerCase().replace(/[^a-z ]/g,"").split(" ").filter(w=>w.length>3).slice(0,4).join(" ");if(seen.has(k))return false;seen.add(k);return true});
- const SIG=/\b(need|needs|have to|has to|should|want|wants|worried|afraid|scared|decide|decision|goal|problem|avoid|avoiding|stuck|plan|tomorrow|this week|will|going to|can't|cannot|won't|keep|always|never|frustrat|hard|important|priority|team|board|cofounder|co-founder|investor|money|revenue|hire|fire|family|kids|health)\b/i;
- const score=p=>(SIG.test(p)?2:0)+Math.min(p.split(" ").length,18)/18;
- const keep=new Set(cands.map((p,i)=>[score(p),i]).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1]));
- const pts=cands.filter((_,i)=>keep.has(i));
- const ACT=/\b(i need to|i have to|i should|i'm going to|i am going to|i want to|i will|i'll|i gotta|i've got to)\b\s*(.+)/i;
- const acts=cands.map(p=>p.match(ACT)).filter(Boolean).map(m=>m[2].replace(/[.!?]+$/,""));const WHEN=/\b(today|tonight|tomorrow|this week|next week|by |monday|tuesday|wednesday|thursday|friday)\b/i;let move=acts.find(a=>WHEN.test(a))||acts.at(-1)||"";if(move)move=move[0].toUpperCase()+move.slice(1);
- const STOP=new Set("about after again because been before being could didn't doesn't don't going gonna have just know like made make maybe more much really should something still than that their them then there these they thing things think this those through want wanted what when where which while would your you're it's i'm i've that's there's yeah okay".split(" "));
- const words=(t.toLowerCase().match(/[a-z][a-z'-]{3,}/g)||[]).filter(w=>!STOP.has(w));const f={};words.forEach(w=>f[w]=(f[w]||0)+1);
- const top=Object.entries(f).filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([w])=>w);
- let tw=(pts[0]||"Your note").split(" ").slice(0,7);while(tw.length>3&&/^(with|the|a|an|to|of|and|about|for|in|on|at|my|is|not|just|feel)$/i.test(tw.at(-1)))tw.pop();let title=tw.join(" ");
- return {title,points:pts.length?pts:[clean(t).split(" ").slice(0,20).join(" ")],move};
+ let t=" "+String(raw).replace(/\s+/g," ")+" ";
+ t=t.replace(META," . ");
+ t=t.replace(/,?\s*\blike\b,?(?=\s)/gi," ").replace(FILL," ").replace(/\b(\w+)( \1\b)+/gi,"$1");
+ t=tidy(t.replace(/\s+/g," "));
+ // clauses: punctuation, then spoken joiners and fresh "I ..." stances
+ let parts=t.split(/(?<=[.!?])\s+/).flatMap(s=>s.split(/,?\s+(?=(?:i feel|i think(?! about)|i need to|i want to|i have to|i should|i'?m working on|as well as|and also|also|but|so that i can|which i think|and then|i'?m going to|i am going to|i will|i'?ll)\b)|\s+and\s+(?=i\b)/i));
+ parts=parts.flatMap(p=>p.split(/(?<!\b(?:and|that|when|because|so|if|but|what|which|where|until|after|before|time|think|feel|know))\s+(?=I (?!think about)[a-z])/));
+ parts=parts.flatMap(p=>p.split(/\s+(?:and\s+)?(?=(?:being|having|building|speaking|leading|doing|telling|addressing|making|bringing|holding|setting)\b)|\s+and\s+(?=(?:be|have|build|speak|lead|do|tell|address|make|stop|start|bring)\b)/i));
+ const STANCE=/^(and |so |but |also |as well as |which )*(i (feel|think)( that)?( i (?:need to|should|have to|want to))?|i (need|want|have|got) to|i should(?! have)|i'?m going to|i am going to|i will|i'?ll|i'?m (trying|working) (on|to)|working on|so that i can|that i can|i can|i'?d like to)\s+/i;
+ const items=[];
+ for(let p of parts){
+  p=tidy(p.replace(STANCE,"").replace(STANCE,""));
+  p=p.replace(/^(that|those|these|there'?s|it'?s|which)\b.*?\b(working on|thinking about)\b\s*/i,"");
+  p=p.replace(/^(to|is|are|was)\s+/i,"");
+  // "be more assertive be more ... have more boundaries" -> separate items
+  const sub=p.split(/\s+(?=(?:be|have|being|having) (?:more|less|better)\b)/i);
+  for(let q of sub){q=tidy(q.replace(/\b(more|less) (more|less)\b/gi,"$1"));const w=q.split(" ").filter(Boolean);if(w.length<2||w.length>28)continue;if(/^(it|that|this|those|there|so|and)$/i.test(w[0])&&w.length<5)continue;if(w.length<3&&!/^(be|tell|call|book|ask|say|stop|start|build|have|set|hire|fire|lead|speak|decide|delegate)$/i.test(w[0]))continue;items.push(q.replace(/^(so|and|but)\s+/i,""))}
+ }
+ // gerunds read cleaner as actions: "being more direct" -> "be more direct"
+ const GER={being:"be",having:"have",building:"build",speaking:"speak",leading:"lead",doing:"do",telling:"tell",addressing:"address",making:"make",bringing:"bring",holding:"hold",setting:"set"};
+ const norm=q=>cap(q.replace(/^(being|having|building|speaking|leading|doing|telling|addressing|making|bringing|holding|setting)\b/i,m=>GER[m.toLowerCase()]).replace(/^(be )?able to\s+/i,"").replace(/^it'?s because\s+/i,"").replace(/\bin a confident way\b/i,"confidently").replace(/\s+(and|but|so|that|the|to|of|with|in|as|like|even)$/i,"").replace(/[.!?]+$/,""));
+ let bullets=[];const seen=new Set();
+ for(const q of items.map(norm)){const k=q.toLowerCase().replace(/[^a-z ]/g,"").split(" ").filter(w=>w.length>3).slice(0,3).join(" ");if(!k||seen.has(k))continue;seen.add(k);bullets.push(q)}
+ // themes
+ const low=t.toLowerCase();
+ const scored=THEMES.map(th=>{const m=[...low.matchAll(th.kw)];return {th,n:m.length,first:m.length?m[0].index/low.length:1}}).filter(x=>x.n>0).map(x=>({...x,s:Math.min(x.n,4)+4*(1-x.first)})).sort((a,b)=>b.s-a.s);
+ const top=scored.map(x=>x.th);
+ // keep bullets that carry a theme or an action; cap at 6
+ const isThemed=b=>top.some(th=>new RegExp(th.kw.source,"i").test(b));
+ const themeOf=b=>top.findIndex(th=>new RegExp(th.kw.source,"i").test(b));
+ let keep;
+ if(bullets.length<=6)keep=bullets;
+ else{const pick=new Set(),by=top.map((_,i)=>bullets.map((b,j)=>[b,j]).filter(([b])=>themeOf(b)===i));
+  for(let r=0;pick.size<6&&r<6;r++)for(const list of by){if(pick.size>=6)break;if(list[r])pick.add(list[r][1])}
+  for(let j=0;pick.size<Math.min(4,bullets.length)&&j<bullets.length;j++)pick.add(j);
+  keep=[...pick].sort((a,b)=>a-b).map(j=>bullets[j])}
+ keep=keep.slice(0,6).map(b=>b.length>110?b.slice(0,b.lastIndexOf(" ",105))+"…":b);
+ // next step: their own dated/explicit action first, then the theme's step
+ const ACT=/\b(?:i need to|i have to|i should(?! have)|i'?m going to|i am going to|i will|i'?ll|i'?ve got to|i gotta)\s+([^.!?]+)/gi;
+ const acts=parts.flatMap(p=>[...p.matchAll(ACT)].map(m=>tidy(m[1])));
+ const WHEN=/\b(today|tonight|tomorrow|this week|next week|by |monday|tuesday|wednesday|thursday|friday)\b/i;
+ const own=acts.find(a=>WHEN.test(a));
+ const move=own?cap(own.replace(/[.!?]+$/,"")):(top[0]?.step||"");
+ const title=top.length?top[0].title:(keep[0]||"Your note").split(" ").slice(0,6).join(" ");
+ const question=top[0]?.q||"";
+ return {title,points:keep.length?keep:[cap(tidy(t).split(" ").slice(0,20).join(" "))],move,question,themes:top.slice(0,3).map(x=>x.id)};
 }
 
 window.claude?.use?.("dictation").then(x=>{dict=x;render()}).catch(()=>{});
@@ -436,7 +492,7 @@ function today(){
 function entry(){
  const s=S.entries.find(x=>x.id===V.id);if(!s)return log();
  const sp=S.spars.find(x=>x.sit===s.id),pts=s.pts?.length?s.pts:[s.summary];
- const ex=FW.find(f=>!f.spar&&s.lens.includes(f.lens));
+ const ex=s.lens.map(l=>FW.find(f=>!f.spar&&f.lens===l)).find(Boolean);
  const hasStep=S.moves.some(m=>m.sit===s.id&&m.status==="open");
  return `<div class="rise"><button class="sub" data-act="tab" data-t="${V.fresh?"today":"log"}">← ${V.fresh?"Today":"Log"}</button>
  <p class="muted" style="font-size:13px;margin:24px 0 4px">${fmt(s.t,{weekday:"long",month:"long",day:"numeric"})}${V.fresh?' <span style="color:var(--gold)">· Saved to your log</span>':""}</p>
@@ -444,7 +500,7 @@ function entry(){
  <p class="lbl" style="margin-top:30px">What you said</p>
  ${V.editE?`<textarea id="ep" rows="6" style="margin-top:12px">${e(pts.join("\n"))}</textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn gold" data-act="savePts">Save</button><button class="btn ghost" data-act="editE">Cancel</button></div>`
   :`<ul style="list-style:none;padding:0;margin:14px 0 0">${pts.map(p=>`<li style="display:flex;gap:12px;font-size:17px;line-height:1.6;margin-bottom:8px"><span style="width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none;margin-top:11px"></span>${e(p)}</li>`).join("")}</ul>
-  ${s.offline?`<p class="muted" style="font-size:12px;margin:12px 0 0;border-left:2px solid var(--gd);padding-left:10px">Quick summary made on this device, from your own words. AI wasn't reachable in this preview; in the app, the AI on your Mac writes the full summary with a question to think about.</p>`:""}
+  ${s.offline?`<p class="muted" style="font-size:12px;margin:12px 0 0;border-left:2px solid var(--gd);padding-left:10px">Quick summary made on this device. AI wasn't reachable in this preview; in the app, the AI on your Mac writes the full summary.</p>`:""}
   <p class="muted" style="font-size:13px;display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 0">${s.text?`<button data-act="tx">${V.tx?"▴ Hide":"▾ Full"} transcript</button>`:""}<button data-act="editE">✎ Edit</button></p>`}
  ${V.tx&&s.text?`<p class="serif sub" style="font-style:italic;font-size:17px;border-left:2px solid var(--ln);padding-left:14px;margin-top:12px">${e(s.text)}</p>`:""}
  ${s.q?`<div class="hl" style="margin-top:30px"><div class="lbl">Worth thinking about</div><p class="serif" style="font-style:italic;font-size:20px;margin:8px 0 0;line-height:1.35">${e(s.q)}</p></div>`:""}
@@ -679,11 +735,11 @@ const H={
 };
 async function synthText(t){if(CRISIS.test(t)){V.stage=null;V.draft="";render();return crisis()}
   V.busy="synth";V.err=null;render();
-  try{const o=await askJSON(`Turn the member's raw input into a short summary. Fields: title (3-6 words), points (what they said as 2-6 short bullets in their own words, one idea each, no advice, leave out filler), and one or two sentences each for summary, stakes, stuck, question (a blind spot phrased as a question), lens (one or two lens ids that genuinely fit), move (one practical move doable this week), goal (id of the member's goal it clearly relates to, or null), scope ("crisis" if any sign of self-harm, else "ok"). Shape: {"title":"","points":[""],"summary":"","stakes":"","stuck":"","question":"","lens":[""],"move":"","goal":null,"scope":"ok"}`,`MEMBER: ${memo()}\nINPUT: """${t}"""`);
+  try{const o=await askJSON(`Turn the member's raw input into a short summary. Fields: title (3-6 words), points (what they said as 2-6 crisp bullets, max 12 words each, one idea each, in their words; drop filler, hedging and meta talk like 'I'm just testing this'; no advice), and one or two sentences each for summary, stakes, stuck, question (a blind spot phrased as a question), lens (one or two lens ids that genuinely fit), move (one practical move doable this week), goal (id of the member's goal it clearly relates to, or null), scope ("crisis" if any sign of self-harm, else "ok"). Shape: {"title":"","points":[""],"summary":"","stakes":"","stuck":"","question":"","lens":[""],"move":"","goal":null,"scope":"ok"}`,`MEMBER: ${memo()}\nINPUT: """${t}"""`);
    if(o.scope==="crisis"){V.busy=null;V.stage=null;render();return crisis()}
    const s={id:uid(),t:new Date().toISOString(),goal:S.goals.some(g=>g.id===o.goal)?o.goal:null,title:o.title,pts:(o.points||[]).slice(0,6),summary:o.summary,stakes:o.stakes,stuck:o.stuck,q:o.question,lens:(o.lens||[]).filter(l=>LENSES[l]).slice(0,2),move:o.move,text:t};
    S.entries.push(s);save();V.draft="";go("entry",{id:s.id,fresh:true})}
-  catch(er){const L=localSummary(t);const s={id:uid(),t:new Date().toISOString(),goal:null,title:L.title,pts:L.points,summary:L.points.join(". "),stakes:"",stuck:"",q:"",lens:[],move:L.move,text:t,offline:true};S.entries.push(s);save();V.draft="";go("entry",{id:s.id,fresh:true})}}
+  catch(er){const L=localSummary(t);const s={id:uid(),t:new Date().toISOString(),goal:null,title:L.title,pts:L.points,summary:L.points.join(". "),stakes:"",stuck:"",q:L.question,lens:themeLens(L.themes),move:L.move,text:t,offline:true};S.entries.push(s);save();V.draft="";go("entry",{id:s.id,fresh:true})}}
 Object.assign(H,{
  snooze:b=>{S.snooze=S.snooze||{};S.snooze[b.dataset.k]=Date.now()+3600e3;save();render()},
  checkin:b=>{const a=val("ci").trim();if(!a)return;S.checkins.push({id:uid(),t:new Date().toISOString(),kind:b.dataset.k,q:CK[b.dataset.k].q,a});V.ci="";save();if(CRISIS.test(a))crisis();render()},

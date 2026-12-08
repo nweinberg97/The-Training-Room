@@ -80,7 +80,7 @@ export const OPS = {
     build: (i) => ({
       system: [IDENTITY, VOICE, METHOD, SCOPE, UNTRUSTED,
         `TASK: Turn the member's raw, spoken-style input into a Situation.
-0. "points": what they said, as 2 to 6 short bullet points in their own words (one idea each, no advice, no interpretation). Leave out filler and repetition: this is a brain dump turned into notes.
+0. "points": what they said, as 2 to 6 crisp bullet points, at most 12 words each, one idea each, in their own words (no advice, no interpretation). Drop filler, hedging ("I feel like", "kind of") and meta talk ("I'm just testing this"): this is a brain dump turned into clean notes.
 1. Reflect what is actually happening, in their words where possible.
 2. What is at stake (for the business, for people, for what matters most to them).
 3. Where they appear stuck.

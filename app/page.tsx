@@ -7,7 +7,7 @@ export const metadata = { title: "The Training Room · Your corner between round
 
 const steps = [
   { icon: Mic, name: "Speak", body: "Open it and talk. Typing is there when you need it." },
-  { icon: AlignLeft, name: "Get the summary", body: "What's at stake, where you're stuck, and your next move." },
+  { icon: AlignLeft, name: "Get the summary", body: "Your words as clear bullet points, one question to think about, and your next step." },
   { icon: Flag, name: "Track your goals", body: "Pinned where you'll see them. Check in and watch them move." },
   { icon: BookOpen, name: "Review the log", body: "Daily and weekly summaries, ready for the live session." },
   { icon: Dumbbell, name: "Do the deep work", body: "Clifford's frameworks walk you through, one question at a time." },
@@ -62,9 +62,9 @@ export default function Landing() {
       <section id="how" className="mx-auto max-w-[1160px] px-6 py-24 md:px-10 md:py-28">
         <p className="label">How it works</p>
         <h2 className="h-display mt-5 max-w-[680px] text-[40px] md:text-[54px]">Simple enough to use <em className="text-gold">in the moment.</em></h2>
-        <ol className="mt-14 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-14 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-6 xl:grid-cols-5">
           {steps.map((s, i) => (
-            <li key={s.name} className="bg-ink p-7">
+            <li key={s.name} className={`bg-ink p-7 ${i < 3 ? "sm:col-span-2" : "sm:col-span-3"} xl:col-span-1`}>
               <div className="flex items-center justify-between"><span className="font-serif text-[15px] text-gold-deep">{i + 1}</span><s.icon className="h-5 w-5 text-gold" strokeWidth={1.5} /></div>
               <h3 className="mt-8 font-serif text-[22px] leading-tight">{s.name}</h3>
               <p className="mt-3 text-[14px] leading-relaxed text-sub">{s.body}</p>
@@ -74,10 +74,10 @@ export default function Landing() {
       </section>
 
       <section className="border-t border-line bg-surface/40">
-        <div className="mx-auto grid max-w-[1160px] items-center gap-14 px-6 py-24 md:grid-cols-2 md:px-10 md:py-28">
+        <div className="mx-auto grid max-w-[1160px] items-center gap-14 px-6 py-24 md:px-10 md:py-28 lg:grid-cols-2">
           <div>
             <p className="label">The journey</p>
-            <div className="relative mt-5 grid grid-cols-3 gap-3 sm:max-w-[420px]">
+            <div className="relative mt-5 grid grid-cols-3 gap-3 lg:max-w-[420px]">
               {[
                 ["/images/clifford-cage.jpg", "Clifford Starks in the cage before a professional fight", "01", "Wrestler to fighter", "D1 at Arizona State. In the UFC within a year."],
                 ["/images/clifford-strike.jpg", "Clifford Starks throwing a punch during a fight", "02", "The pro years", "UFC and Bellator, from 2009 to 2017."],
