@@ -35,7 +35,7 @@ export const coachConfig = {
 
   product: {
     name: "The Training Room",
-    tagline: "Your corner between rounds.",
+    tagline: "Your cornerman between rounds.",
     promise: "Get clear. Make your move. Report back.",
   },
 

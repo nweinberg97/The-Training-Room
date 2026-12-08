@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "The Training Room · Clifford Starks",
-  description: "Your corner between rounds. A private companion for members of Clifford Starks' Training Room.",
+  description: "Your cornerman between rounds. A private companion for members of Clifford Starks' Training Room.",
   manifest: "/manifest.json",
   appleWebApp: { capable: true, title: "Training Room", statusBarStyle: "black-translucent" },
   icons: { icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/favicon-32.png", sizes: "32x32" }], apple: "/icons/apple-touch-icon.png" },

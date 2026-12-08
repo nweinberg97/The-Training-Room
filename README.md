@@ -1,6 +1,6 @@
 # The Training Room
 
-**Your corner between rounds.** A private, local-first AI companion for Clifford Starks' one-on-one Training Room clients. Members bring a real situation, train it (Corner Review or Spar), act on one specific move, and report back. That's the same loop as the live room, running all week.
+**Your cornerman between rounds.** A private, local-first AI companion for Clifford Starks' one-on-one Training Room clients. Members bring a real situation, train it (Corner Review or Spar), act on one specific move, and report back. That's the same loop as the live room, running all week.
 
 - `/`: landing page (credibility, the method, how it works)
 - `/app`: the app itself

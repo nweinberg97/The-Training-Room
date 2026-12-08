@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Mic, AlignLeft, Flag, BookOpen, Dumbbell, Loc
 import { coachConfig as C } from "@/config/coach.config";
 import { Wordmark } from "@/components/Wordmark";
 
-export const metadata = { title: "The Training Room · Your corner between rounds" };
+export const metadata = { title: "The Training Room · Your cornerman between rounds" };
 
 const steps = [
   { icon: Mic, name: "Speak", body: "Open it and talk. Typing is there when you need it." },
@@ -25,7 +25,7 @@ export default function Landing() {
       <section className="mx-auto grid max-w-[1160px] items-center gap-14 px-6 pb-24 pt-16 md:grid-cols-[1.2fr_1fr] md:px-10 md:pt-24">
         <div className="animate-rise">
           <p className="label">Executive coach for leaders</p>
-          <h1 className="h-display mt-6 text-[52px] sm:text-[68px] lg:text-[84px]">Your corner,<br /><em className="text-gold">between rounds.</em></h1>
+          <h1 className="h-display mt-6 text-[52px] sm:text-[68px] lg:text-[84px]">Your cornerman,<br /><em className="text-gold">between rounds.</em></h1>
           <p className="mt-8 max-w-[520px] text-lg leading-relaxed text-sub md:text-xl">
             Say what&apos;s happening. Get clear. Track the goals that matter and do the work between sessions with Clifford Starks&apos; Training Room.
           </p>
