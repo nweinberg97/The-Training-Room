@@ -40,7 +40,7 @@ export default function Landing() {
           <div className="relative border border-line bg-[radial-gradient(circle_at_50%_40%,rgba(233,185,73,0.12),transparent_65%)] px-10 pb-16 pt-10">
             <div className="rotate-[3deg] border-[3px] border-gold shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] transition duration-500 hover:rotate-[1.5deg]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="photo-duo block aspect-[424/400] w-full object-cover object-top" />
+              <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="photo-duo block aspect-[424/600] w-full object-cover object-top" />
             </div>
             <div className="absolute -bottom-6 left-6 right-6 border border-line bg-surface/95 px-5 py-4 backdrop-blur">
               <p className="font-serif text-xl">Clifford Starks</p>
