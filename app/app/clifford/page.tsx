@@ -7,7 +7,7 @@ export default function WorkWithClifford() {
   const [membership, ...rest] = C.offers;
   return (
     <div className="animate-rise">
-      <PageHeader label="Cornerman for leaders" title="Work with Clifford" />
+      <PageHeader label="Executive coach for leaders" title="Work with Clifford" />
       <div className="-mt-4 flex items-center gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/clifford-avatar.jpg" alt="Clifford Starks" className="h-16 w-16 rounded-full border border-line object-cover grayscale" />

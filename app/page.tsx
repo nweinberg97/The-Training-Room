@@ -24,7 +24,7 @@ export default function Landing() {
 
       <section className="mx-auto grid max-w-[1160px] items-center gap-14 px-6 pb-24 pt-16 md:grid-cols-[1.2fr_1fr] md:px-10 md:pt-24">
         <div className="animate-rise">
-          <p className="label">Cornerman for leaders</p>
+          <p className="label">Executive coach for leaders</p>
           <h1 className="h-display mt-6 text-[52px] sm:text-[68px] lg:text-[84px]">Your corner,<br /><em className="text-gold">between rounds.</em></h1>
           <p className="mt-8 max-w-[520px] text-lg leading-relaxed text-sub md:text-xl">
             Say what&apos;s happening. Get clear. Track the goals that matter and do the work between sessions with Clifford Starks&apos; Training Room.
@@ -38,12 +38,12 @@ export default function Landing() {
         </div>
         <div className="relative mx-auto w-full max-w-[360px]">
           <div className="relative border border-line bg-[radial-gradient(circle_at_50%_40%,rgba(233,185,73,0.12),transparent_65%)] px-10 pb-12 pt-10">
-            <div className="stage-photo relative rotate-[3deg] overflow-hidden border-[3px] border-gold shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] transition duration-500 hover:rotate-[1.5deg]">
+            <div className="stage-photo relative [container-type:inline-size] rotate-[3deg] overflow-hidden border-[3px] border-gold shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] transition duration-500 hover:rotate-[1.5deg]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="block aspect-[424/600] w-full object-cover object-top" />
-              <div className="absolute inset-x-0 bottom-0 px-6 pb-6">
+              <div className="absolute inset-x-0 bottom-0 px-[22px] pb-6">
                 <span className="mb-3.5 block h-0.5 w-9 bg-gold" />
-                <p className="font-serif text-[40px] leading-[.95] tracking-[-0.02em] text-fg [text-shadow:0_2px_18px_rgba(0,0,0,.85)]">Clifford<em className="block italic text-gold">Starks</em></p>
+                <p className="whitespace-nowrap font-serif text-[clamp(26px,9.4cqw,36px)] leading-none tracking-[-0.02em] text-fg [text-shadow:0_2px_18px_rgba(0,0,0,.85)]">Clifford <em className="italic text-gold">Starks</em></p>
                 <p className="mt-3 text-[10.5px] font-semibold uppercase leading-[1.7] tracking-[0.16em] text-sub">UFC &amp; Bellator fighter<br />Coach to founders &amp; CEOs</p>
               </div>
             </div>
@@ -76,22 +76,23 @@ export default function Landing() {
       <section className="border-t border-line bg-surface/40">
         <div className="mx-auto grid max-w-[1160px] items-center gap-14 px-6 py-24 md:grid-cols-2 md:px-10 md:py-28">
           <div>
-            <div className="grid grid-cols-3 gap-3 sm:max-w-[420px]">
+            <p className="label">The journey</p>
+            <div className="relative mt-5 grid grid-cols-3 gap-3 sm:max-w-[420px]">
               {[
-                ["/images/clifford-cage.jpg", "Clifford Starks in the cage before a professional fight", "In the cage"],
-                ["/images/clifford-strike.jpg", "Clifford Starks throwing a punch during a fight", "UFC & Bellator"],
-                ["/images/clifford-portrait.jpg", "Portrait of Clifford Starks", "Pro 2009–2017"],
-              ].map(([src, alt, cap]) => (
+                ["/images/clifford-cage.jpg", "Clifford Starks in the cage before a professional fight", "01", "Wrestler to fighter", "D1 wrestler at Arizona State. In the UFC within a year of setting the goal."],
+                ["/images/clifford-strike.jpg", "Clifford Starks throwing a punch during a fight", "02", "The pro years", "UFC and Bellator, 2009 to 2017."],
+                ["/images/clifford-portrait.jpg", "Portrait of Clifford Starks", "03", "The coach", "Now in the corner of founders and CEOs."],
+              ].map(([src, alt, n, title, line]) => (
                 <figure key={src} className="m-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt={alt} className="photo-duo aspect-square w-full border border-line object-cover" />
-                  <figcaption className="mt-2 text-[12px] text-muted">{cap}</figcaption>
+                  <figcaption className="mt-4 text-center">
+                    <span className="relative z-10 mx-auto grid h-7 w-7 place-items-center rounded-full border border-gold-deep bg-ink font-serif text-[13px] text-gold">{n}</span>
+                    <span className="mt-2 block text-[13px] font-semibold text-fg">{title}</span>
+                    <span className="mt-1 block text-[12px] leading-snug text-muted">{line}</span>
+                  </figcaption>
                 </figure>
               ))}
-            </div>
-            <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden border border-line bg-line sm:max-w-[420px]">
-              <div className="bg-ink p-5"><p className="font-serif text-[40px] leading-none text-gold">UFC</p><p className="mt-2 text-[13px] leading-snug text-sub">Made it to the UFC within a year of setting the goal.</p></div>
-              <div className="bg-ink p-5"><p className="font-serif text-[40px] leading-none text-gold">D1</p><p className="mt-2 text-[13px] leading-snug text-sub">NCAA Division I wrestler at Arizona State.</p></div>
             </div>
           </div>
           <div>
@@ -101,8 +102,8 @@ export default function Landing() {
               &ldquo;A good cornerman sees things you can miss while you&apos;re in it.&rdquo;
             </blockquote>
             <p className="mt-8 text-lg leading-relaxed text-sub">
-              NCAA Division I wrestler at Arizona State. Professional fighter in the UFC and Bellator. Author of <span className="text-fg">The Fighter&apos;s Formula</span>.
-              Today he trains founders and CEOs through the hard decisions and conversations that come with building something that matters.
+              Author of <span className="text-fg">The Fighter&apos;s Formula</span>. He knows what it takes to set an audacious goal and hit it under pressure.
+              Today he brings that to founders and CEOs, through the hard decisions and conversations that come with building something that matters.
             </p>
           </div>
         </div>

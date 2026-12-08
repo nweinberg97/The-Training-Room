@@ -20,7 +20,7 @@ export const coachConfig = {
   coach: {
     name: "Clifford Starks",
     firstName: "Clifford",
-    title: "Cornerman for Leaders",
+    title: "Executive Coach for Leaders",
     bio: "Former UFC and Bellator fighter, NCAA Division I wrestler at Arizona State, and author of The Fighter's Formula. He trains founders and CEOs through the hard decisions and conversations that come with building something that matters.",
     aiIdentity: "Your Corner",
     disclaimer:
