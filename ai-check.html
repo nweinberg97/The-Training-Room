@@ -65,7 +65,20 @@ $("go").onclick=async()=>{
  if(!await step("model",async()=>{model=await T.Gemma4ForCausalLM.from_pretrained(ID,{dtype:f16?"q4f16":"q4",device:"webgpu",progress_callback:p=>{if(p.status==="progress"&&p.total){files[p.file]=[p.loaded,p.total];let l=0,s=0;for(const[a,b]of Object.values(files)){l+=a;s+=b}$("pb").style.width=(l/s*100)+"%";$("s-model").querySelector(".d").textContent=`${Math.round(l/1048576)} of ${Math.round(s/1048576)} MB`}}});let s=0;for(const[,b]of Object.values(files))s+=b;return `${f16?"q4f16":"q4"} · ${Math.round(s/1048576)} MB`}))return done();
  const gen=async(prompt,max)=>{const inputs=tok.apply_chat_template([{role:"user",content:prompt}],{add_generation_prompt:true,enable_thinking:false});const out=await model.generate({...inputs,max_new_tokens:max,do_sample:false});return tok.batch_decode(out.slice(null,[inputs.input_ids.dims.at(-1),null]),{skip_special_tokens:true})[0].trim()};
  if(!await step("warm",async()=>`replied “${await gen("Reply with the single word: ready",4)}”`))return done();
- await step("test",async()=>{const txt=await gen(`Summarize this leader's spoken brain dump. Return ONLY JSON: {"title":"3-6 words","points":["2-6 crisp bullets, max 12 words each, in their words, no filler"],"question":"one coaching question","move":"one next step this week"}\n\nINPUT: """okay I'm a leader and I'm working on my confidence I want to be a much better communicator and speak more confidently both in public settings but also in meetings that I'm running with clients or my team I feel like I'm too accommodating I want to build better boundaries and be more decisive and give feedback directly instead of avoiding it"""`,400);$("res").textContent=txt;$("out").hidden=false;return "done"});
+ await step("test",async()=>{const txt=await gen(`You turn a person's spoken brain dump into clean notes.
+Rules:
+- points: every separate thing they said, one short bullet each (max 10 words). Keep every task, worry and idea. Drop "I have to", "I need to", "um", "okay".
+- Leave out talk about talking, like "I'm going to say things" or "just testing this".
+- title: 2-5 words naming what it is about.
+- question: one short coaching question about it.
+- move: one concrete next step for this week.
+
+Example
+BRAIN DUMP: """so um I'm just going to talk I need to call my sister and I have to finish the budget for Friday and maybe book a haircut"""
+{"title":"Sister, budget and haircut","points":["Call my sister","Finish the budget for Friday","Book a haircut"],"question":"Which of these matters most this week?","move":"Finish the budget before Thursday afternoon."}
+
+Return ONLY the JSON for this one:
+BRAIN DUMP: """okay I'm going to say things I have to feed my dog I have to feed my cat I have to buy groceries and I have to bill my client"""`,450);$("res").textContent=txt;$("out").hidden=false;return "done"});
  done();
 };
 function done(){$("go").disabled=false;$("go").textContent="Run again";$("send").hidden=false;try{$("to").value=localStorage.getItem("tr.fbto")||""}catch(_){};$("send").scrollIntoView({behavior:"smooth",block:"nearest"})}

@@ -449,8 +449,11 @@ function friendlyAIError(m){m=String(m||"");
  if(/QuotaExceeded|quota|storage/i.test(m))return "Your browser is out of storage space for the model. Free up some disk space and try again.";
  if(/adapter/i.test(m))return m;
  return "Something went wrong starting the AI.";}
-async function loadLocalAI(){
- if(LOCAL.state==="loading"||LOCAL.state==="ready")return LOCAL.state==="ready";
+function loadLocalAI(){
+ if(LOCAL.state==="ready")return Promise.resolve(true);
+ if(LOCAL.state==="loading"&&LOCAL.p)return LOCAL.p;
+ return LOCAL.p=_loadLocalAI()}
+async function _loadLocalAI(){
  LOCAL.state="loading";LOCAL.pct=0;LOCAL.err="";LOCAL.eta=null;LOCAL.mb=null;LOCAL.log=[];render();
  const log=m=>{LOCAL.log.push(`${new Date().toLocaleTimeString()} ${m}`)};
  log(`Browser: ${navigator.userAgent}`);
@@ -524,11 +527,11 @@ const micBtn=t=>voiceOK()?`<button class="btn ${V2.on&&V2.target===t?"line":"gho
 let V={tab:"today",id:null,busy:null,err:null,draft:"",typing:false,answer:"",ci:"",logTab:"day",briefTab:"coach",stream:"",run:null};
 const go=(tab,extra={})=>{if(V2.on)stopVoice();Object.assign(V,{tab,busy:null,err:null,answer:"",stage:null,tx:false,editE:false,delSure:false},extra);render();scrollTo(0,0)};
 const think=t=>`<div class="think" role="status"><span class="p"></span><span>${e(t)}</span></div>`;
-const SUMSTEPS=[["read","Reading what you said"],["points","Pulling out the key points"],["stakes","Understanding what's at stake"],["question","Finding the question worth asking"],["move","Choosing your next step"]];
+const SUMSTEPS=[["read","Reading what you said"],["points","Pulling out the key points"],["question","Finding a question worth asking"],["move","Choosing your next step"]];
 const SUM={t0:0,timer:null,step:0,title:"",points:[]};
 function sumStage(){
  return `<div class="sumstage" role="status" aria-live="polite">${ringHTML("spin",'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>')}
- <p class="lbl" style="margin:16px 0 0">Summarizing · <span id="sumsec">0 s</span></p>
+ <p class="lbl" style="margin:16px 0 0">Summarizing · <span id="sumsec">0 s</span></p><p class="muted" id="sumprep" style="font-size:13px;margin:6px 0 0">${aiWaitText()}</p>
  <ol class="sumsteps">${SUMSTEPS.map(([k,l],i)=>`<li id="ss-${k}" class="${i<SUM.step?"done":i===SUM.step?"now":""}">${l}</li>`).join("")}</ol>
  <div id="sumlive" class="sumlive">${sumLiveHTML()}</div></div>`}
 function sumLiveHTML(){if(!SUM.title&&!SUM.points.length)return V.draft?`<p class="serif sumquote">${e(V.draft.slice(0,260))}${V.draft.length>260?"…":""}</p>`:"";
@@ -537,14 +540,15 @@ function sumPartial(txt){
  const t=String(txt);let step=0;
  const tm=t.match(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/);if(tm)SUM.title=tm[1].replace(/\\"/g,'"'),step=1;
  const pm=t.match(/"points"\s*:\s*\[([\s\S]*?)(\]|$)/);if(pm){SUM.points=[...pm[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m=>m[1].replace(/\\"/g,'"')).filter(Boolean).slice(0,6);step=1;if(pm[2]==="]")step=2}
- if(/"(summary|stakes|stuck)"\s*:/.test(t))step=Math.max(step,2);if(/"question"\s*:\s*"[^"]{3,}/.test(t))step=3;if(/"move"\s*:\s*"[^"]{3,}/.test(t))step=4;
+ if(/"(summary|stakes|stuck)"\s*:/.test(t))step=Math.max(step,2);if(/"question"\s*:\s*"[^"]{3,}/.test(t))step=Math.max(step,2);if(/"move"\s*:\s*"[^"]{3,}/.test(t))step=3;
  SUM.step=Math.max(SUM.step,step);paintSum()}
 function paintSum(){const box=document.getElementById("sumlive");if(!box)return;
  SUMSTEPS.forEach(([k],i)=>{const li=document.getElementById("ss-"+k);if(li)li.className=i<SUM.step?"done":i===SUM.step?"now":""});
  const n=box.querySelectorAll("li").length;if(n!==SUM.points.length||(!!SUM.title)!==!!box.querySelector("p:not(.sumquote)"))box.innerHTML=sumLiveHTML()}
+const aiWaitText=()=>LOCAL.state!=="loading"?"":LOCAL.pct>2&&LOCAL.pct<99?`Getting your AI ready · ${LOCAL.pct}%`:"Waking up your AI…";
 function sumStart(){SUM.t0=Date.now();SUM.step=0;SUM.title="";SUM.points=[];clearInterval(SUM.timer);
  SUM.timer=setInterval(()=>{const x=document.getElementById("sumsec");if(!x){clearInterval(SUM.timer);return}const sec=Math.round((Date.now()-SUM.t0)/1000);x.textContent=sec+" s";
-  if(!samp&&LOCAL.state!=="ready"){}else if(SUM.step===0&&sec>=4){} },500)}
+  const sp=document.getElementById("sumprep");if(sp)sp.textContent=aiWaitText()},500)}
 const errBox=()=>V.err?`<div class="err" role="alert">${e(V.err)}</div>`:"";
 const gTitle=id=>S.goals.find(g=>g.id===id)?.title||"";
 const barH=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
@@ -608,8 +612,7 @@ function prepStage(){
  <p class="sub" style="margin:8px auto 0;max-width:420px;font-size:15px">${cached?"It's already on this device. This takes a few seconds.":"One time only. After this, it starts in seconds."}</p>
  ${ringHTML("wait",'<span class="pct" id="aipct">'+LOCAL.pct+'%</span>')}
  <p class="muted" id="aieta" style="font-size:13px;margin:0">Starting…</p>
- ${cached?"":`<ul class="prep sub" style="list-style:none;padding:0;margin:20px auto 0;max-width:380px;font-size:14px"><li>Google's open Gemma 4 model, about 3 GB, downloads once and stays on this device.</li><li>It runs on your own computer, so nothing you say ever leaves it.</li><li>It turns rambling thoughts into clear points, a question to think about and your next step.</li></ul>`}
- <button class="muted" data-act="skipai" style="font-size:13px;margin-top:20px;text-decoration:underline">Skip for now and use quick summaries</button>`;
+ ${cached?"":`<ul class="prep sub" style="list-style:none;padding:0;margin:20px auto 0;max-width:380px;font-size:14px"><li>Google's open Gemma 4 model, about 3 GB, downloads once and stays on this device.</li><li>It runs on your own computer, so nothing you say ever leaves it.</li><li>It turns rambling thoughts into clear points, a question to think about and your next step.</li></ul>`}`;
 }
 /* ---------- Feedback: speak up to 5 minutes, then send as an email + a saved text file ---------- */
 const FB_MAX=300;const FB={stage:"idle",text:"",ctx:"",timer:null,t0:0};
@@ -649,13 +652,17 @@ function aiPanelInner(){
  if(hostOK)return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> Private AI needs WebGPU, which is off in this browser.</p><p class="muted" style="font-size:13px;margin:8px 0 0">In Chrome: Settings → System → turn on "Use graphics acceleration when available", then restart Chrome. Or use a recent Edge or Safari on a computer.</p>`;
  return `<p style="margin:0"><b style="color:var(--gold)">●</b> <b>Quick summaries only.</b> AI can't run in this preview window.</p><p class="muted" style="font-size:13px;margin:8px 0 0">Open <a href="${PAGES_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the public preview ↗</a> to run Google's open model privately in your browser, or <a href="${CLAUDE_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the preview in Claude ↗</a>.</p>`;
 }
+const AUTO=new Set();
+function autoUpgrade(s){if(!s?.offline||!s.text||AUTO.has(s.id)||V.busy)return;
+ if(!(samp||LOCAL.state==="ready"||(canLocalAI()&&LOCAL.state!=="error")))return;
+ AUTO.add(s.id);setTimeout(()=>{if(V.tab==="entry"&&V.id===s.id)resummarize(s.id)},0)}
 function aiUpgrade(s){
  const box=(inner)=>`<div style="margin:16px 0 0;border:1px solid var(--gd);border-radius:14px;padding:14px 16px;font-size:13px;background:rgba(233,185,73,.05)">${inner}</div>`;
  if(V.busy==="resum")return box(sumStage());
- if(LOCAL.state==="loading")return box(`<b>Downloading private AI… <span id="aipct">${LOCAL.pct}%</span></b><div class="muted" style="margin-top:4px">One time, about 1.5 GB. It stays on this device for next time.</div>`);
- if(LOCAL.state==="ready"||samp)return box(`<b>This is a quick summary.</b> <button class="btn gold" style="margin-left:8px;padding:6px 14px;font-size:13px" data-act="resum">Write the AI summary</button>${V.err?`<div style="color:var(--bad);margin-top:6px">${e(V.err)}</div>`:""}`);
- if(canLocalAI())return box(`<b>This is a quick summary, made without AI.</b> For a real one, turn on private AI: Google's open Gemma 4 model runs on this device, so nothing you say leaves it.<div style="margin-top:10px"><button class="btn gold" style="padding:8px 16px;font-size:13px" data-act="localai">Turn on private AI · one-time download</button></div>${LOCAL.state==="error"?`<div style="color:var(--bad);margin-top:8px">Couldn't start it: ${e(LOCAL.err)}</div>`:""}`);
- if(hostOK)return box(`<b>This is a quick summary, made without AI.</b> Private AI needs a browser with WebGPU, such as a recent Chrome, Edge or Safari on a computer.`);
+ autoUpgrade(s);
+ if(LOCAL.state==="error")return box(`<b>Quick summary for now.</b> The AI couldn't start: ${e(LOCAL.err)} <button class="btn gold" style="margin-left:8px;padding:6px 14px;font-size:13px" data-act="localai">Try again</button>`);
+ if(samp||LOCAL.state==="ready"||canLocalAI())return V.err?box(`<b>Quick summary for now.</b> <span style="color:var(--bad)">${e(V.err)}</span>`):"";
+ if(hostOK)return box(`<b>This is a quick summary, made without AI.</b> The AI needs a browser with WebGPU, such as a recent Chrome, Edge or Safari on a computer.`);
  return box(`<b>This is a quick summary, made without AI.</b> AI can't run in this preview window. For the real summary, open <a href="${CLAUDE_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the preview in Claude ↗</a>, or <a href="${PAGES_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">the public preview ↗</a> to run Google's open model privately in your browser.`);
 }
 function entry(){
@@ -824,7 +831,7 @@ function me(){
  <div class="sh">About you</div>
  ${S.props.map(p=>`<div style="border:1px dashed var(--gd);border-radius:18px;padding:18px;margin-bottom:12px"><span class="pill">${e(p.cat)}</span><p class="serif" style="font-size:19px;margin:10px 0 4px">${e(p.c)}</p><p class="muted" style="font-size:13px;margin:0">Based on: “${e(p.ev)}”</p><div style="margin-top:12px;display:flex;gap:8px"><button class="btn gold" data-act="accept" data-id="${p.id}">✓ Add to card</button><button class="btn ghost" data-act="dismiss" data-id="${p.id}">Dismiss</button></div></div>`).join("")}
  <div class="rows">${S.card.map((c,i)=>`<div><span class="tag2" style="width:110px">${e(c[0])}</span><span style="flex:1">${e(c[1])}</span><button class="muted" data-act="delCard" data-i="${i}" aria-label="Delete">✕</button></div>`).join("")}</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · live summary view</p></div>`;
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · AI summary fix</p></div>`;
 }
 function clifford(){
  return `<div class="rise"><p class="lbl">Work with Clifford</p><h1 style="font-size:clamp(38px,5vw,50px);margin:10px 0 12px">This app is the practice. <em>Clifford is the coach.</em></h1>
@@ -892,7 +899,9 @@ const H={
  tab:b=>go(b.dataset.t),
  reset:()=>{S=seed();save();V.typing=false;V.draft="";if(location.hash==="#app")go("today");else render()},
  talk:()=>{V.err=null;V.draft="";V.editing=false;V.sure=false;
-  if(canLocalAI()&&!V.skipAI&&LOCAL.state!=="ready"){V.stage="aiprep";render();paintPrep();if(LOCAL.state!=="loading")loadLocalAI().then(()=>{if(V.stage==="aiprep"){render();paintPrep()}});return}
+  const cachedAI=(()=>{try{return localStorage.getItem("tr.localai")==="1"}catch(_){return false}})();
+  if(canLocalAI()&&cachedAI&&LOCAL.state==="off")loadLocalAI();
+  if(canLocalAI()&&!V.skipAI&&LOCAL.state!=="ready"&&!(cachedAI&&LOCAL.state==="loading")){V.stage="aiprep";render();paintPrep();if(LOCAL.state!=="loading")loadLocalAI().then(()=>{if(V.stage==="aiprep"){render();paintPrep()}});return}
   if(voiceOK()){V.stage="listening";render();startVoice("cap")}else{V.stage="typing";V.err="Voice needs Chrome or the Claude desktop app in this preview. Type instead.";render();document.getElementById("capT")?.focus()}},
  type:()=>{V.stage="typing";render();document.getElementById("capT")?.focus()},
  cancelCap:()=>{if(V2.on)stopVoice();V.stage=null;V.draft="";V.err=null;render()},
@@ -901,7 +910,7 @@ const H={
  capEdit:()=>{V.editing=true;render();document.getElementById("capE")?.focus()},
  capAsk:()=>{V.sure=true;render()},capKeep:()=>{V.sure=false;render()},
  capDel:()=>{V.sure=false;V.editing=false;V.stage=null;V.draft="";render()},
- localai:async()=>{const ok=await loadLocalAI();if(ok&&V.tab==="entry")resummarize(V.id)},
+ localai:async()=>{if(LOCAL.state==="error")LOCAL.state="off";V.err=null;const p=loadLocalAI();if(V.tab==="entry"){AUTO.delete(V.id);render()}await p},
  resum:()=>resummarize(V.id),
  fb:()=>fbOpen(),
  fbClose:()=>{if(V2.on&&V2.target==="fbt")stopVoice();clearInterval(FB.timer);closeDlg()},
@@ -923,7 +932,47 @@ const H={
  synth:async()=>{const t=val("capT").trim();V.draft=t;if(!t)return;await synthText(t)},
 };
 const SUM_TASK=`Turn the member's raw input into a short summary. Fields: title (3-6 words), points (what they said as 2-6 crisp bullets, max 12 words each, one idea each, in their words; drop filler, hedging and meta talk like 'I'm just testing this'; no advice), and one or two sentences each for summary, stakes, stuck, question (a blind spot phrased as a question), lens (one or two lens ids that genuinely fit), move (one practical move doable this week), goal (id of the member's goal it clearly relates to, or null), scope ("crisis" if any sign of self-harm, else "ok"). Shape: {"title":"","points":[""],"summary":"","stakes":"","stuck":"","question":"","lens":[""],"move":"","goal":null,"scope":"ok"}`;
-async function aiSummary(t,onText){const o=await askJSON(SUM_TASK,`MEMBER: ${memo()}\nINPUT: """${t}"""`,onText);
+/* On-device summary: one short, simple job the small model does reliably. */
+const LOCAL_SUM=t=>`You turn a person's spoken brain dump into clean notes.
+Rules:
+- points: every separate thing they said, one short bullet each (max 10 words). Keep every task, worry and idea. Drop "I have to", "I need to", "um", "okay".
+- Leave out talk about talking, like "I'm going to say things" or "just testing this".
+- title: 2-5 words naming what it is about.
+- question: one short coaching question about it.
+- move: one concrete next step for this week.
+
+Example
+BRAIN DUMP: """so um I'm just going to talk I need to call my sister and I have to finish the budget for Friday and maybe book a haircut"""
+{"title":"Sister, budget and haircut","points":["Call my sister","Finish the budget for Friday","Book a haircut"],"question":"Which of these matters most this week?","move":"Finish the budget before Thursday afternoon."}
+
+Return ONLY the JSON for this one:
+BRAIN DUMP: """${t}"""`;
+const METAP=/\b(going to (say|talk|test)|say(ing)? (some )?things|just (talk|testing)|test(ing)? (this|it) out|this is a test)\b/i;
+const cleanPt=p=>{p=String(p).replace(/^[\s\-*•\d.)]+/,"").replace(/^(okay|ok|so|um|uh|and|also|like)[,\s]+/i,"").replace(/^(i\s+(have|need|got|want|should|gotta)\s+(to\s+)?|i've got to\s+|i'm going to\s+|i will\s+|i'll\s+)/i,"").trim().replace(/[.;,]+$/,"");return p?p[0].toUpperCase()+p.slice(1):""};
+function salvageSum(raw){raw=String(raw||"");let o=null;
+ try{o=parseJSON(raw)}catch(_){}
+ if(!o){o={};const str=k=>{const m=raw.match(new RegExp(`"${k}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));return m?m[1].replace(/\\"/g,'"'):""};
+  o.title=str("title");o.question=str("question");o.move=str("move");
+  const pm=raw.match(/"points"\s*:\s*\[([\s\S]*?)(\]|$)/);o.points=pm?[...pm[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m=>m[1]):[];
+  if(!o.points.length)o.points=raw.split(/\n+/).filter(l=>/^\s*([-*•]|\d+[.)])\s+/.test(l))}
+ let pts=(Array.isArray(o.points)?o.points:[]).map(cleanPt).filter(p=>p&&!METAP.test(p));
+ pts=pts.filter((p,i)=>pts.findIndex(q=>q.toLowerCase()===p.toLowerCase())===i).slice(0,8);
+ let title=String(o.title||"").trim().replace(/[."]+$/,"");if(!title||METAP.test(title)||title.split(/\s+/).length>8)title="";
+ return {title,points:pts,question:String(o.question||"").trim(),move:String(o.move||"").trim()}}
+async function localAISummary(t,onText){
+ if(LOCAL.state!=="ready"){const ok=await loadLocalAI();if(!ok)throw new Error(LOCAL.err||"The AI couldn't start.")}
+ let raw=await LOCAL.gen(LOCAL_SUM(t),450,onText),o=salvageSum(raw);
+ (LOCAL.log=LOCAL.log||[]).push(`Summary output: ${raw.slice(0,600)}`);
+ if(!o.points.length){raw=await LOCAL.gen(LOCAL_SUM(t)+"\n(Reply with the JSON object only.)",450,onText);o=salvageSum(raw);LOCAL.log.push(`Retry output: ${raw.slice(0,600)}`)}
+ if(!o.points.length)throw new Error("The AI reply was empty.");
+ const L=localSummary(t);
+ if(!o.title)o.title=L.title&&!METAP.test(L.title)?L.title:o.points.length>1?`${o.points[0]} and ${o.points.length-1} more`:o.points[0];
+ return {o:{scope:"ok"},f:{goal:null,title:o.title,pts:o.points,summary:o.points.join(". "),stakes:"",stuck:"",q:o.question||L.question||"",lens:themeLens(L.themes),move:o.move||L.move||"",offline:false}}}
+const useLocalAI=()=>!samp&&(LOCAL.state==="ready"||LOCAL.state==="loading"||canLocalAI());
+async function aiSummary(t,onText){
+ if(!samp&&inArtifact)await Promise.race([sampReady,new Promise(r=>setTimeout(r,8000))]);
+ if(useLocalAI())return localAISummary(t,onText);
+ const o=await askJSON(SUM_TASK,`MEMBER: ${memo()}\nINPUT: """${t}"""`,onText);
  return {o,f:{goal:S.goals.some(g=>g.id===o.goal)?o.goal:null,title:o.title||"Your note",pts:(o.points||[]).filter(Boolean).slice(0,6),summary:o.summary||"",stakes:o.stakes||"",stuck:o.stuck||"",q:o.question||"",lens:(o.lens||[]).filter(l=>LENSES[l]).slice(0,2),move:o.move||"",offline:false}}}
 async function synthText(t){if(CRISIS.test(t)){V.stage=null;V.draft="";render();return crisis()}
   V.busy="synth";V.err=null;sumStart();render();
