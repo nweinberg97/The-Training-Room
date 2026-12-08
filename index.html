@@ -65,7 +65,13 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 .cta:hover{background:var(--goldhi)}
 .cta2{display:inline-flex;align-items:center;border:1px solid var(--ln);padding:0 24px;min-height:54px;text-decoration:none;font-size:15px}.cta2:hover{border-color:var(--gold)}
 .frame{position:relative;border:1px solid var(--ln);padding:40px 36px 64px;background:radial-gradient(circle at 50% 40%,rgba(233,185,73,.13),transparent 65%);max-width:360px;margin:0 auto;width:100%}
-.frame .ph{border:3px solid var(--gold);transform:rotate(3deg);box-shadow:0 30px 80px -20px #000;transition:transform .5s}
+.frame .ph{position:relative;overflow:hidden;border:3px solid var(--gold);transform:rotate(3deg);box-shadow:0 30px 80px -20px #000;transition:transform .5s}
+.frame .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 30% at 50% 100%,rgba(233,185,73,.28),transparent 70%);mix-blend-mode:screen}
+.frame .ropes{position:absolute;left:0;right:0;bottom:9%;height:15%;pointer-events:none}
+.frame .ropes i{position:absolute;left:-4%;right:-4%;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 18%,var(--goldhi) 50%,var(--gold) 82%,transparent);box-shadow:0 0 10px rgba(233,185,73,.45)}
+.frame .ropes i:nth-child(1){top:0;opacity:.95}.frame .ropes i:nth-child(2){top:38%;opacity:.7}.frame .ropes i:nth-child(3){top:76%;opacity:.45}
+.frame .post{position:absolute;right:8%;bottom:4%;width:3px;height:24%;background:linear-gradient(var(--goldhi),var(--gold) 70%,transparent);box-shadow:0 0 12px rgba(233,185,73,.5)}
+.frame .mark{position:absolute;left:8%;bottom:28%;font:600 10px/1 Inter,sans-serif;letter-spacing:.32em;color:var(--gold);opacity:.9}
 .frame:hover .ph{transform:rotate(1.5deg)}
 .frame img{filter:grayscale(1) contrast(1.12) brightness(.95) sepia(.16);display:block;width:100%;aspect-ratio:424/600;object-fit:cover;object-position:top}
 .frame .tag{position:absolute;left:24px;right:24px;bottom:-22px;background:var(--sf);border:1px solid var(--ln);padding:14px 18px}
@@ -97,7 +103,7 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
         <p>Say what's happening. Get clear. Track the goals that matter and do the work between sessions with Clifford Starks' Training Room.</p>
         <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="cta" href="#app">Try the demo →</a><a class="cta2" href="#how">How it works</a></div>
       </div>
-      <div class="frame"><div class="ph"><img src="public/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage"></div>
+      <div class="frame"><div class="ph"><img src="public/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage"><span class="glow"></span><span class="ropes" aria-hidden="true"><i></i><i></i><i></i></span><span class="post" aria-hidden="true"></span><span class="mark" aria-hidden="true">IN YOUR CORNER</span></div>
         <div class="tag"><div class="serif" style="font-size:21px">Clifford Starks</div><div class="sub" style="font-size:13px">Former UFC &amp; Bellator fighter · Coach to founders and CEOs</div></div></div>
     </section>
   </div>

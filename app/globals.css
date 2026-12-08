@@ -74,3 +74,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* Hero photo: ring ropes, corner post and a gold under-glow over the shadowed lower half. */
+.stage-photo .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 30% at 50% 100%,rgba(233,185,73,.28),transparent 70%);mix-blend-mode:screen}
+.stage-photo .ropes{position:absolute;left:0;right:0;bottom:9%;height:15%;pointer-events:none}
+.stage-photo .ropes i{position:absolute;left:-4%;right:-4%;height:2px;background:linear-gradient(90deg,transparent,#E9B949 18%,#F4CC70 50%,#E9B949 82%,transparent);box-shadow:0 0 10px rgba(233,185,73,.45)}
+.stage-photo .ropes i:nth-child(1){top:0;opacity:.95}.stage-photo .ropes i:nth-child(2){top:38%;opacity:.7}.stage-photo .ropes i:nth-child(3){top:76%;opacity:.45}
+.stage-photo .post{position:absolute;right:8%;bottom:4%;width:3px;height:24%;background:linear-gradient(#F4CC70,#E9B949 70%,transparent);box-shadow:0 0 12px rgba(233,185,73,.5)}
+.stage-photo .mark{position:absolute;left:8%;bottom:28%;font:600 10px/1 Inter,sans-serif;letter-spacing:.32em;color:#E9B949;opacity:.9}
