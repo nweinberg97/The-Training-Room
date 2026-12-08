@@ -37,14 +37,15 @@ export default function Landing() {
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-[360px]">
-          <div className="relative border border-line bg-[radial-gradient(circle_at_50%_40%,rgba(233,185,73,0.12),transparent_65%)] px-10 pb-16 pt-10">
+          <div className="relative border border-line bg-[radial-gradient(circle_at_50%_40%,rgba(233,185,73,0.12),transparent_65%)] px-10 pb-12 pt-10">
             <div className="stage-photo relative rotate-[3deg] overflow-hidden border-[3px] border-gold shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] transition duration-500 hover:rotate-[1.5deg]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage" className="block aspect-[424/600] w-full object-cover object-top" />
-            </div>
-            <div className="absolute -bottom-6 left-6 right-6 border border-line bg-surface/95 px-5 py-4 backdrop-blur">
-              <p className="font-serif text-xl">Clifford Starks</p>
-              <p className="mt-1 text-[13px] text-sub">Former UFC &amp; Bellator fighter · Coach to founders and CEOs</p>
+              <div className="absolute inset-x-0 bottom-0 px-6 pb-6">
+                <span className="mb-3.5 block h-0.5 w-9 bg-gold" />
+                <p className="font-serif text-[40px] leading-[.95] tracking-[-0.02em] text-fg [text-shadow:0_2px_18px_rgba(0,0,0,.85)]">Clifford<em className="block italic text-gold">Starks</em></p>
+                <p className="mt-3 text-[10.5px] font-semibold uppercase leading-[1.7] tracking-[0.16em] text-sub">UFC &amp; Bellator fighter<br />Coach to founders &amp; CEOs</p>
+              </div>
             </div>
           </div>
         </div>

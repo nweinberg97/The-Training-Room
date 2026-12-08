@@ -64,12 +64,16 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gd)}
 .cta{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:#14110a;font-weight:600;padding:0 28px;min-height:54px;font-size:16px;text-decoration:none}
 .cta:hover{background:var(--goldhi)}
 .cta2{display:inline-flex;align-items:center;border:1px solid var(--ln);padding:0 24px;min-height:54px;text-decoration:none;font-size:15px}.cta2:hover{border-color:var(--gold)}
-.frame{position:relative;border:1px solid var(--ln);padding:40px 36px 64px;background:radial-gradient(circle at 50% 40%,rgba(233,185,73,.13),transparent 65%);max-width:360px;margin:0 auto;width:100%}
+.frame{position:relative;border:1px solid var(--ln);padding:40px 36px 48px;background:radial-gradient(circle at 50% 40%,rgba(233,185,73,.13),transparent 65%);max-width:360px;margin:0 auto;width:100%}
 .frame .ph{position:relative;overflow:hidden;border:3px solid var(--gold);transform:rotate(3deg);box-shadow:0 30px 80px -20px #000;transition:transform .5s}
 
 .frame:hover .ph{transform:rotate(1.5deg)}
 .frame img{display:block;width:100%;aspect-ratio:424/600;object-fit:cover;object-position:top}
-.frame .tag{position:absolute;left:24px;right:24px;bottom:-22px;background:var(--sf);border:1px solid var(--ln);padding:14px 18px}
+.frame .cap{position:absolute;left:0;right:0;bottom:0;padding:0 26px 26px}
+.frame .cap i{display:block;width:36px;height:2px;background:var(--gold);margin-bottom:14px}
+.frame .nm{text-shadow:0 2px 18px rgba(0,0,0,.85);font-family:Newsreader,Georgia,serif;font-size:40px;line-height:.95;letter-spacing:-.02em;color:var(--fg)}
+.frame .nm em{display:block;color:var(--gold);font-style:italic}
+.frame .ln{margin-top:12px;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--sub);line-height:1.7}
 .strip{border-block:1px solid var(--ln);padding:20px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;color:var(--sub);font-size:14px;letter-spacing:.06em}
 .strip i{color:var(--gold);font-style:normal}
 .sec{padding:96px 0}.sec h2{font-size:clamp(36px,5vw,54px)}
@@ -98,8 +102,8 @@ blockquote{margin:28px 0 0;border-left:2px solid var(--gold);padding-left:24px;f
         <p>Say what's happening. Get clear. Track the goals that matter and do the work between sessions with Clifford Starks' Training Room.</p>
         <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="cta" href="#app">Try the demo →</a><a class="cta2" href="#how">How it works</a></div>
       </div>
-      <div class="frame"><div class="ph"><img src="public/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage"></div>
-        <div class="tag"><div class="serif" style="font-size:21px">Clifford Starks</div><div class="sub" style="font-size:13px">Former UFC &amp; Bellator fighter · Coach to founders and CEOs</div></div></div>
+      <div class="frame"><div class="ph"><img src="public/images/clifford-stage.jpg" alt="Clifford Starks speaking on stage"><div class="cap"><i></i><div class="nm">Clifford <em>Starks</em></div><div class="ln">UFC &amp; Bellator fighter<br>Coach to founders &amp; CEOs</div></div></div>
+        </div>
     </section>
   </div>
   <div class="strip"><span>Former UFC &amp; Bellator fighter</span><i>✦</i><span>NCAA Division I wrestler · Arizona State</span><i>✦</i><span>UFC within a year of setting the goal</span><i>✦</i><span>Author, The Fighter's Formula</span></div>
