@@ -840,16 +840,6 @@ function takeaway(f,r){const o=r.out,it=o.items||[],act=S.goals.filter(g=>g.stat
  const moveDue=f.output==="move-today"?0:null;
  return `<div class="card" style="padding:24px;margin-top:12px"><div class="lbl">You walk away with ${e(f.outputLabel.charAt(0).toLowerCase()+f.outputLabel.slice(1))}</div><div style="margin-top:10px">${body}</div>
   <div style="border-top:1px solid var(--ln);margin-top:18px;padding-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b style="color:var(--gold)">Next step: </b>${e(o.move)}</span>${f.output==="goal"?"":lock(moveDue===0?"Make it today's step":"Lock it in",moveDue)}</div></div>`}
-/* Demo answers from Marcus (fictional), pre-filled so a walkthrough needs no typing. */
-const FWX={
- "define-the-win":["We have 40 enterprise customers by the end of 2027, and Sam's team closes deals over $250K without me on the call.","Right now the company's growth is capped by my calendar. I want to build something that doesn't need me in every room, and get my evenings back with my kids.","40 customers over $100K ARR on the dashboard, pipeline at 3x coverage, and three big deals in a row closed without me.","Family dinners four nights a week, and the trust of the early team.","A 7. It would be a 10 if Sam and I agreed on which deals I stay on and which I hand off."],
- "game-plan":["40 enterprise customers by the end of 2027. We're at 23 today.","Hire the second enterprise AE by February. Hand every deal under $250K to Sam's team. Get three case studies from our happiest customers.","Me jumping back into deals when a quarter looks tight.","Before I join a call, I ask Sam one question: what do you need from me? If the answer is nothing, I stay off.","Send Sam the list of deals I'm stepping out of, by Thursday at noon."],
- "pressure-into-power":["Q1 pipeline is at 2.3x and the board meeting is in three weeks.","In my control: the pipeline review, the AE hire, how I show up with the team. Not in my control: two deals that slipped to February.","Calm and specific. Asking questions instead of jumping in.","Book 10 enterprise first calls this Friday and let the team run them."],
- "extreme-responsibility":["Priya's board deck had the wrong churn number, and I fixed it myself at 11pm without telling her.","That it's faster to do it myself, and that she'd feel bad if I said something.","I never told her what good looks like. And I've done this three times this month.","I'd tell her within 24 hours: what I saw, the impact, and what I need next time.","Talk to Priya tomorrow before noon. Four minutes, not a meeting."],
- "evidence-file":["I'm not sure the team can close big deals without me.","I took this company from zero to $16M ARR. I closed our first enterprise deal with no sales team at all.","Sam. He'd say: you hired us to do this, so let us.","Let Sam run Thursday's Halcyon call alone, and only join the debrief."],
- "one-action-forward":["Telling Daniel we're hiring a VP of Engineering above him.","Book 45 minutes on his calendar with a clear title.","Send the invite today before 10am: Engineering leadership, you and me."],
- "mind-heart-skill":["That if I step back from deals, revenue will slip and it'll be my fault.","I care about building a team that wins without me. Right now my fear is pulling against that.","Coaching a closer instead of being the closer.","Mind. I need to trust the data from Sam's last three deals, not the story in my head."],
- "weekly-film-review":["Kestrel expanded to $310K ARR, and I gave three direct feedback conversations.","I joined two enterprise calls I didn't need to be on.","Made: handed renewals to customer success. Avoided: booking the Daniel conversation.","Book hard conversations within 24 hours of deciding.","How to step out of every deal over $100K without losing them."]};
 function fwrun(){
  const r=V.run,f=FW.find(x=>x.id===r.fw),i=r.answers.length,q=f.q[i];
  return `<div class="rise"><button class="sub" data-act="tab" data-t="fws">← Frameworks</button>
@@ -858,9 +848,9 @@ function fwrun(){
  <div class="prog">${f.q.map((_,j)=>`<span class="${j<i||r.out?"on":j===i?"cur":""}"></span>`).join("")}</div>
  ${r.answers.map((a,j)=>`<div style="border-left:1px solid var(--ln);padding-left:14px;margin-top:16px"><div class="muted" style="font-size:13px">${e(f.q[j])}</div><div class="sub">${e(a)}</div></div>`).join("")}
  ${q&&V.busy!=="fw"?`<div class="rise" style="margin-top:34px"><div class="k">Question ${i+1} of ${f.q.length}</div><h2 style="font-size:clamp(26px,3.6vw,32px);margin-top:10px">${e(q)}</h2>
-  <textarea id="ans" rows="4" class="serif" style="font-size:18px;margin-top:20px" placeholder="Speak or type">${e(V.answer||(!r.noEx&&FWX[f.id]?.[i])||"")}</textarea>${!V.answer&&!r.noEx&&FWX[f.id]?.[i]?`<p class="muted" style="font-size:12px;margin:6px 0 0">Example answer from the demo founder, ready to go. <button data-act="fwClearEx" style="text-decoration:underline">Clear it and write your own</button></p>`:""}<div style="display:flex;justify-content:space-between;margin-top:10px">${micBtn("ans")||"<span></span>"}<button class="btn gold" data-act="fwNext">${i+1===f.q.length?"Finish":"Next"}</button></div></div>`:""}
+  <textarea id="ans" rows="4" class="serif" style="font-size:18px;margin-top:20px" placeholder="Speak or type">${e(V.answer)}</textarea><div style="display:flex;justify-content:space-between;margin-top:10px">${micBtn("ans")||"<span></span>"}<button class="btn gold" data-act="fwNext">${i+1===f.q.length?"Finish":"Next"}</button></div></div>`:""}
  ${V.busy==="fw"?think("Reading your answers…"):""}${errBox()}${!q&&!r.out&&V.busy!=="fw"?`<button class="btn gold" style="margin-top:20px" data-act="fwReflect">See what it adds up to</button>`:""}
- ${r.out?`<div class="hl rise" style="margin-top:34px;padding:24px"><div class="lbl">What you worked out</div><p class="serif" style="font-size:20px;line-height:1.35">${e(r.out.summary)}</p>${r.out.insight?`<div class="k" style="margin-top:14px">Worth noticing</div><p class="sub" style="font-style:italic;margin:6px 0 0">${e(r.out.insight)}</p>`:""}</div>${takeaway(f,r)}${offerNudge("course",`Go deeper on ${LENSES[f.lens]} with Clifford's Fighter's Formula course.`)}`:""}</div>`;
+ ${r.out?`<div class="hl rise" style="margin-top:34px;padding:24px"><div class="lbl">What you worked out</div><p class="serif" style="font-size:20px;line-height:1.35">${e(r.out.summary)}</p><div class="k" style="margin-top:14px">Worth noticing</div><p class="sub" style="font-style:italic;margin:6px 0 0">${e(r.out.insight)}</p></div>${takeaway(f,r)}${offerNudge("course",`Go deeper on ${LENSES[f.lens]} with Clifford's Fighter's Formula course.`)}`:""}</div>`;
 }
 
 function sparSetup(){
@@ -916,7 +906,7 @@ function me(){
  <div class="sh">About you</div>
  ${S.props.map(p=>`<div style="border:1px dashed var(--gd);border-radius:18px;padding:18px;margin-bottom:12px"><span class="pill">${e(p.cat)}</span><p class="serif" style="font-size:19px;margin:10px 0 4px">${e(p.c)}</p><p class="muted" style="font-size:13px;margin:0">Based on: “${e(p.ev)}”</p><div style="margin-top:12px;display:flex;gap:8px"><button class="btn gold" data-act="accept" data-id="${p.id}">✓ Add to card</button><button class="btn ghost" data-act="dismiss" data-id="${p.id}">Dismiss</button></div></div>`).join("")}
  <div class="rows">${S.card.map((c,i)=>`<div><span class="tag2" style="width:110px">${e(c[0])}</span><span style="flex:1">${e(c[1])}</span><button class="muted" data-act="delCard" data-i="${i}" aria-label="Delete">✕</button></div>`).join("")}</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · Framework examples</p></div>`;
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px"><button class="btn ghost" data-act="reset">Reset demo</button><a class="btn ghost" href="#top">← Back to site</a></div><p class="muted" style="font-size:12px;margin:18px 0 0">Version Dec 8 · Free and member</p></div>`;
 }
 function clifford(){
  return `<div class="rise"><p class="lbl">Work with Clifford</p><h1 style="font-size:clamp(38px,5vw,50px);margin:10px 0 12px">This app is the practice. <em>Clifford is the coach.</em></h1>
@@ -1190,22 +1180,7 @@ Object.assign(H,{
   V.busy=null;render()},
  fw:b=>{closeDlg();const f=FW.find(x=>x.id===b.dataset.id);if(f.spar){go("sparSetup",{id:V.tab==="entry"?V.id:null,pname:""});return}go("fwrun",{run:{id:uid(),fw:f.id,answers:[],out:null,t:new Date().toISOString(),goal:V.tab==="goal"?V.id:null}})},
  fwNext:async()=>{const a=val("ans").trim();if(!a)return;if(CRISIS.test(a))return crisis();const r=V.run;r.answers.push(a);V.answer="";const f=FW.find(x=>x.id===r.fw);if(r.answers.length>=f.q.length)await H.fwReflect();else render()},
- fwClearEx:()=>{V.run.noEx=true;V.answer="";render();document.getElementById("ans")?.focus()},
  fwReflect:async()=>{const r=V.run,f=FW.find(x=>x.id===r.fw);V.busy="fw";V.err=null;render();
-  const qa=f.q.map((q,i)=>`Q: ${q}\nA: ${r.answers[i]||""}`).join("\n\n");
-  if(!samp&&inArtifact)await Promise.race([sampReady,new Promise(res=>setTimeout(res,8000))]);
-  if(useLocalAI()){try{
-    if(LOCAL.state!=="ready"&&!(await loadLocalAI()))throw new Error(LOCAL.err);
-    const raw=await LOCAL.gen(`A coach's client just answered the "${f.name}" exercise. Reflect it back in their own words.
-Return ONLY JSON: {"summary":"2-3 sentences using their words","insight":"one short question they may not have asked themselves","move":"one specific next step with a time"${f.itemsAre?`,"items":["${f.itemsAre}, taken only from their answers"]`:""}}
-Do not add facts.
-
-${qa}`,450);
-    let o;try{o=parseJSON(raw)}catch(_){o={};for(const k of["summary","insight","move"]){const m=raw.match(new RegExp(`"${k}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));if(m)o[k]=m[1]}}
-    if(!o.summary&&!o.move)throw new Error("empty");
-    r.out={summary:o.summary||r.answers[0]||"",insight:o.insight||"",move:o.move||r.answers.at(-1)||"",...(Array.isArray(o.items)&&o.items.length?{items:o.items.slice(0,6)}:{})};
-   }catch(_){r.out={summary:r.answers[0]||"",insight:"",move:r.answers.at(-1)||""}}
-   r.t=new Date().toISOString();S.runs.push(r);save();V.busy=null;render();return}
   try{r.out=await askJSON(`The member just worked through the "${f.name}" exercise (${f.d}). Reflect it back like a cornerman: summary (2-4 sentences, their words), insight (one sharp question or hypothesis they may not have seen), move (one specific next move with timing)${f.itemsAre?`, items (${f.itemsAre}, drawn only from their answers)`:""}. Never add facts. Shape: {"summary":"","insight":"","move":""${f.itemsAre?',"items":[""]':""}}`,f.q.map((q,i)=>`Q: ${q}\nA: ${r.answers[i]||""}`).join("\n\n"));
    r.t=new Date().toISOString();S.runs.push(r);save()}catch(er){V.err=er.message}
   V.busy=null;render()},
